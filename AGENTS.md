@@ -1,115 +1,45 @@
-# Swarm-A Orbital Decay Research
+# Swarm-A 磁暴與軌道衰減研究
 
-The research goal is to study how geomagnetic storms affect Swarm-A orbital
-decay. XYZ orbit prediction is a later validation tool, not the main research
-question. Phase 2 and its 12-year Phase 2R replication are complete and
-frozen. Their reproducible 1-minute datasets and descriptive peak QC are
-documented in `phases/phase2/reports/phase_2_final_report.md` and
-`phases/phase2r/reports/phase_2r_final_report.md`. Treat both
-checkpoint chains as read-only; new research needs a separate phase and
-output. Do not revise either chain without Anby's explicit request. Do not add
-machine learning or connect atmospheric drag until the phase plan requires it.
+研究目標是釐清地磁暴與 Swarm-A 軌道衰減的關係。新工作依已確認的研究計畫進行，不自行擴充機器學習、drag propagator 或 XYZ 預報。
 
-Phase 1 is the three-year working branch; Phase 1R is its 2014–2026 twelve-year
-working branch. Keep their SQLite, reports, and figures in separate phase
-directories. Neither candidate decay-rate database is a calibrated release.
+## 工作入口
 
-Phase 3's three-year density-response analysis is a frozen historical
-baseline. Preserve P3.1--P3.6 methods, data, and results as read-only, but do
-not use its fixed $R_k$ and common $\tau=4.65$ h M1 curve as the current
-downstream density baseline. Phase 4 is the corrected descriptive baseline:
-it reads local snapshots of the same Phase 2/3 inputs and jointly
-fits each event's $R_{\mathrm{fit},k}$ and $\tau_k$ with one positive common
-$G$. Downstream density work, including Phase 5, must read Phase 4's D-model
-output. Phase 4 remains data-in-sample and retrospective; its parameters are
-not physical measurements or forecast inputs. Do not rewrite frozen Phase 3
-to match Phase 4; new work stays in a separate phase/output.
+- 環境、執行方式與目前狀態：[README.md](README.md)。
+- 本機程式、資料庫與文件位置：[CATALOG.md](CATALOG.md)。
+- 已發布成果：[OUTPUT.md](OUTPUT.md)。
+- 修改某個 Phase 前，先讀該 Phase 的 README、相關計畫與資料血緣，再找目前有效的同類實作。
+- 執行與驗證依所屬 Phase 的入口進行；不要套用其他 Phase 的環境或重算指令。
+- 文件與實作不一致時，指出差異，不自行改寫研究契約。
 
-The existing support code has two-body gravity, J2, RK4 integration, and
-NRLMSIS 2.0 density calculation. Atmospheric drag is not connected to the
-propagator.
+## 資料與成果邊界
 
-Keep code readable: separate physics, numerical methods, data I/O, and command
-entry points; name physical quantities by meaning and unit; document model
-assumptions rather than obvious syntax. Do not retain verification scripts in
-the main package unless the user explicitly asks for them.
+- 原始 SQLite 記錄不可更新或刪除。計算結果寫入獨立的衍生表或資料庫。
+- Phase 0 的既有資料、schema、篩選與計算契約已封存；下游只能唯讀使用。調整須由 Anby 明確要求另立版本。
+- Phase 2、Phase 2R 的歷史檢查點鏈，以及 Phase 3 P3.1--P3.6 的方法、資料與結果維持唯讀。
+- 未經 Anby 明確要求，不覆寫凍結成果或改接其輸入。新研究使用獨立的 Phase 或輸出。
+- 新建或修改的衍生資料產品使用 SQLite；計算步驟之間不使用 CSV。歷史 CSV 僅作唯讀證據。
+- 資料表只保留當前需要的欄位與鍵。逐原始觀測衍生的資料保留原始 `time_us`；事件與彙總資料依其粒度選鍵。
+- 正式資料產品不附加除錯文字或拒絕原因。必要的有效性檢查仍須執行；臨時診斷不預設留存，正式 QC 產物依任務決定。
 
-Use Ponytail-style engineering for every code change. The best code is code
-that does not need to be written. First understand the task and trace the real
-flow touched by the change, then choose the first path that works:
+## 計算與研究限制
 
-1. Does this need to exist, or is it speculative?
-2. Does this project already have a helper, data shape, constant, or pattern?
-3. Can the Python standard library do it?
-4. Can the native platform or an existing installed dependency do it?
-5. Can this be a small local edit or one line?
-6. Only then add the minimum new code.
+- 專案內部使用 SI 單位；物理量名稱須表達意義與單位。來源轉換放在 loader，外部函式庫要求的單位轉換放在呼叫邊界。
+- 既有凍結介面的單位例外依其契約處理，不為統一格式直接修改歷史流程。
+- 沿用目前有效的資料形狀與計算流程；不為遵守舊指引恢復已移除的模組。
+- 保留各試驗實際使用的資料、模型與版本，不把不同來源的結果改寫成同一條研究鏈。
+- Phase 4 v2 是現行描述性密度基線；Phase 3 M1 與 Phase 4 v1 保留各自的歷史用途。
+- 資料工程驗收不等於物理校準。回溯擬合、資料內分數與探索性比較，不得宣稱為物理測量、獨立預報能力或因果證據。
 
-No unrequested abstraction, framework, dependency, wrapper, config layer, or
-future-proofing. Prefer deletion over addition, boring over clever, and the
-fewest files possible. If two small standard-library options fit, choose the
-edge-case-correct one, not the flimsiest one.
+## 文件與契約
 
-For bug fixes, fix the root cause, not only the named symptom. Search the callers
-of the function being changed and put the guard or correction in the shared path
-when that is the smaller correct fix.
+- 專案 Markdown 使用繁體中文；技術名稱、識別字與程式碼保留英文。程式註解以簡短英文為主。
+- 文件先寫狀態、結果、決策或限制，刪除重複敘述；沿用同類文件的既有格式。
+- 編寫或審查 `phases/`、`docs/data_lineage/` 下的資料血緣文件前，先讀
+  [資料血緣規則](docs/data_lineage/RULES.md)，核對每步的 action、Input、Output 與 example。
+- Phase 0 對接契約：[Phase 0](phases/phase0/README.md)。
+- Phase 1 計算順序、快取、時間範圍與欄位契約：[Phase 1](phases/phase1/README.md)。
+- 模型與 Trial 的實際來源：[Trial 索引](docs/trial_index.md)及所屬報告。
+- 符號與單位：[VARIABLES.md](VARIABLES.md)；公式限制與已知差異：[公式稽核](docs/formula_audit.md)。
+- 報告入口：[報告索引](docs/reports.md)；歷史決策：[TIMELOG.md](TIMELOG.md)。
 
-Do not simplify away trust-boundary validation, data-loss prevention, security,
-accessibility, physics assumptions, calibration needs, or anything explicitly
-requested. If a deliberate simplification has a real ceiling, mark it with a
-short `ponytail:` comment naming the ceiling and the upgrade path. Non-trivial
-logic should leave one small runnable check behind; trivial one-line changes do
-not need new tests.
-
-Use four-letter file prefixes to show purpose: `calc_` for math and physics,
-`down_` for internet downloads, `prep_` for making prepared data files, and
-`load_` for local file reading.
-
-Use short, simple English in code comments. Use Chinese only when simple English
-cannot explain the idea. Show data shapes with `[]` and `{}` when that is easier
-to read than a full sentence.
-
-Write project Markdown documents in Traditional Chinese. Use English there only
-for proper technical terms, file names, database fields, function names, and
-code. Keep code comments in English.
-
-Markdown is an operating document, not an essay. Lead with the decision,
-status, constraint, or result. Use short paragraphs and compact bullets; remove
-transition phrases and repeated context. Prefer one small ASCII flow, tree, or
-`{field, ...}` shape when it makes a relationship clearer. Do not add decorative
-icons, emoji, prose summaries of tables, or a second explanation of a diagram.
-Historical reports keep only date, result, evidence, decision, and unresolved
-work. A reader should be able to scan any section without reading every line.
-
-Before creating, editing, or reviewing lineage Markdown under
-`phases/` or `docs/data_lineage/`, read and apply
-`docs/data_lineage/RULES.md`; check every affected
-step's action, Input, Output, and example against that format before finishing.
-
-Every function must show its input and output in a short docstring. Prefer visual
-shapes such as `Input: [state_1, state_2, ...]` and
-`Output: {time, frame, position_m, velocity_m_s}` over long prose.
-
-Use one orbit-state shape everywhere in the pipeline:
-`{time, frame, position_m, velocity_m_s}`. Pass this single state between the
-loader, coordinate changes, forces, RK4, and error calculation. One orbit series
-is `[state, ...]`. Force functions, including two-body and J2, also receive the
-whole state. Do not split time, position, and velocity into separate inputs.
-
-A state is one time-point snapshot. Time-varying space weather and atmosphere
-values may be added to it, such as `{f107_sfu, f107a_sfu, ap_values,
-density_kg_m3}`. Fixed constants such as Earth gravity and satellite mass stay
-outside the state.
-
-Use SI units inside the project: m, m/s, m/s^2, s, rad, kg, m^2, and kg/m^3.
-Convert source units once in the loader. Convert again only when an external
-library requires another unit, and keep that conversion at the library call.
-
-Treat raw SQLite tables as immutable source records. A calculation reads raw
-tables and writes a separate derived table keyed by the original `time_us`;
-it must not update or delete raw observations.
-
-New or changed derived outputs must use SQLite tables. Do not create CSV output
-or use CSV between calculation steps. Frozen historical CSV may remain only as
-read-only evidence until its phase is explicitly migrated; it is not a current
-pipeline input.
+研究細節維護在所屬文件，不複製到本檔。更新指引時，只保留會改變實際行動的必要規則。
