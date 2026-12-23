@@ -6,7 +6,7 @@
 #### Phase 2 磁暴窗口與 Phase 1 分鐘資料 → 分鐘密度
 
 ```text
-prep_minute_density.py -> build()
+prep_storm_minute_density.py -> build()
 
 Phase 2 磁暴起訖、Phase 1 的分鐘密度、位置、太陽資料與 SME 時序
 -> 一分鐘觀測密度、完整模型密度、平靜模型密度及地磁響應

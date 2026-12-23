@@ -10,7 +10,7 @@ from math import sqrt
 from pathlib import Path
 from statistics import fmean
 
-from phases.phase0.code.calculation.density.calc_msis_p2_4 import (
+from phases.phase0.code.calculation.density.calc_msis_density import (
     calculate_msis_density,
 )
 from phases.phase0.code.data.density.load_dnsapod import load_dnsapod

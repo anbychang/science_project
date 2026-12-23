@@ -2,7 +2,7 @@
 
 狀態：[done]。此表供重建與查核，主交付見[分鐘血緣](minute_features.md)。三年輸出是 `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite`，內有一張 `swarm_a_mean_features` 表，共 9,469,438 列、34 欄。時間鍵沿用原始 POD 時刻。
 
-輸入為同期間 Phase 0 raw SQLite 的 `swarm_a_states`，路徑見[固定對接契約](../../../phase0/README.md)。Raw 與可選歷史 cache 都唯讀；cache 只加速，不是必要來源。實際驗證與限制見[交付報告](../../reports/phase_1_feature_handoff.md)。
+輸入為同期間 Phase 0 raw SQLite 的 `swarm_a_states`，路徑見[固定對接契約](../../../phase0/README.md)。原始庫唯讀。計算環境與驗證樣本見[驗收環境](../../reports/phase_1_environment.md)。
 
 #### [Phase 1.1] 10 秒 POD -> mean 查核資料 [done]
 

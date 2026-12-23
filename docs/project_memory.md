@@ -1,15 +1,23 @@
 # 專案記憶
 
-只保留仍有效的跨任務決策、理由與依據。文件分工見 [README](../README.md#文件分工)；規則見 [AGENTS.md](../AGENTS.md)，目前任務見[工作狀態](work_state.md)。
+本頁保存跨任務決策。工作規則見 [AGENTS.md](../AGENTS.md)，正式檔名與程式入口見[本機檔案目錄](../CATALOG.md)，最新查核見[工作狀態](work_state.md)。
+
+## 專案範圍
+
+- **`science_project` 只做三年。** UTC 範圍從 2023-07-01 到 2026-07-01，含起日、排除終日。Phase 0 → 1 → 2 → 3 保留正式資料鏈，以及重建所需的原始來源、程式和測試。
+- 十二年研究位於獨立的 `science_project_12y`。三年工作區沒有 Phase 2R。三年工作使用原本 `science_project` 的 `master`。 [三年 repo](https://github.com/anbychang/science_project) · [十二年 repo](https://github.com/anbychang/science_project_12y)
 
 ## 有效決策
 
-- **Phase 之間以 SQLite 表交接，不另建讀取 API。** 交接規格直接交代檔案、表、時間鍵、單位與缺值，避免增加一層介面。這不代表新舊研究方法自動相容。依據：[Phase 1 規格](../phases/phase1/docs/sqlite_handoff.md)、[Phase 2 規格](../phases/phase2/docs/sqlite_handoff.md)。
+- **Phase 之間以 SQLite 表交接。** 欄位、時間鍵和缺值依各 Phase 契約。 [Phase 1 規格](../phases/phase1/docs/sqlite_handoff.md) · [Phase 2 規格](../phases/phase2/docs/sqlite_handoff.md)
 - **三年正式交付各只有一套名稱。** 程式調整或重跑不增加檔名、表名的版本尾碼。方法及來源識別記在 SQLite metadata。
-- **三年 Phase 1 的正式交付只有一份一分鐘 SQLite。** 十秒 mean 是重建用途的內部輸入。Phase 2 由正式分鐘表決定磁暴窗口，只交付場次及起訖。欄位與缺值依 [Phase 1 規格](../phases/phase1/docs/sqlite_handoff.md)，驗證見[合併報告](../phases/phase1/reports/unified_minutes.md)。
-- **三年 Phase 3 只用分鐘資料。** 平靜密度按 Phase 1 的分鐘代表位置及太陽資料計算，事件窗口取自 Phase 2，窗口內的密度與 SME 從 Phase 1 取用。依據：[Phase 3 規格](../phases/phase3/README.md)。
-- **十二年遷移另案處理，舊研究與 Trial 不自動換源。** 三年新版交付不代表歷史方法已在新來源重現；保留各研究實際來源，才能解釋版本差異。現況見 [Phase 2](../phases/phase2/README.md)、[Phase 2R](../../science_project_3y_12y/phases/phase2r/README.md)及 [Trial 索引](trial_index.md)。
+- **Phase 1 起以一分鐘為分析基準。** Phase 1 交付一份完整分鐘表，十秒 mean 只供重建。Phase 2 只讀該分鐘表並輸出場次和起訖。Phase 3 按窗口取 Phase 1 的分鐘資料，再按同一分鐘的代表位置與太陽資料計算平靜密度。 [三年資料交接](../README.md#三年資料交接)
+- **整理與查核使用現有 SQLite，唯讀驗證。** 依當次授權另行重建資料庫。
 - **Graphify 只作導覽。** 關係圖不能證明資料正確或物理校準；驗證仍以實際資料、契約與報告為依據。
+
+## 暫緩工作
+
+輸入已知磁暴起訖後串接計算的程式，以及後續小模型的訓練，留到規格確認後再處理。
 
 ## 查證提醒
 

@@ -7,11 +7,11 @@ from os import replace
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from phases.phase0.code.data.database.prep_raw_identifiers import time_to_us
+from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.database.prep_raw_schema import connect_database, create_tables
 from phases.phase0.code.data.geomagnetic.prep_raw_geomagnetic import write_ae, write_sym_h
 from phases.phase0.code.data.density.prep_raw_density import write_density_folder
-from phases.phase0.code.data.pod.prep_01_raw_pod import write_pod_folder
+from phases.phase0.code.data.pod.prep_raw_pod import write_pod_folder
 from phases.phase0.code.data.space_weather.prep_raw_weather import write_space_weather
 
 DEFAULT_DATABASE = Path("phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite")

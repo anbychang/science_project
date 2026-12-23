@@ -26,7 +26,7 @@ class SupermagSmeDownloadTest(unittest.TestCase):
 
     def test_default_dates_end_at_2026_first_half(self):
         """Input: downloader defaults. Output: fixed research date range."""
-        self.assertEqual(DEFAULT_DATES, (date(2014, 1, 1), date(2026, 6, 30)))
+        self.assertEqual(DEFAULT_DATES, (date(2023, 7, 1), date(2026, 6, 30)))
 
     def test_keeps_sme_and_station_count(self):
         """Input: lower-case API fields. Output: named raw SME row."""

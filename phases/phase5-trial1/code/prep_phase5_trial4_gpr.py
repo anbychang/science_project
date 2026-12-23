@@ -14,7 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from phases.phase0.code.calculation.density.calc_msis_p2_4 import (
+from phases.phase0.code.calculation.density.calc_msis_density import (
     load_msis_weather,
     sample_drivers,
 )
@@ -26,7 +26,7 @@ from phases.phase2.code.prep_24_density_t0_phase import (
     minute_targets,
     required_days,
 )
-from phases.phase3.code.calc_h_tau import filtered_sme, phase_weighted_mean
+from phases.phase3.code.calc_sme_response import filtered_sme, phase_weighted_mean
 from phases.phase3.code.prep_h_tau_phase import SOURCE, load_event, load_sme
 from phases.phase5.code.calc_phase5_trial4_gpr import (
     ALPHA,

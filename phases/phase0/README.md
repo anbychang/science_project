@@ -41,7 +41,7 @@ Phase 1 先在原始 POD `time_us` 計算 mean，才進行 UTC 分鐘對齊。�
 
 共用座標介面為 `itrf_states_to_gcrf([state, ...])`，state 使用 `{time, frame, position_m, velocity_m_s}`；輸入 `frame=ITRF`，時間為 UTC datetime。輸出實際由 Astropy ITRS→GCRS 轉換，沿用 `GCRF` 標籤供 Orekit 使用；此標籤不表示兩個 frame 精確等同。DNSAPOD 經緯度保留既有 deg 介面，新增物理計算在邊界轉 rad。
 
-`calc_msis_p2_4.py` 是歷史後續 Phase 的介面。它採前一日 F10.7、當日 centered F10.7A、前一完成 Ap 格及前一日 daily Ap，與本 raw weather 表的當期格／當日 daily Ap 不同；不可直接互換。Centered F10.7A 含未來資料，現行資料只供回溯分析。
+Phase 1 與 Phase 3 使用 `calc_msis_density.py` 計算模型密度。完整模型採前一日 F10.7、當日 centered F10.7A、前一完成 Ap 格及前一日 daily Ap。Phase 0 原始天氣表保存當期格和當日 daily Ap。Centered F10.7A 含未來資料，現行資料只供回溯分析。
 
 ## 程式與維護
 
@@ -49,6 +49,6 @@ Phase 1 先在原始 POD `time_us` 計算 mean，才進行 UTC 分鐘對齊。�
 
 新建庫先寫 `.building`，成功後發布到新路徑。建庫參數為輸出路徑與 `[start_day, stop_day)`。三年下載器保留驗證所需的來源清單。
 
-`down_swarm_density_pod.py`、`down_24_dnsapod.py`、GFZ Ap 與 SME 入口供歷史後續 Phase 使用，不參與四表建庫。已凍結的 Phase 2／2R／3 不回寫。
+[三年 DNSAPOD 下載入口](code/data/density/down_dnsapod_three_year.py)按日期準備完整來源。Phase 1 使用 `data/raw/sme/manifest_sme.json` 核對 SME 日檔。四表建庫使用已保存的原始檔。
 
 驗證使用 `python -m pytest phases/phase0/tests -q`。三年 SQLite 的表結構、筆數與來源範例見[資料血緣](docs/lineage/raw_sources.md)。

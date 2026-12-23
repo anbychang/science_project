@@ -7,7 +7,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
-from phases.phase1.code.calc_orbit_decay_diagnostics import ordinary_least_squares
+from phases.phase6.code.calc_orbit_decay_diagnostics import ordinary_least_squares
 from phases.phase6.code.calc_phase6_quiet_background_excess_decay import (
     DAY_US,
     OrbitMean,

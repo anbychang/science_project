@@ -7,9 +7,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from phases.phase0.code.data.database.prep_raw_identifiers import time_to_us
+from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.database.prep_raw_schema import create_tables
-from phases.phase0.code.data.pod.prep_01_raw_pod import write_pod_file, write_pod_folder
+from phases.phase0.code.data.pod.prep_raw_pod import write_pod_file, write_pod_folder
 
 
 def state_at(time_utc):
@@ -47,11 +47,11 @@ class RawPodTest(unittest.TestCase):
             create_tables(connection)
             with (
                 patch(
-                    "phases.phase0.code.data.pod.prep_01_raw_pod.load_swarm_pod",
+                    "phases.phase0.code.data.pod.prep_raw_pod.load_swarm_pod",
                     return_value=[state_at(time_utc)],
                 ),
                 patch(
-                    "phases.phase0.code.data.pod.prep_01_raw_pod.load_sp3_inventory",
+                    "phases.phase0.code.data.pod.prep_raw_pod.load_sp3_inventory",
                     return_value={"epoch_count": 1, "coverage_start": time_utc,
                                   "coverage_end": time_utc},
                 ),
@@ -73,9 +73,9 @@ class RawPodTest(unittest.TestCase):
             connection = sqlite3.connect(":memory:")
             create_tables(connection)
             with (
-                patch("phases.phase0.code.data.pod.prep_01_raw_pod.load_swarm_pod",
+                patch("phases.phase0.code.data.pod.prep_raw_pod.load_swarm_pod",
                       return_value=[state_at(time_utc)]),
-                patch("phases.phase0.code.data.pod.prep_01_raw_pod.load_sp3_inventory",
+                patch("phases.phase0.code.data.pod.prep_raw_pod.load_sp3_inventory",
                       return_value={"epoch_count": 1, "coverage_start": wrong_time,
                                     "coverage_end": wrong_time}),
             ):
@@ -96,11 +96,11 @@ class RawPodTest(unittest.TestCase):
             create_tables(connection)
             with (
                 patch(
-                    "phases.phase0.code.data.pod.prep_01_raw_pod.load_swarm_pod",
+                    "phases.phase0.code.data.pod.prep_raw_pod.load_swarm_pod",
                     return_value=[state_at(before), state_at(inside)],
                 ),
                 patch(
-                    "phases.phase0.code.data.pod.prep_01_raw_pod.load_sp3_inventory",
+                    "phases.phase0.code.data.pod.prep_raw_pod.load_sp3_inventory",
                     return_value={"epoch_count": 2, "coverage_start": before,
                                   "coverage_end": inside},
                 ),

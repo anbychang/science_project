@@ -3,7 +3,7 @@
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
-from phases.phase0.code.data.database.prep_raw_identifiers import time_to_us
+from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.space_weather.load_space_weather import load_space_weather, weather_days
 
 

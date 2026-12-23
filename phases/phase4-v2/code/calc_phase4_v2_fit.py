@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from phases.phase3.code.calc_h_tau import filtered_sme, phase_weighted_mean
+from phases.phase3.code.calc_sme_response import filtered_sme, phase_weighted_mean
 from load_phase4_v2_inputs import SME_REFERENCE_NT
 
 

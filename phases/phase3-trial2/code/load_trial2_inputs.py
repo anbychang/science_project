@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from phases.phase3.code.calc_h_tau import phase_support
+from phases.phase3.code.calc_sme_response import phase_support
 from phases.phase3.code.prep_h_tau_phase import load_sme
 
 

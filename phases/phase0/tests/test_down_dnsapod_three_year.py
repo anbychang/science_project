@@ -38,10 +38,8 @@ class RequiredDaysTest(unittest.TestCase):
                 download_three_year(date(2024, 2, 28), date(2024, 3, 1), Path(folder))
             self.assertEqual(path.read_text(encoding="utf-8"), "retained")
 
-    def test_manifest_keeps_fields_used_by_downstream_readers(self) -> None:
-        """Input: one downloaded day. Output: minimal manifest accepted by Phase 2."""
-        from phases.phase2.code.prep_24_density_t0_phase import DensityPaths, checked_manifest
-
+    def test_manifest_records_the_selected_archive(self) -> None:
+        """Input: one downloaded day. Output: date range, filename, and checksum."""
         with TemporaryDirectory() as folder:
             output_folder = Path(folder)
             name = "SW_OPER_DNSAPOD_2__20240228T000000_20240228T235930_0301.ZIP"
@@ -59,7 +57,8 @@ class RequiredDaysTest(unittest.TestCase):
             self.assertEqual(manifest["files"], [{
                 "name": name, "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
             }])
-            self.assertEqual(checked_manifest(DensityPaths(manifest=manifest_path), {"20240228"}), [archive])
+            self.assertEqual(manifest["first_day_utc"], "2024-02-28")
+            self.assertEqual(manifest["last_day_utc"], "2024-02-28")
 
 
 if __name__ == "__main__":

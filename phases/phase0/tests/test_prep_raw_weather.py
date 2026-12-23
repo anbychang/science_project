@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from phases.phase0.code.data.database.prep_raw_schema import create_tables
-from phases.phase0.code.data.database.prep_raw_identifiers import time_to_us
+from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.space_weather.prep_raw_weather import write_space_weather
 
 

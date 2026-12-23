@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from phases.phase3.code.calc_h_tau import filtered_sme, phase_weighted_mean
+from phases.phase3.code.calc_sme_response import filtered_sme, phase_weighted_mean
 
 from calc_trial2_delay import (
     DELTA_MINUTES, FINE_TAU_HOURS, JOINT_TAU_HOURS, M1_TAU_HOURS,

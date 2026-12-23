@@ -27,10 +27,10 @@ Phase 3 使用 Phase 2 的 25 場磁暴，逐分鐘比較觀測密度、完整�
 
 - 用 Phase 1 分鐘表和 Phase 2 的 25 個窗口重建 217,912 個場次分鐘。逐列比對場次、時間、三種密度、配對數與地磁響應，數值一致。
 - 217,912 列都有平靜密度，其中 299 列的觀測密度與完整模型密度仍為空值。
-- 正式 SQLite 已記錄本次使用的 Phase 2 窗口庫指紋。既有 Phase 4 結果的原始輸入另留[來源快照](data/sqlite/archive/swarm_a_phase3_phase4_fit_input_2023_2026.sqlite)。
+- 正式 SQLite 已記錄本次使用的 Phase 2 窗口庫指紋。
 
 從專案根目錄重跑，指定尚未存在的輸出檔。
 
 ```powershell
-.\.orekitvenv\Scripts\python.exe -B -m phases.phase3.code.prep_minute_density --output NEW_RESULT.sqlite
+.\.orekitvenv\Scripts\python.exe -B -m phases.phase3.code.prep_storm_minute_density --output NEW_RESULT.sqlite
 ```

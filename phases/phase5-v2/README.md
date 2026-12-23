@@ -4,7 +4,6 @@
 
 狀態：[done: exploratory]。以 Phase 4 V2 事件倍率為回溯目標，搜尋特徵並建立 Ridge 候選。開發事件同時參與選模與評分，不能當獨立外測或正式採用依據。因素、分數、密度圖定義與限制見 [Ridge 報告](reports/storm_r_ridge_report.md)。
 
-後續外部事件比較由 [Phase 7](../phase7/README.md)維護，本頁不複製其結果。
 
 ## 現行資料路徑
 

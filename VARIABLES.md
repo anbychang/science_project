@@ -28,7 +28,6 @@ Phase 3–5 的 $R$ 只用下列名稱跨報告傳遞；舊報告的裸 $R_k$ �
 | Phase 5 舊 GPR 終版 | M1、D-model、對數殘差 | Trial10–12 的訓練基底是 Phase 3 pooled $\rho_{\mathrm{M1}}$；舊 Trial1–5 的 D-model 殘差基底是 Phase 4 V1 $\rho_{\mathrm D}^{\mathrm{V1}}$。兩者與 Phase 4 V2 的 $R_{\mathrm{P4},k}$ 無直接替換關係。 |
 | Phase 5 V2 Ridge | 原本 $R_k$、目標 $R_k$、預測 $\widehat R_k$ | 依序為 $R_{\mathrm{P3},k}$、$R_{\mathrm{P4},k}$、留場 $\widehat R_k^{\mathrm{LOO}}$；保存的全 25 場係數產生新事件 $\widehat R_k^{\mathrm{full25}}$。 |
 | Phase 6 最終報告 | `rho`、`K_n`、`B_eff`、`Delta a` | $\rho$ 須依 P6.1／P6.2／P6.3 註明 L2／M0／Ridge 留場來源；$K_n$ 與 $\Delta a_n$ 使用同一密度序列，$B_{\mathrm{eff}}$ 固定。 |
-| Phase 7 五場計分 | M0／Ridge、逐圈誤差 | Ridge 密度使用 $\widehat R_k^{\mathrm{full25}}$ 與 V2 的 $G,H$；沿用 Phase 6 固定 $B_{\mathrm{eff}}$，不是 Phase 6 留場 $\widehat R_k^{\mathrm{LOO}}$。 |
 
 Phase 5 舊 Trial10–12 的 2,235 筆連續三圈中心點，是 V2 Ridge 密度庫 214,907 筆相位分鐘中的子集合；25 場的 `{storm_id,time_us}` 全部對上，子集 L2 密度逐值相同。兩報告的 RMSE 使用不同取樣集合，不可只憑「25 場」或同名密度欄比較。
 
@@ -68,7 +67,6 @@ SME -> X=SME-65 nT -> H_tau -> Phase 3/4 的 exp(G H_tau)
 L2 + quiet MSIS -> Phase 3 R_RQ 與 Phase 4 R_fit
 quiet MSIS * R_fit * exp(G H_tau) -> Phase 4 D-model density
 quiet MSIS * Ridge R_hat_LOO * exp(G_V2 H_V2) -> Phase 5 V2 / Phase 6 density
-quiet MSIS * Ridge R_hat_full25 * exp(G_V2 H_V2) -> Phase 7 external density
 L2 或 M0 或 Ridge density + POD a -> K -> -B_eff K -> Phase 6/7 誤差
 ```
 
@@ -119,7 +117,7 @@ L2 或 M0 或 Ridge density + POD a -> K -> -B_eff K -> Phase 6/7 誤差
 | `sp3_frame_label`、`time_system` | POD 原始 SP3 header 宣告的 IGS 地固座標實現、時間尺度字串 | 現存來源 provenance 的 4,554 筆 `time_system` 都為 `GPS`；`IG*` label 對應載入 state 的泛稱 `ITRF`，不是 GCRF | [verified: source provenance] |
 | `coverage_start_time_us`、`coverage_end_time_us` | 原始 SP3 宣告的首／末 epoch 轉 UTC 後的時間，us | provenance 範圍不是某個研究 Phase 實際可用樣本範圍；源檔 10 s cadence 另由 `cadence_s` 記錄 | [verified: loader/source sample] |
 | DNSAPOD M0 `ap_values`、$A_q$ | 設 $s$ 為樣本 UTC 所在 3 h slot 起點，$A_q=ap$ 在 $[s-3(q+1)\,\mathrm h,s-3q\,\mathrm h)$ 的值；七欄為 `[前一 UTC 日八格平均, A_0, A_1, A_2, A_3, mean(A_4..A_11), mean(A_12..A_19)]`，$ap$ 指數無單位 | $A_0$ 是**最近已完成**格，結束於 $s$，不是樣本所在未完成格；兩組歷史平均各含八個 3 h 格。此列只定義 GFZ 驅動的 DNSAPOD M0；quiet MSIS 七欄固定 4。Phase 1 `space_weather.ap_now` 另走 CelesTrak 當前格，不得以同名七欄互換 | [verified: code and synthetic slot check] |
-| `space_weather.ap_daily`、`ap_now`、`ap_3h`、`ap_6h`、`ap_9h`、`ap_12_to_33h_avg`、`ap_36_to_57h_avg` | Phase 0 原始 `space_weather` 的七個 CelesTrak ap 欄，順序為 `[樣本當日 AP_AVG, 所在 3 h 格, 前 3/6/9 h 格, 前 12–33 h 八格平均, 前 36–57 h 八格平均]`，ap 指數皆無單位 | `load_space_weather()` 在所在格時間鍵讀 CelesTrak，供 Phase 1 weather 特徵；DNSAPOD M0 的 `calc_msis_p2_4.ap_drivers()` 另讀 GFZ 並從上一已完成格、前一日 daily ap 開始。相同七欄長度不代表同一時間支持或來源 | [verified: two loaders and saved row] |
+| `space_weather.ap_daily`、`ap_now`、`ap_3h`、`ap_6h`、`ap_9h`、`ap_12_to_33h_avg`、`ap_36_to_57h_avg` | Phase 0 原始 `space_weather` 的七個 CelesTrak ap 欄，順序為 `[樣本當日 AP_AVG, 所在 3 h 格, 前 3/6/9 h 格, 前 12–33 h 八格平均, 前 36–57 h 八格平均]`，ap 指數皆無單位 | `load_space_weather()` 在所在格時間鍵讀 CelesTrak，供 Phase 1 weather 特徵；DNSAPOD M0 的 `calc_msis_density.ap_drivers()` 另讀 GFZ 並從上一已完成格、前一日 daily ap 開始。相同七欄長度不代表同一時間支持或來源 | [verified: two loaders and saved row] |
 | $A_q^{\mathrm{completed}}$、$A_q^{\mathrm{MSIS}}$ | 前者為 DNSAPOD M0 的 `ap_drivers()` 的最近已完成格序列；後者為 pymsis 文件要求的當前格序列，$ap$ 指數皆無單位 | 樣本位於 $[s,s+3\,\mathrm h)$ 時，現行 `ap_values[1]` 取 $[s-3\,\mathrm h,s)$，而 pymsis 將該欄解讀為 $[s,s+3\,\mathrm h)$。因此現行前四個歷史格相對函式庫標準約後移 3 h；兩組八格平均亦隨之移動。這是已保存 M0 的模型定義差異，不可稱標準同時段 $ap$ 驅動；若修正需另立版本，不回寫凍結資料。quiet MSIS 七欄皆固定 4，不受此位移影響 | [issue: ap timing convention] |
 | $A_q$ 與 pymsis 七欄的精確對應 | 沿用上列 $A_q$：標準第 1–6 個歷史欄應為 $[A_{-1},A_0,A_1,A_2,\operatorname{mean}(A_3..A_{10}),\operatorname{mean}(A_{11}..A_{18})]$；現行則為 $[A_0,A_1,A_2,A_3,\operatorname{mean}(A_4..A_{11}),\operatorname{mean}(A_{12}..A_{19})]$ | 陣列索引 0 的 daily ap 另有樣本當日與前一日之差；不能只把首個 3 h 值前移後認為其餘欄已修正。$A_{-1}$ 是樣本所在格，需等該格觀測完成才可取得 | [verified: pymsis local source and code indexing] |
 | `longitude_deg`、`latitude_deg`、`altitude_m` | 現行 DNSAPOD loader 的 geodetic 經緯度 deg、高度 m | 原始 2023-08-03 CDF `UNITS` 分別為 `deg`、`deg`、`m`，密度及圈平均密度皆為 `kg/m3`；pymsis 2.0 呼叫按 WGS84 geodetic deg 與 km 解讀；來源欄位 metadata 未明列 ellipsoid，高度在呼叫點乘 0.001。$\lambda_{\mathrm{rad}}=\lambda_{\mathrm{deg}}\pi/180$、$\phi_{\mathrm{rad}}=\phi_{\mathrm{deg}}\pi/180$。此為舊資料介面，與專案內部 rad 規則衝突；改動須同步所有使用 loader 的 Phase 2/3/5/6 程式，不得使凍結 checkpoint 的原讀值靜默變單位 | [verified: source metadata and library units; issue: internal angle unit] |
@@ -226,10 +224,7 @@ Trial1–9 的 $e^{\mathrm{D}}_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{D}
 | $\widehat e^{\mathrm{T10}}_{k,n}$ 與 $\widehat s^{\mathrm{T11/T12}}_{k,n}$ | Trial10 GPR 直接預測 $e_{k,n}=\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{M1}})$；Trial11／12 預測各場去均值的形狀殘差，皆無單位 | Trial10 不扣訓練或測試事件平均，其 25 場保存預測均值範圍 $[-0.058506,0.167503]$；Trial11／12 測試預測各場重新去均值。三者都以 $\rho_{\mathrm{M1}}\exp(\text{預測殘差})$ 還原密度，但不能把 Trial10 的 $\widehat e$ 稱為 $\widehat s$ | [verified: code and 2,235 saved rows per Trial] |
 | $s_{k,n}$、$\widehat s_{k,n}$ | 訓練標籤 $s_{k,n}=e_{k,n}-\bar e_k$；測試預測 $\widehat s_{k,n}=g(x_{k,n})-\overline{g(x)}_k$，皆無單位 | Trial11／12 訓練場的 $\bar e_k$ 需 L2；測試場只扣 GPR 預測值自己的事件平均，不讀該場 L2。$\rho_{\mathrm{GP},k,n}=\rho_{\mathrm{M1},k,n}\exp(\widehat s_{k,n})$；故無法修正整場共同偏移。保存的 25 場／2,235 筆各場預測平均近零，密度式逐列吻合 | [verified: code and saved predictions] |
 | $\Delta R_k^{\mathrm{V2}}$ | $R_{\mathrm{P4},k}-R_{\mathrm{P3},k}$，無單位 | Phase 5 V2 Ridge 的訓練標籤；前項用同場 L2 回溯擬合，後項由暴前 quiet run 校準 | [verified: report/code] |
-| `r_phase3`（Phase 7） | 外測事件最近暴前 quiet run 的原生 L2／quiet MSIS 有效配對比值中位數，無單位 | 沿用 Phase 3 $R_{\mathrm{P3},k}$ 的選段與計算方法，但對 2021–2023 新事件重新計算；不是從凍結 Phase 3 的 25 場 $R$ 表查出。此值進入全 25 場 Ridge 參數的三因素式，選「最近暴前」run 仍依事後事件 $t_0$ | [verified: Phase 7 code, source hash and six native prequiet ratios] |
-| `r_post_diagnostic`、`r_post_pre_relative_gap` | Phase 7 暴後 quiet run 的 $R_{k,\mathrm{post}}=\operatorname{median}(\rho_{\mathrm{L2}}/\rho_{\mathrm{MSIS,q}})$；相對差 $R_{k,\mathrm{post}}/R_{k,\mathrm{pre}}-1$，皆無單位 | 暴後量只作回溯診斷，不進 Ridge 三因素預測式；$R_{k,\mathrm{pre}}$ 是同場 `r_phase3`。六場原生暴後配對 1,568 個有效分鐘，保存值逐場全同 | [verified: source-paired post ratios] |
 | `quiet_pre_density_coverage`、`quiet_post_density_coverage`、`valid_phase_minutes` | 前兩者為 quiet run 中有效配對分鐘數／該 run 全部分鐘數，無單位；後者為同場有效相位分鐘列數 | quiet run 覆蓋門檻 $\ge0.8$；相位列另需模型所需量完整，不能把兩種分母當成同一 coverage。六場暴前／暴後覆蓋均由原生檔重算吻合 | [verified: source-paired coverage and saved counts] |
-| `r_fit_external`、$R_{k,\mathrm{fit,external}}$ | Phase 7 同場回溯參考倍率：$\exp\{\min[\operatorname{mean}_i(y_{k,i}-G_{\mathrm{V2}}H_{\mathrm{V2},k,i}),\ln(\operatorname{nextafter}(2,0))]\}$，無單位 | 直接讀該外測事件的 L2 與 quiet MSIS；`external` 指事件在原 25 場之外，不表示此倍率能事前預測。只作同場擬合參考，不能代替 $\widehat R_k^{\mathrm{full25}}$ 或 Phase 4 的 $R_{\mathrm{fit},k}$ | [verified: code and six saved event rows] |
 | $\widehat R_k^{\mathrm{LOO}}$、$\widehat R_k^{\mathrm{full25}}$ | 對 $q\in\{\mathrm{LOO},\mathrm{full25}\}$，$\widehat R_k^q=R_{\mathrm{P3},k}+\widehat{\Delta R}_k^q$，無單位；上標指定 Ridge 參數訓練集合 | 前者用每場留出折的 20 場參數，供 Phase 5 V2 圖與 Phase 6；後者用全部 25 場參數，供 Phase 7 新事件外測。Phase 7 的 $R_{\mathrm{P3},k}$ 依同一方法在新事件重算，不從 Phase 3 25 場查表 | [verified: code and saved parameters] |
 | $x_j,\mu_j,s_j,b_j$ | Ridge 第 $j$ 個因素原值、訓練平均、訓練尺度、標準化線性係數；$x_j,\mu_j,s_j$ 同單位，$b_j$ 與 $\Delta R$ 無單位 | 入選因素依序為 `r_phase3`（無單位）、`prequiet_sme_mean_nt`（nT）、`quiet_f107a_last81_sfu`（sfu）。`StandardScaler` 在每折 20 場訓練集計 $\mu_j$ 與母體標準差 $s_j=\sqrt{\sum_{k\in\mathrm{train}}(x_{k,j}-\mu_j)^2/20}$；零變異時實際除數為 1。$\widehat{\Delta R}=b_0+\sum_j b_j(x_j-\mu_j)/s_j$；全 25 場重擬合的 $\mu,s,b$ 是另一組參數，不得代入留場曲線 | [verified: code, formula and saved folds] |
 | `RIDGE_ALPHA`、$b_0$ | Ridge 固定正則化強度 1.0；$\Delta R$ 預測式的截距，皆無單位 | 每折最小化 $\sum_{k\in\mathrm{train}}(\Delta R_k-b_0-\sum_j b_j z_{k,j})^2+\mathrm{RIDGE\_ALPHA}\sum_jb_j^2$，其中 $z_{k,j}=(x_{k,j}-\mu_j)/s_j$；截距不受懲罰。`RIDGE_ALPHA` 不進入 $H_\tau$，$b_0$ 不等於 Phase 1 OLS 截距 | [verified: code and saved folds] |
@@ -255,7 +250,6 @@ Trial1–9 的 $e^{\mathrm{D}}_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{D}
 | $\bar a_j$、$\Delta a_{\mathrm{POD},j}$ | 第 $j$ 個完整 POD 圈平均半長軸 m、相鄰圈差 $\bar a_j-\bar a_{j-1}$ m | Phase 6/7 逐圈計分；與 Phase 6 分鐘 $a_n-a_{\mathrm{block,start}}$ 不同 | [verified: formula] |
 | $e_{\mathrm{model},k,j}$ | $\Delta a_{\mathrm{model},k,j}-\Delta a_{\mathrm{POD},k,j}$，m | 正值表示預測下降較少；模型須註明 M0 或 Ridge | [verified: stored score] |
 | $N_{\mathrm{orbit},k}$ | 事件 $k$ 的有效相鄰圈間區間數，計數 | $\operatorname{MAE}_{\mathrm{model},k}=N_{\mathrm{orbit},k}^{-1}\sum_j\lvert e_{\mathrm{model},k,j}\rvert $；Phase 6/7 逐場與 pooled 指標分母不同 | [verified: formula] |
-| $N_{\mathrm{P7}}$、$\operatorname{MAE}_{\mathrm{P7,pooled}}$、$\operatorname{RMSE}_{\mathrm{P7,pooled}}$、$\operatorname{MAE}_{\mathrm{P7,macro}}$ | $N_{\mathrm{P7}}=\sum_{k=1}^{5}N_{\mathrm{orbit},k}=453$；pooled MAE $=\sum_{k,j}\lvert e_{k,j}\rvert /453$、pooled RMSE $=\sqrt{\sum_{k,j}e_{k,j}^2/453}$；macro MAE $=\sum_{k=1}^{5}\operatorname{MAE}_k/5$，皆為 m | Phase 7 報告「全部」列是 453 圈 pooled；五場圈數為 89、91、91、91、91，所以兩種平均接近但不相同。M0 pooled／macro MAE 為 5.309314802270／5.309300214216 m，Ridge 為 5.304511217345／5.304391807891 m；Phase 6 的 25 場 macro 主分數不可直接同名比較 | [verified: saved five-event SQLite] |
 | `nearest_minute` | $m(t)=\lfloor(t+30\,\mathrm s)/60\,\mathrm s\rfloor\,60\,\mathrm s$；POD 圈 endpoint 對齊到最近 UTC 分鐘的錨點，恰在半分鐘時選較晚分鐘 | Phase 6／7 只在兩端同 block 且鍵存在時計分；無時間插值。保存的 2,262／453 個有效圈間區間，兩端共 4,524／906 個錨點，最大絕對對齊差皆 28 s，無恰半分鐘樣本；模型分鐘跨度與 POD 兩終點 UTC 跨度最多差 50 s，不能寫成完全相同的時間段 | [verified: code and all saved scored endpoints] |
 
 ## Phase 5 Trial1–5 主要 SQLite 實際欄位對照
@@ -490,27 +484,6 @@ Phase 4 v1、v2 與 Phase 5 V2 Ridge 的同名欄位須連同模型版本及訓�
 | `m0_mean_error_m`、`ridge_mean_error_m`、`m0_mean_absolute_error_m`、`ridge_mean_absolute_error_m`、`m0_median_absolute_error_m`、`ridge_median_absolute_error_m`、`m0_root_mean_square_error_m`、`ridge_root_mean_square_error_m` | P6.4 每事件各模型的 signed mean、MAE、median AE、RMSE，m | 分母是該事件有效圈間數；25 場等權的主分數另從各場 MAE 平均 | [verified: orbit event summary code] |
 | `closer_orbit_count`、`m0_closer_orbit_count`、`ridge_closer_orbit_count`、`tied_orbit_count` | pooled 某模型勝出的圈數、每場 M0／Ridge 較接近 POD 的圈數、平手圈數 | 每圈比較 $\lvert e_{\mathrm{M0}}\rvert$ 與 $\lvert e_{\mathrm{Ridge}}\rvert$；不同於以每場 MAE 判勝的場數 | [verified: P6.4 score code] |
 | `storm_count`、`m0_win_count`、`ridge_win_count`、`tied_storm_count` | P6.4 事件等權比較的總場數與 M0／Ridge／平手場數 | 每場先比較兩模型該場圈間 MAE，再計一場勝負；不能從逐圈勝數推回 | [verified: P6.4 storm summary code] |
-
-## Phase 7 SQLite 實際欄位對照
-
-同名欄位以 table 為範圍；事件累積量與圈間差量不能互代。下列欄名逐一對照 Phase 7 三個保存庫的 schema 與計算入口。
-
-| 欄位 | 定義與單位 | 來源與關聯 | 狀態 |
-| --- | --- | --- | --- |
-| `quiet_pre_start_time_us`、`quiet_pre_end_exclusive_time_us`、`quiet_post_start_time_us`、`quiet_post_end_exclusive_time_us` | Phase 7 暴前／暴後 quiet run 的 UTC 起點與不含終點，us | 這四個邊界決定各 run 的覆蓋分母；不可當成事件相位窗或 POD 圈端點 | [verified: event schema/code] |
-| `r_ridge_external`、`ridge_minus_fit_r` | 外測事件的 $\widehat R_k^{\mathrm{full25}}$；及 `r_ridge_external-r_fit_external`，皆無單位 | 前者用固定 25 場 Ridge 參數，後者與同場 L2 回溯擬合倍率比較；不是「預測誤差」的獨立外測真值 | [verified: density code and saved events] |
-| `fit_rmse_log_density`、`ridge_rmse_log_density` | 各事件有效相位分鐘的 $\sqrt{\operatorname{mean}_i[\ln(\rho_{\mathrm{model},i}/\rho_{\mathrm{L2},i})^2]}$，無單位 | fit 用同場 $R_{\mathrm{fit,external}}$，Ridge 用 $\widehat R^{\mathrm{full25}}$；同一批相位分鐘 | [verified: saved event scores] |
-| `rho_l2_phase_kg_m3`、`rho_msis_quiet_phase_kg_m3`、`h_phase_nt` | Phase 7 相位窗口的 L2、quiet MSIS 密度（kg/m³）與 V2 SME 響應（nT） | 後兩者與 $R$ 乘成 D-model 密度；L2 只進同場 fit／評分，不能當 Ridge 外測輸入 | [verified: minute schema/code] |
-| `rho_fit_external_kg_m3`、`rho_ridge_external_kg_m3` | 分別為 $\rho_{\mathrm{MSIS,q}}R_{\mathrm{fit,external}}e^{G_{\mathrm{V2}}H_{\mathrm{V2}}}$、$\rho_{\mathrm{MSIS,q}}\widehat R^{\mathrm{full25}}e^{G_{\mathrm{V2}}H_{\mathrm{V2}}}$，kg/m³ | 兩線共用 quiet 密度、$G,H$，只換倍率來源；後者進 Phase 7 decay | [verified: all saved density minutes] |
-| `rho_m0_kg_m3`、`rho_ridge_kg_m3` | Phase 7 decay 分鐘聯接的 M0、Ridge 相位密度，kg/m³ | 只取 `paired_sample_count=2` 且同分鐘有六個可用 10 s POD mean $a$ 的列；Ridge 是前一列的 `rho_ridge_external_kg_m3` | [verified: decay join/code] |
-| `observed_block_delta_a_m`、`predicted_m0_block_delta_a_m`、`predicted_ridge_block_delta_a_m` | 自目前連續 block 首筆起的 POD、M0、Ridge 累積半長軸變化，m | 每逢分鐘缺口或 POD chunk 改變歸零；模型列為 $-B_{\mathrm{eff}}K_{\mathrm{block}}$ | [verified: decay minute code] |
-| `predicted_m0_covered_delta_a_m`、`predicted_ridge_covered_delta_a_m` | 已完成 blocks 的預測變化總和，加上目前 block 的預測變化，m | 同表 `observed_covered_delta_a_m` 用相同覆蓋 blocks；事件列取最後分鐘。不能把跨缺口首尾 POD 差當此值 | [verified: minute/event code] |
-| `paired_minute_count`、`block_count`、`beff_m2_kg` | Phase 7 事件通過密度/POD 精確聯接的分鐘列數、連續 blocks 數、固定 $B_{\mathrm{eff}}$（m²/kg） | `beff_m2_kg` 來自 Phase 6 P6.1 單一擬合，不在 Phase 7 重估；`paired_minute_count` 與密度庫 `valid_phase_minutes` 分母不同 | [verified: decay event code] |
-| `pod_start_time_us`、`pod_end_time_us`、`model_start_time_us`、`model_end_time_us` | 相鄰完整 POD 圈的真實終點、以及各自最近分鐘模型錨點，UTC us | 兩個時間差可不同；先確定兩模型錨點同 block 才有圈間分數 | [verified: score code and saved endpoints] |
-| `observed_delta_a_m`、`m0_delta_a_m`、`ridge_delta_a_m` | 後圈減前圈 POD mean $a$、及兩分鐘錨點的 M0／Ridge covered 累積變化差，m | 三個差量屬同一圈間配對，與 Phase 7 decay 事件端點累積量不同 | [verified: score code] |
-| `m0_error_m`、`ridge_error_m` | 在 `orbit_score_v1` 是模型圈間差減 POD 圈間差；在 `phase7_decay_event_v1` 是模型 covered 事件變化減 POD covered 事件變化，m | 同名但取樣尺度與分母不同；不可把事件誤差當單圈誤差 | [verified: both table formulas] |
-| `m0_mae_m`、`ridge_mae_m`、`m0_rmse_m`、`ridge_rmse_m` | `orbit_event_score_v1` 每事件的平均絕對誤差、均方根誤差，m | 各除以該場 `orbit_count`；五場合計報告再用 453 圈 pooled，而不是這五列的算術平均 | [verified: score code and saved events] |
-| `closer_model`、`algorithm_version` | 前者在 Phase 7 decay 事件列依 $\lvert e_{\mathrm{ridge}}\rvert<\lvert e_{\mathrm{m0}}\rvert$ 選 `ridge`，否則 `m0`；後者為產生該表的演算法版本字串 | Phase 7 事件 tie 歸 `m0`；Phase 6 逐圈分數另有 `TIE`，兩者規則與標籤大小寫皆不同。`algorithm_version` 不參與數值公式 | [verified: code/schema] |
 
 ## 保存欄位補充與依賴
 

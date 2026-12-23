@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from load_m2_orbit_inputs import MINUTE_US
-from phases.phase3.code.calc_h_tau import phase_support
+from phases.phase3.code.calc_sme_response import phase_support
 
 
 PREDICTION = Path("phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite")

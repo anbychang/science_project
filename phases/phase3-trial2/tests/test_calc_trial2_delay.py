@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from calc_trial2_delay import (
     balanced_splits, fit_gain, fixed_gain_error, response_statistics,
 )
-from phases.phase3.code.calc_h_tau import filtered_sme, phase_support, phase_weighted_mean
+from phases.phase3.code.calc_sme_response import filtered_sme, phase_support, phase_weighted_mean
 
 
 def test_balanced_splits_cover_each_event_twenty_times() -> None:

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from phases.phase3.code.calc_h_tau import phase_support
+from phases.phase3.code.calc_sme_response import phase_support
 
 
 PHASE2 = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite")

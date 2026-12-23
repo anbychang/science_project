@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from phases.phase3.code.calc_h_tau import filtered_sme, phase_weighted_mean
+from phases.phase3.code.calc_sme_response import filtered_sme, phase_weighted_mean
 
 
 SME_REFERENCE_NT = 65.0

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
-from phases.phase0.code.data.density.down_swarm_density_pod import sha256_file
+from phases.phase0.code.data.density.down_dnsapod_source import sha256_file
 from phases.phase0.code.data.density.load_dnsapod import load_dnsapod
 from phases.phase6.code.calc_phase6_1_beff import read_only
 

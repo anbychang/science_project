@@ -7,9 +7,10 @@
 | 用途 | 本機位置 | 使用入口 |
 | --- | --- | --- |
 | 原始來源檔 | `phases/phase0/data/raw/` | [Phase 0](phases/phase0/README.md) |
+| 三年 SME 日檔清單 | `phases/phase0/data/raw/sme/manifest_sme.json` | [Phase 0 來源](phases/phase0/README.md#程式與維護) |
 | 三年 raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` | [Phase 0 契約](phases/phase0/README.md#phase-1-對接契約) |
+| Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](phases/phase1/docs/lineage/mean_features.md) |
 | Phase 1 三年正式一分鐘表 | `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` | [Phase 1](phases/phase1/README.md#三年正式交付) |
-| 舊 Phase 2／Phase 6 的三年重建輸入 | `phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite` | [保存來源](phases/phase1/README.md#歷史與十二年) |
 | 三年磁暴窗口 | `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite` | [Phase 2](phases/phase2/README.md) |
 | Phase 3 三年分鐘密度 | `phases/phase3/data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite` | [現行交付](phases/phase3/README.md#現行交付) |
 | Phase 4 三年分鐘密度擬合 | `phases/phase4/data/sqlite/swarm_a_phase4_minute_density_2023_2026.sqlite` | [Phase 4](phases/phase4/README.md) |
@@ -17,10 +18,19 @@
 | Phase 5 各 Trial | `phases/phase5-trial*/data/sqlite/` | [Trial 索引](docs/trial_index.md) |
 | Phase 5 V2 Ridge 模型與密度 | `phases/phase5-v2/data/sqlite/storm_r_ridge_v21.sqlite`、`storm_r_ridge_density_v1.sqlite` | [Phase 5 V2](phases/phase5-v2/README.md) |
 | Phase 6 正式輸出 | `phases/phase6/data/sqlite/`；主計分為 `swarm_a_phase6_4_orbit_scores_v1.sqlite` | [Phase 6](phases/phase6/README.md) |
-| Phase 7 五場計分 | `phases/phase7/data/sqlite/swarm_a_five_storm_orbit_scores_v1.sqlite` | [Phase 7](phases/phase7/README.md) |
 | 臨時工作檔 | `tmp/` | 非正式交付 |
 
 各 Phase 的 `code/` 放程式、`reports/` 放報告、`figures/` 放圖，`docs/` 放計畫、規格與血緣；不是每個 Phase 都有全部目錄。舊 SQLite 的實際用途依所屬 Phase 說明，不因列在目錄就成為現行輸入。
+
+## Phase 0–3 正式程式
+
+| 用途 | 入口 |
+| --- | --- |
+| Phase 0 原始四表 | [prep_raw_database.py](phases/phase0/code/data/database/prep_raw_database.py) |
+| Phase 1 正式分鐘表 | [prep_analysis_minutes.py](phases/phase1/code/prep_analysis_minutes.py) |
+| Phase 1 重建用軌道與天氣分鐘 | [prep_orbit_weather_minutes.py](phases/phase1/code/prep_orbit_weather_minutes.py) |
+| Phase 2 磁暴起訖 | [prep_storm_windows.py](phases/phase2/code/prep_storm_windows.py) |
+| Phase 3 場次分鐘密度 | [prep_storm_minute_density.py](phases/phase3/code/prep_storm_minute_density.py) |
 
 ## 文件入口
 

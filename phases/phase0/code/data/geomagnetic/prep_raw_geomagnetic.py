@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from phases.phase0.code.data.database.prep_raw_identifiers import time_to_us
+from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.geomagnetic.load_geomagnetic import load_geomagnetic_file
 
 

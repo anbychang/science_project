@@ -1,6 +1,6 @@
 # Phase 1 三年合併分鐘血緣
 
-狀態：[done]。三年只有一張正式分鐘特徵表，原始POD時刻mean另作輔助；十二年不套用本次合併。
+狀態：[done]。三年只有一張正式分鐘特徵表。原始 POD 時刻的 mean 供 Phase 1 重建使用。
 
 最原始輸入為 `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 四表，以及 `phases/phase0/data/raw/` 下SME三年原始檔／manifest、GFZ Ap與SW-All.csv。來源路徑及模型慣例見[執行計畫](../plans/phase_1_execution_plan.md)，Phase 0保持封存。
 

@@ -5,7 +5,7 @@
 #### Phase 1 一分鐘資料 → 磁暴窗口
 
 ```text
-prep_storm_analysis.py -> build_analysis()
+prep_storm_windows.py -> build_storm_windows()
 
 Phase 1 分鐘 SYM-H 與軌道相位 -> 25 場磁暴的起訖分鐘
 ```

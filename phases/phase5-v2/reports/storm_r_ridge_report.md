@@ -8,7 +8,7 @@
 
 本階段交付項目已全部完成：Phase 4 V2 $R_{\mathrm{P4},k}$ 目標快照、23 因素資料、A* 風格搜尋、固定三因素 Ridge、五組逐場分數、全 25 場研究模型、L2／留場 Ridge／同場擬合 V1 的逐分鐘密度與 25 格圖、SQLite 核對、資料血緣與本報告。本報告結案時尚無新事件外測；後續 Phase 7 已依固定流程完成五場逐圈計分，結果不支持作正式下游輸入。
 
-後續狀態：[Phase 7](../../phase7/reports/five_storm_orbit_scores.md)已用固定模型處理五場未參與訓練的事件。逐圈 MAE 與 RMSE 差距極小，未支持 Ridge 優於 M0；這不回寫本報告的 25 場探索分數。
+後續以固定模型處理五場未參與訓練的事件，逐圈 MAE 與 RMSE 差距極小，未支持 Ridge 優於 M0。 [歷史外部事件報告](https://github.com/anbychang/science_project/blob/ae73517b03cc3279a6d279b77ef6b60e8fb29167/phases/phase7/reports/five_storm_orbit_scores.md)
 
 ## 問題與目標
 

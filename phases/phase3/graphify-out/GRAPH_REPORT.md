@@ -1,5 +1,7 @@
-# Phase 3 Graphify
+# Phase 3 正式鏈 Graphify
 
-Phase 2 磁暴起訖 + Phase 1 分鐘資料 → 三年磁暴分鐘密度。
+6 份來源、54 個節點及 86 條關係。
 
-包含 6 份來源、55 個節點及 83 條關係。已核對來源指紋、JSON 端點與 HTML 內嵌資料。
+程式關係由 Graphify AST 擷取。文件關係取自現行 Markdown 連結與首頁的資料交接說明。未使用模型擷取。
+
+已核對新檔名、來源指紋、節點端點、HTML 內嵌資料與 JavaScript 語法。

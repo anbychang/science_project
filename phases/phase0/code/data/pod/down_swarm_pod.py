@@ -11,7 +11,7 @@ from urllib.request import urlopen, urlretrieve
 
 ESA_SERVER = "https://swarm-diss.eo.esa.int/"
 ESA_POD_FOLDER = "swarm/Level2daily/Latest_baselines/POD/RD/Sat_A"
-DEFAULT_FIRST_DAY = "2014-01-01"
+DEFAULT_FIRST_DAY = "2023-07-01"
 PROJECT_LAST_DAY = "2026-06-30"
 DEFAULT_DATA_FOLDER = "phases/phase0/data/raw/swarm_a_pod"
 MAX_DOWNLOAD_ATTEMPTS = 5

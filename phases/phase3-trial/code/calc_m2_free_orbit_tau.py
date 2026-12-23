@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from phases.phase3.code.calc_h_tau import phase_weighted_mean
+from phases.phase3.code.calc_sme_response import phase_weighted_mean
 from calc_m2_orbit_tau import event_orbit_response
 
 

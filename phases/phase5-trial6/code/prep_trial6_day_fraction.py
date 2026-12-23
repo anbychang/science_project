@@ -13,14 +13,14 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from phases.phase0.code.calculation.density.calc_msis_p2_4 import (
+from phases.phase0.code.calculation.density.calc_msis_density import (
     load_msis_weather, sample_drivers,
 )
 from phases.phase0.code.data.density.load_dnsapod import load_dnsapod
 from phases.phase2.code.prep_24_density_t0_phase import (
     DensityPaths, checked_manifest, minute_label, minute_targets, required_days,
 )
-from phases.phase3.code.calc_h_tau import phase_support
+from phases.phase3.code.calc_sme_response import phase_support
 
 from calc_trial6_daylight import day_flags
 

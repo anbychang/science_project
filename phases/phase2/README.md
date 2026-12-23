@@ -16,10 +16,12 @@ Phase 3 按窗口從 Phase 1 取所需的分鐘資料。25 場起訖與原先一
 
 [SQLite 交接規格](docs/sqlite_handoff.md) · [執行規格](docs/plans/phase_2_execution_plan.md) · [資料血緣](docs/lineage/storm_analysis.md) · [Graphify](graphify-out/graph.html)
 
+現行交接的唯讀驗證見[工作狀態](../../docs/work_state.md#三年-phase-03-唯讀複查)。
+
 ## 重跑
 
 從專案根目錄指定一個尚未存在的輸出檔。
 
 ```powershell
-.\.orekitvenv\Scripts\python.exe -B -m phases.phase2.code.prep_storm_analysis --output NEW_RESULT.sqlite
+.\.orekitvenv\Scripts\python.exe -B -m phases.phase2.code.prep_storm_windows --output NEW_RESULT.sqlite
 ```

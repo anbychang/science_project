@@ -204,7 +204,7 @@ def build_mean_features(raw_path, target_path, bounds, cache_path=None):
 
 def main():
     """Input: old single-table command. Output: require the paired delivery command."""
-    raise SystemExit("Publish both tables with: python -m phases.phase1.code.prep_minute_features "
+    raise SystemExit("Publish both tables with: python -m phases.phase1.code.prep_orbit_weather_minutes "
                      "3y [--recompute]")
 
 

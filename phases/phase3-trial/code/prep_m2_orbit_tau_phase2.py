@@ -12,7 +12,7 @@ import numpy as np
 from load_m2_orbit_inputs import (
     TAU_CANDIDATES_HOURS, read_event_support, read_minute_sme,
 )
-from phases.phase3.code.calc_h_tau import filtered_sme, phase_weighted_mean
+from phases.phase3.code.calc_sme_response import filtered_sme, phase_weighted_mean
 from calc_m2_orbit_tau import event_orbit_response, tau_from_previous_sme
 
 

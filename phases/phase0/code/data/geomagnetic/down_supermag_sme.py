@@ -14,8 +14,8 @@ from urllib.request import urlopen
 
 API_URL = "https://supermag.jhuapl.edu/services/indices.php"
 DEFAULT_OUTPUT_FOLDER = Path("phases/phase0/data/raw/sme")
-DEFAULT_DATES = (date(2014, 1, 1), date(2026, 6, 30))
-MANIFEST_NAME = "manifest_p2_0_sme.json"
+DEFAULT_DATES = (date(2023, 7, 1), date(2026, 6, 30))
+MANIFEST_NAME = "manifest_sme.json"
 MAX_ATTEMPTS = 3
 
 
