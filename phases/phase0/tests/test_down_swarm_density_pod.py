@@ -5,11 +5,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zipfile import ZipFile
 
-from phases.phase0.code.data.density.down_swarm_density_pod import (
-    required_source_days,
+from phases.phase0.code.data.density.down_dnsapod_source import (
     select_source_files,
     verify_zip,
 )
+from phases.phase0.code.data.density.down_swarm_density_pod import required_source_days
 
 
 def source_file(day: str, version: int) -> dict:
@@ -22,7 +22,9 @@ class PodDensityDownloadTest(unittest.TestCase):
     def test_required_days_include_both_partial_edge_days(self):
         """Input: one t0 at midday. Output: seven intersected UTC days."""
         with tempfile.TemporaryDirectory() as folder:
-            database_path = Path(folder) / "storms.sqlite"
+            source_folder = Path(folder) / "# source files"
+            source_folder.mkdir()
+            database_path = source_folder / "storms.sqlite"
             connection = sqlite3.connect(database_path)
             try:
                 connection.execute(

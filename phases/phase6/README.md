@@ -28,18 +28,9 @@ P6.2 M0 + P6.3 Ridge
 
 完整方法、25 場逐場結果、每場誤差圖與限制全部收錄於[Phase 6 最終報告](reports/phase_6_final_report.md)。
 
-## 正式結果
+## 結果入口
 
-- P6.1 只擬合一個全域 `B_eff`，不按年份、磁暴或 block 重調。
-- P6.2 只處理 Phase 3 M0 的 25 場磁暴 `t0-2 days` 至 `t0+4 days` 窗口。M0 是 NRLMSIS 2.0 full density。
-- P6.2 直接讀 Phase 3 `phase3_prediction_minute.rho_msis_full_phase_kg_m3`，不讀 Phase 4 D-model。
-- P6.3 直接讀 Phase 5 V2 `density_comparison.rho_ridge_phase_kg_m3`。
-- 每場磁暴各自歸零，25 場不接成連續軌道。
-- 正式磁暴分數為 Ridge 15 勝、M0 10 勝、0 平手；每場磁暴等權。
-- 25 場等權平均 orbit MAE：M0 `5.460 m/orbit`，Ridge `5.425 m/orbit`。
-- 底層共有 2,262 個有效圈間區間；誤差分析使用各場逐圈 MAE。
-- 磁暴強度比較使用每場最低 SYM-H，以及該場逐圈誤差的 MAE。
-- 所有結果都是探索性描述，不是獨立 forecast skill。
+[最終報告](reports/phase_6_final_report.md)保存固定比例、積分方式、逐場／逐圈分數與適用限制。本階段是回溯描述性比較，未驗證獨立預報能力。
 
 ## 正式資料
 

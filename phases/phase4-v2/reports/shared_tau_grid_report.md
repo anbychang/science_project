@@ -1,5 +1,7 @@
 # Phase 4 V2：固定共同 tau 的密度基線報告
 
+符號對照：本報告的 $R_k,G,\tau,\rho_{\mathrm{quiet}}$ 在[共用變數表](../../../VARIABLES.md)分別記為 $R_{\mathrm{P4},k},G_{\mathrm{V2}},\tau_{\mathrm{V2}},\rho_{\mathrm{MSIS,q}}$；$\tau_{\mathrm{V2}}=4.75\ \mathrm h$。V1 的逐場 $\tau_k$、$R_{\mathrm{P41},k}$、$G$ 不代入本版。三庫的 `h_phase_nt` 同名，但 Phase 3、V1、V2 各自使用 4.65 h、逐場 $\tau_k^{\mathrm{V1}}$、共同 4.75 h 響應。
+
 狀態：[done: descriptive]。25 場事件共用固定 $\tau=4.75$ h；每場重新擬合一個 $R_k$，全體共用 $G=0.0006898286354\ \mathrm{nT}^{-1}$。事件等權對數密度 RMSE 為 0.113058769603，輸出 214,907 筆分鐘資料。這是同一批資料上的選模與回溯擬合，尚無留出事件的測試結果。
 
 ## 決定與版本邊界
@@ -36,10 +38,11 @@ Phase 3 SQLite 的檔名帶有 `tau465`，但 V2 只讀其中的 L2 密度與 qu
 每分鐘的 V2 密度只有一條式子：
 
 $$
-\rho_{\mathrm{V2}}=\rho_{\mathrm{quiet}}\,R_k\,\exp(GH_{\tau}).
+\rho_{\mathrm{V2},k,i}=\bar\rho_{\mathrm{MSIS,q},k,i}\,R_{\mathrm{P4},k}\,
+\exp\!\left(G_{\mathrm{V2}}\bar H_{\tau_{\mathrm{V2}},k,i}\right).
 $$
 
-這裡的 $\rho_{\mathrm{quiet}}$ 是 Phase 3 保存的 quiet NRLMSIS 相位平均密度。對每個候選 $\tau$，程式重新擬合 $0<R_k<2$ 與共同 $G>0$，使 V2 密度盡量貼近同分鐘的 L2 密度；初始 $G=0.0007\ \mathrm{nT}^{-1}$，不取自 V1。計算時交替更新每場 $R_k$ 與共同 $G$，直到收斂。
+式中的 $k$ 是事件，$i$ 是有效的 UTC 分鐘錨點；上橫線表示中心 $u\pm\pi$ 相位窗口內、依原生配對數加權的平均。窗口包含錨點後的樣本，`time_us` 只標示錨點，不表示該密度在此刻已可取得。$\bar\rho_{\mathrm{MSIS,q}}$ 是 Phase 3 保存的 quiet NRLMSIS 相位平均密度。對每個候選 $\tau$，程式重新擬合 $0<R_k<2$ 與共同 $G>0$，使 V2 密度盡量貼近同分鐘的 L2 密度；初始 $G=0.0007\ \mathrm{nT}^{-1}$，不取自 V1。計算時交替更新每場 $R_k$ 與共同 $G$，直到收斂。
 
 圖表中的分數先比較每分鐘的「L2 密度與 V2 密度的對數差」，對每場各算均方誤差，再將 25 場的誤差等權平均並開平方。這就是事件等權對數 RMSE。每場權重相同，即使有效分鐘數略有不同；它不是把 214,907 筆分鐘直接混在一起算的 RMSE。25 個逐場 $R_k$ 可以吸收各場的基準差異，因此這個資料內分數不能單獨證明 $G$ 或 $\tau$ 能泛化到新事件。
 

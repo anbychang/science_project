@@ -13,7 +13,7 @@ from phases.phase6.code.calc_phase6_quiet_endpoint_sensitivity import fitted_val
 
 
 DEFAULT_PHASE1_DATABASE = Path(
-    "phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_phase_candidate_working_v1.sqlite",
+    "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
 )
 DEFAULT_BASELINE_DATABASE = Path(
     "phases/phase6/data/sqlite/swarm_a_phase6_prestorm_baseline_v1.sqlite",

@@ -1,8 +1,10 @@
 # Phase 5 V2：估計 Phase 4 V2 事件 R
 
-狀態：[done: exploratory]。主線是**交叉驗證引導的演化式包裝法特徵選擇 + Ridge 迴歸**，以 A* 風格優先擴展較佳因素組合，估計 Phase 4 V2 `phase4_v2_events.r_fit`。固定因素為 `{r_phase3, prequiet_sme_mean_nt, quiet_f107a_last81_sfu}`；五次 20 場訓練／5 場算分的 $R_k$ RMSE 平均為 0.100904／0.115458。25 場密度圖只畫 L2、Ridge、同場擬合 $\tau_k$ 與 $R_k$ 三條線；Ridge 密度的等事件權重 log RMSE 為 0.179233。算分事件參與挑因素，25 場分數不是獨立外測，模型不作正式下游 $R_k$。
+共用符號與單位：[VARIABLES.md](../../VARIABLES.md)。
 
-後續 [Phase 7 五場逐圈計分](../phase7/reports/five_storm_orbit_scores.md)已完成。M0 與 Ridge 分數差距極小；這不改寫原本 25 場探索分數。
+狀態：[done: exploratory]。以 Phase 4 V2 事件倍率為回溯目標，搜尋特徵並建立 Ridge 候選。開發事件同時參與選模與評分，不能當獨立外測或正式採用依據。因素、分數、密度圖定義與限制見 [Ridge 報告](reports/storm_r_ridge_report.md)。
+
+後續外部事件比較由 [Phase 7](../phase7/README.md)維護，本頁不複製其結果。
 
 ## 現行資料路徑
 

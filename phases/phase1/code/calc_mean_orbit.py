@@ -29,20 +29,7 @@ def calculate_mean_orbital_elements(state):
         orekit_exception,
         keplerian_orbit,
     ) = _orekit_context()
-    state_time = state["time"]
-    if state_time.tzinfo is None:
-        raise ValueError("Mean-orbit state time must include a timezone.")
-
-    utc_time = state_time.astimezone(timezone.utc)
-    orekit_date = date(
-        utc_time.year,
-        utc_time.month,
-        utc_time.day,
-        utc_time.hour,
-        utc_time.minute,
-        utc_time.second + utc_time.microsecond / 1_000_000,
-        utc,
-    )
+    orekit_date = _orekit_date(state["time"], date, utc)
     position_m = state["position_m"]
     velocity_m_s = state["velocity_m_s"]
     position = vector_3d(*position_m)
@@ -69,10 +56,20 @@ def calculate_mean_orbital_elements(state):
     return mean_orbit_elements(mean_orbit, keplerian_orbit)
 
 
-def calculate_mean_semi_major_axis(state):
-    """Input: {time, GCRF, position_m, velocity_m_s}
-    Output: mean_semi_major_axis_m"""
-    return calculate_mean_orbital_elements(state)["mean_semi_major_axis_m"]
+def _orekit_date(state_time, date, utc):
+    """Input: timezone-aware time, Orekit date class, UTC scale. Output: Orekit date."""
+    if state_time.tzinfo is None:
+        raise ValueError("Mean-orbit state time must include a timezone.")
+    utc_time = state_time.astimezone(timezone.utc)
+    return date(
+        utc_time.year,
+        utc_time.month,
+        utc_time.day,
+        utc_time.hour,
+        utc_time.minute,
+        utc_time.second + utc_time.microsecond / 1_000_000,
+        utc,
+    )
 
 
 def mean_orbit_elements(mean_orbit, keplerian_orbit_class):
@@ -117,12 +114,6 @@ def mean_orbit_elements(mean_orbit, keplerian_orbit_class):
     if not all(isfinite(value) for value in elements.values()):
         raise ValueError("Brouwer-Lyddane conversion returned non-finite mean elements.")
     return elements
-
-
-def initialize_mean_orbit_context():
-    """Input: none
-    Output: Orekit context initialized before threaded calculations"""
-    _orekit_context()
 
 
 def _orekit_context():

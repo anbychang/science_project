@@ -29,7 +29,7 @@ class CalculationPaths:
     Output: immutable Phase 6 calculation paths."""
 
     phase1: Path = Path(
-        "phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite",
+        "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
     )
     phase5: Path = Path(
         "phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite",
@@ -157,7 +157,7 @@ class OrbitWindowError(ValueError):
 
 def read_only(path: Path) -> sqlite3.Connection:
     """Input: existing SQLite path. Output: read-only SQLite connection."""
-    return sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+    return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
 
 
 def fit_beta_eff(windows: list[CalibrationWindow]) -> BetaFit:

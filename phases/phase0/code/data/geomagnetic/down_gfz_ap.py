@@ -3,12 +3,13 @@
 import hashlib
 import json
 import math
-import os
 import sys
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
+
+from phases.phase0.code.data.down_raw_file import write_new
 
 
 API_URL = "https://kp.gfz.de/app/json/"
@@ -48,22 +49,6 @@ def validate_ap(payload: bytes, first_day: date, last_day: date) -> int:
         if status != "def" or value is None or not math.isfinite(float(value)) or float(value) < 0:
             raise ValueError(f"GFZ ap slot {index} is not a valid definitive value.")
     return expected_count
-
-
-def write_new(path: Path, payload: bytes) -> None:
-    """Input: target path and bytes. Output: new local file without overwrite."""
-    if path.exists():
-        raise FileExistsError(path)
-    temporary_path = path.with_suffix(path.suffix + ".part")
-    created_temporary = False
-    try:
-        with temporary_path.open("xb") as output:
-            created_temporary = True
-            output.write(payload)
-        os.rename(temporary_path, path)
-    finally:
-        if created_temporary:
-            temporary_path.unlink(missing_ok=True)
 
 
 def download_ap(first_day: date, last_day: date, output_folder: Path) -> Path:

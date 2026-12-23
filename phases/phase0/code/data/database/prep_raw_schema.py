@@ -5,7 +5,7 @@ import sqlite3
 
 def connect_database(database_path):
     """Input: SQLite database path
-    Output: connection with foreign-key enforcement enabled"""
+    Output: SQLite connection with foreign keys enabled"""
     connection = sqlite3.connect(database_path)
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
@@ -14,7 +14,6 @@ def connect_database(database_path):
 def create_tables(connection):
     """Input: SQLite connection
     Output: required tables exist"""
-    connection.execute("PRAGMA foreign_keys = ON")
     connection.executescript(
         """
         CREATE TABLE IF NOT EXISTS space_weather (
@@ -47,43 +46,16 @@ def create_tables(connection):
             z_m REAL NOT NULL,
             vx_m_s REAL NOT NULL,
             vy_m_s REAL NOT NULL,
-            vz_m_s REAL NOT NULL,
-            weather_time_us INTEGER NOT NULL,
-            source_id INTEGER NOT NULL
+            vz_m_s REAL NOT NULL
         );
 
-        CREATE TABLE IF NOT EXISTS source_files (
-            source_id INTEGER PRIMARY KEY,
-            file_name TEXT NOT NULL UNIQUE,
-            signature TEXT NOT NULL
-        );
-
-        CREATE TABLE IF NOT EXISTS swarm_a_pod_source_provenance (
-            source_id INTEGER PRIMARY KEY,
-            sp3_frame_label TEXT NOT NULL,
-            coverage_start_time_us INTEGER NOT NULL,
-            coverage_end_time_us INTEGER NOT NULL,
-            epoch_count INTEGER NOT NULL,
-            cadence_s REAL NOT NULL,
-            time_system TEXT NOT NULL,
-            FOREIGN KEY (source_id) REFERENCES source_files(source_id)
-        );
-
-        CREATE TABLE IF NOT EXISTS metadata (
-            name TEXT PRIMARY KEY,
-            value TEXT NOT NULL
+        CREATE TABLE IF NOT EXISTS swarm_a_density (
+            time_us INTEGER PRIMARY KEY,
+            latitude_deg REAL NOT NULL,
+            longitude_deg REAL NOT NULL,
+            altitude_m REAL NOT NULL,
+            rho_l2_kg_m3 REAL,
+            rho_l2_orbitmean_kg_m3 REAL
         );
         """
     )
-    add_f107a_last81_column(connection)
-
-
-def add_f107a_last81_column(connection):
-    """Input: SQLite connection
-    Output: space_weather has f107a_last81_sfu"""
-    columns = connection.execute("PRAGMA table_info(space_weather)").fetchall()
-    column_names = set()
-    for column in columns:
-        column_names.add(column[1])
-    if "f107a_last81_sfu" not in column_names:
-        connection.execute("ALTER TABLE space_weather ADD COLUMN f107a_last81_sfu REAL")

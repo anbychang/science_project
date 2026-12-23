@@ -8,7 +8,7 @@ from phases.phase0.code.calculation.pod.calc_time import gps_times_to_utc
 
 def load_sp3_inventory(zip_path):
     """Input: POD ZIP path
-    Output: {frame_label, coverage, epoch_count, cadence_s, time_system}"""
+    Output: {sp3_frame_label, coverage_start, coverage_end, epoch_count, cadence_s, time_system}"""
     with ZipFile(zip_path) as zip_file:
         sp3_name = next(
             (name for name in zip_file.namelist() if name.lower().endswith(".sp3")),
@@ -39,6 +39,8 @@ def load_sp3_inventory(zip_path):
     time_system = time_system_fields[3]
     if epoch_count <= 0 or cadence_s <= 0.0 or not frame_label.startswith("IG"):
         raise ValueError("SP3 header has invalid provenance fields.")
+    if time_system != "GPS":
+        raise ValueError(f"SP3 time system must be GPS: {time_system}.")
 
     start_utc = gps_times_to_utc([start_gps])[0]
     end_gps = start_gps + timedelta(seconds=(epoch_count - 1) * cadence_s)

@@ -11,7 +11,7 @@ from phases.phase1.code.calc_orbit_decay_diagnostics import ordinary_least_squar
 
 
 DEFAULT_PHASE1_DATABASE = Path(
-    "phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_phase_candidate_working_v1.sqlite",
+    "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
 )
 DEFAULT_EVENT_DATABASE = Path(
     "phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite",

@@ -1,5 +1,7 @@
 # Phase 5 V2 Ridge 資料血緣
 
+符號對照：Phase 3 原本倍率是 $R_{\mathrm{P3},k}$，Phase 4 V2 回溯目標是 $R_{\mathrm{P4},k}$；圖中 Ridge 留出估計是 $\widehat R_k^{\mathrm{LOO}}$。SQLite `r_phase3`、`r_fit`、`r_pred` 欄名不變。
+
 狀態：[done: exploratory]。目標取自 Phase 4 V2 共同 $\tau$ 的回溯擬合值，Phase 3 原本 $R_k$ 是歷史輸入。Phase 4 V2 與 Phase 3 來源庫唯讀；Phase 5 V2 的兩個 SQLite 是獨立衍生輸出，不改上游 checkpoint。
 
 | 角色 | SQLite 路徑 |
@@ -205,7 +207,7 @@ final_parameter (derived；欄位節錄)
 ]
 ```
 
-每個 `heldout_prediction` 由該折的 20 場擬合，不使用該場標籤訓練模型。`final_parameter` 則在選完因素後用全 25 場重新擬合，僅供後續研究。五組算分標籤已參與特徵搜尋，所以 0.115458 是搜尋分數；沒有新事件的獨立外測，也沒有即時預報證據。
+每個 `heldout_prediction` 由該折的 20 場擬合，不使用該場標籤訓練模型。`final_parameter` 則在選完因素後用全 25 場重新擬合，僅供後續研究。五組算分標籤已參與特徵搜尋，所以 0.115458 是搜尋分數。後續 Phase 7 已完成五場外部事件的探索性逐圈比較，未顯示 Ridge 的穩定優勢；仍沒有即時預報證據。
 
 #### [P5V2.4] 留出 Ridge R + V2 響應 -> 密度比較表 [done]
 

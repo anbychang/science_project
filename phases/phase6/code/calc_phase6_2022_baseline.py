@@ -15,7 +15,7 @@ from phases.phase1.code.prep_10_phase_orbit_mean import (
 
 
 DEFAULT_SOURCE = Path(
-    "phases/phase1r/data/sqlite/swarm_a_analysis_2014_2026_p1_5_iter5000.sqlite",
+    "phases/phase1/data/sqlite/swarm_a_analysis_2014_2026_phase_candidate_working_v2.sqlite",
 )
 DEFAULT_OUTPUT = Path(
     "phases/phase6/data/sqlite/swarm_a_phase6_2022_baseline_v1.sqlite",
@@ -60,7 +60,7 @@ class ChunkBaseline:
 def source_connection(path: Path) -> sqlite3.Connection:
     """Input: existing Phase 1R SQLite path.
     Output: read-only SQLite connection."""
-    return sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+    return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
 
 
 def load_2022_orbit_means(connection: sqlite3.Connection) -> list[OrbitMean]:

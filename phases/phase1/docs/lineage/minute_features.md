@@ -1,0 +1,125 @@
+# Phase 1 三年合併分鐘血緣
+
+狀態：[done]。三年只有一張正式分鐘特徵表，原始POD時刻mean另作輔助；十二年不套用本次合併。
+
+最原始輸入為 `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 四表，以及 `phases/phase0/data/raw/` 下SME三年原始檔／manifest、GFZ Ap與SW-All.csv。來源路徑及模型慣例見[執行計畫](../plans/phase_1_execution_plan.md)，Phase 0保持封存。
+
+唯一輸出為 `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`，`swarm_a_minute_features` 共 1,578,240 列、51 欄，另有 `feature_metadata`。既有十秒 mean 提供軌道輸入。欄位見[規格](../sqlite_handoff.md)，驗收見[報告](../../reports/unified_minutes.md)。
+
+#### [Phase 1 三年] 原始軌道與環境 -> 單一分鐘特徵 [done]
+
+```text
+Phase 0四表 + SME／GFZ Ap／太陽活動來源
+  -> swarm_a_minute_features + feature_metadata
+```
+
+```text
+swarm_a_states (Phase 0 raw；ITRF；UTC；欄位節錄)
+[
+  {
+    time_us: 1715385602000000 (us),
+    x_m: 6.609e5 (m),
+    y_m: -3.087e6 (m),
+    z_m: 6.069e6 (m),
+    vx_m_s: 1.937e3 (m/s),
+    vy_m_s: -6.478e3 (m/s),
+    vz_m_s: -3.498e3 (m/s)
+  },
+  ...
+]
+
+geomagnetic (Phase 0 raw；UTC；欄位節錄)
+[
+  {
+    time_us: 1715385600000000 (us),
+    sym_h_nt: -3.200e2 (nT),
+    ae_nt: 6.740e2 (nT)
+  },
+  ...
+]
+
+space_weather (Phase 0 raw；UTC；欄位節錄)
+[
+  {
+    time_us: 1715385600000000 (us),
+    f107_sfu: 2.234e2 (sfu),
+    ap_now: 4.000e2
+  },
+  ...
+]
+
+swarm_a_density (Phase 0 raw；UTC；欄位節錄)
+[
+  {
+    time_us: 1715385600000000 (us),
+    latitude_deg: 6.279e1 (deg),
+    rho_l2_kg_m3: 3.971e-12 (kg/m^3)
+  },
+  ...
+]
+
+SME_20230803.csv（原始來源；UTC；欄位節錄）
+[
+  {
+    tval: 1691038920 (s),
+    SME: 2.200e2 (nT)
+  },
+  ...
+]
+
+gfz_ap_2023-07-01_2026-06-30.json（原始來源；UTC；欄位節錄）
+{
+  datetime: [
+    "2023-07-01T00:00:00Z",
+    ...
+  ],
+  ap: [
+    7.000e0,
+    ...
+  ]
+}
+
+SW-All.csv（原始來源；UTC day；欄位節錄）
+[
+  {
+    DATE: "2023-08-02",
+    F10.7_OBS: 1.729e2 (sfu),
+    F10.7_OBS_CENTER81: 1.626e2 (sfu)
+  },
+  ...
+]
+```
+
+```text
+swarm_a_minute_features（derived；欄位節錄）
+[
+  {
+    minute_time_us: 1715385600000000 (us),
+    x_m: 6.609e+05 (m),
+    mean_semi_major_axis_m: 6.845e+06 (m),
+    u_rad: 2.045e+00 (rad),
+    sym_h_nt: -3.200e+02 (nT),
+    ae_nt: 6.740e+02 (nT),
+    sme_nt: 1.032e+03 (nT),
+    f107_sfu: 2.234e+02 (sfu),
+    ap_now: 4.000e+02,
+    rho_l2_kg_m3: 3.930e-12 (kg/m^3),
+    rho_msis_kg_m3: 3.857e-12 (kg/m^3),
+    l2_sample_count: 2,
+    paired_sample_count: 2,
+    usable: 1,
+  },
+  ...
+]
+
+feature_metadata（derived；欄位節錄）
+[
+  {
+    name: "method_version",
+    value: "phase1_unified_paired_minutes_3y_v2",
+  },
+  ...
+]
+```
+
+分鐘範例為2024-05-11 00:00 UTC，POD原時刻是00:00:02。分鐘標籤不是觀測epoch；密度先在各自原生時刻跑MSIS，再以 `[t−30秒,t+30秒)` 成功配對平均。原單筆與orbitmean密度、該單筆的經緯高不再輸出，缺配對也不退回單筆補值。其他來源範例以各自日期／時間鍵查回。

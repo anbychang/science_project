@@ -34,15 +34,21 @@
 
 ## Phase 3 密度響應
 
-**$R_{k,\mathrm{RQ}}$**：第 $k$ 場事件依低活動段規則算出的 L2／平靜 MSIS 密度倍率。它保留為唯讀歷史基線與 Phase 4 起始值，不作下游密度分析的固定倍率，也不等於事件真正的物理平靜倍率。
+**$R_{\mathrm{P3},k}$**：第 $k$ 場事件依低活動段規則算出的 L2／平靜 MSIS 密度倍率。它是唯讀歷史 M1 的參數，也是 Phase 5 V2 Ridge 的輸入；Phase 4 v2 會重新擬合事件倍率，兩者不可混用。
+
+**$R_{\mathrm{P41},k}$**：Phase 4 V1 D-model 用同場 L2 與逐場 $\tau_k$ 擬合的密度倍率。舊報告記為 $R_{\mathrm{fit},k}^{\mathrm{V1}}$。
+
+**$R_{\mathrm{P4},k}$**：Phase 4 V2 對第 $k$ 場事件用同場 L2 回溯擬合的密度倍率；它是 Phase 5 V2 Ridge 的訓練目標。舊報告記為 $R_{\mathrm{fit},k}^{\mathrm{V2}}$，與 $R_{\mathrm{P41},k}$ 分開。
 
 **$H_\tau$**：以 `SME - 65 nT` 為輸入的一階記憶濾波；單位為 nT，不是實測熱通量。
 
-**M0／M1**：M0 是使用實際 `ap` 歷史的完整 MSIS；舊 M1 是以平靜 MSIS、$R_{k,\mathrm{RQ}}$、共同 $\tau=4.65$ h 與 $H_\tau$ 建立的離線響應曲線。它是 Phase 4 的歷史比較基線；M0／M1 校準機會不同，誤差不能作公平勝負判定。
+**M0／M1**：M0 是使用實際 `ap` 歷史的完整 MSIS；舊 M1 是以平靜 MSIS、$R_{\mathrm{P3},k}$、共同 $\tau=4.65$ h 與 $H_\tau$ 建立的離線響應曲線。它是 Phase 4 的歷史比較基線；M0／M1 校準機會不同，誤差不能作公平勝負判定。
 
 ## Phase 4
 
-**joint fit**：在同一批 25 場事件期間 L2 上，同時讓每場 $R_{\mathrm{fit},k}$、每場 $\tau_k$ 與共同 $G$ 擬合的描述性模型。它是現行下游密度分析的修正基線；舊 Phase 3 保留作唯讀比較。它不是獨立外測，參數也不是物理量或 forecast input。
+**Phase 4 v1 joint fit**：在同一批 25 場 L2 上擬合每場 $R_{\mathrm{fit},k}$、每場 $\tau_k$ 與共同 $G$ 的歷史描述性模型。舊 Phase 5 的 D-model 殘差試驗仍依此版本。
+
+**Phase 4 v2 shared-tau fit**：在同一批 25 場 L2 上選共同 $\tau=4.75$ h，重新擬合每場 $R_{\mathrm{fit},k}$ 與共同 $G$ 的現行描述性密度基線。它的資料內參數不是物理量或 forecast input。
 
 ## Phase5 Trial1--Trial5
 

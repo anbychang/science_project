@@ -250,7 +250,7 @@ Trial12 沿用 Trial11 的訓練目標、kernel 與分組，只換四個輸入�
 | `log_m1` | $m_{k,n}$ | 當圈 M1 密度大小 |
 | `log_below_peak` | $m_{k,n}-m_k^{\max}$ | 低於整場 M1 峰值多少 |
 | `days_from_peak` | $(t_{k,n}-t_k^{\max})/1\,\mathrm{day}$ | 峰值前後及距離天數 |
-| `cumulative_excess` | 連續兩圈累加 $(q_{k,n-1}+q_{k,n})(t_{k,n}-t_{k,n-1})/(2\,\mathrm{day})$ | 高於中位數的對數 M1 差值按時間累積；單位是天 |
+| `cumulative_excess` | 連續兩圈累加 $(q_{k,n-1}+q_{k,n})(t_{k,n}-t_{k,n-1})/(2\,\mathrm{day})$ | 高於中位數的對數 M1 差值按時間累積；無單位 |
 
 缺圈不跨越累加；峰值、中位數與累積量都由磁暴結束後的整場 M1 計算，不讀測試場 L2。
 

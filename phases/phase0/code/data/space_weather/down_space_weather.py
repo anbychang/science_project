@@ -1,6 +1,7 @@
 """Download raw F10.7 and Ap data."""
 
 from pathlib import Path
+from os import replace
 from urllib.request import urlretrieve
 
 SOURCE_URL = "https://celestrak.org/SpaceData/SW-All.csv"
@@ -16,5 +17,12 @@ def download_space_weather(file_path=DEFAULT_FILE):
         return file_path
 
     file_path.parent.mkdir(parents=True, exist_ok=True)
-    urlretrieve(SOURCE_URL, file_path)
+    temporary_path = file_path.with_name(file_path.name + ".part")
+    try:
+        urlretrieve(SOURCE_URL, temporary_path)
+        if temporary_path.stat().st_size == 0:
+            raise ValueError("Downloaded space-weather file is empty.")
+        replace(temporary_path, file_path)
+    finally:
+        temporary_path.unlink(missing_ok=True)
     return file_path

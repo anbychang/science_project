@@ -1,5 +1,7 @@
 # Phase 4 三年 25 場自由 $R_k$／$\tau_k$ 資料血緣
 
+符號對照：A／C 模型固定 Phase 3 的 $R_{\mathrm{P3},k}$；D-model 的擬合倍率是 $R_{\mathrm{P41},k}$；B 模型自由 $R_k$ 另屬 B，不等於 D-model。
+
 ## 狀態與資料邊界
 
 狀態：[working]。Phase 4 是獨立的描述性擬合輸出，不會更新已凍結的 Phase 2 或 Phase 3。它讀取本目錄唯讀保存的 Phase 3 相位密度與 tau-grid 快照，以及 Phase 2 P2.6 事件／SME 來源，將自己的結果寫入：

@@ -1,0 +1,54 @@
+# Phase 0：固定資料與 Phase 1 對接
+
+狀態：[done]。Phase 0 的資料、schema、來源篩選與共用計算介面已固定；後續變更須由 Anby 明確要求另立版本。
+
+```text
+POD SP3 ZIP       -> swarm_a_states
+SW-All.csv        -> space_weather
+SYM-H / AE CSV    -> geomagnetic
+DNSAPOD CDF ZIP   -> swarm_a_density
+
+swarm_a_states -> Phase 1 原始 10 秒 mean
+mean + 其餘三張 raw 表 -> Phase 1 一分鐘 feature
+```
+
+- [三年資料血緣](docs/lineage/raw_sources.md)列出原始來源與四張交付表。
+- [Graphify 互動圖](graphify-out/graph.html)、[圖資料](graphify-out/graph.json)、[圖報告](graphify-out/GRAPH_REPORT.md)：位於 `phases/phase0/graphify-out/`，用於導覽。
+- [Phase 1 執行計畫](../phase1/docs/plans/phase_1_execution_plan.md)。
+
+## Phase 1 對接契約
+
+本工作區交付一份三年原始 SQLite。
+
+| SQLite | UTC 範圍，終點不含 |
+| --- | --- |
+| `swarm_a_raw_2023_2026.sqlite` | `[2023-07-01, 2026-07-01)` |
+
+四表皆以 `time_us` 為主鍵；它是 UTC Unix epoch 微秒。完整欄位、型別與 NULL 約束以 [prep_raw_schema.py](code/data/database/prep_raw_schema.py) 為準；[共用 lineage](docs/lineage/raw_sources.md) 列出完整 Output 範例。
+
+| table | 取樣與值 | 缺值規則 |
+| --- | --- | --- |
+| `swarm_a_states` | 原始 POD 時刻，約 10 s；ITRF `x_m, y_m, z_m` 為 m，`vx_m_s, vy_m_s, vz_m_s` 為 m/s | 七欄皆非 NULL；未提供觀測時不產生 row |
+| `space_weather` | UTC 00／03／06／09／12／15／18／21 時；F10.7 三欄為 sfu；Ap 七欄為來源指數 | 只有 `f107a_last81_sfu` 可為 NULL；缺 driver 不補值 |
+| `geomagnetic` | UTC 分鐘起點；`sym_h_nt, ae_nt` 為 nT；兩個 `*_version` 保留來源版本 | 各指數可獨立為 NULL；99999 不作觀測值 |
+| `swarm_a_density` | 原始 DNSAPOD 時刻，約 30 s；經緯度為 deg，高度為 m，兩種密度為 kg/m^3 | 兩種密度可各自為 NULL，但至少一種有效 |
+
+Weather 欄位：`f107_sfu` 取前一日 `F10.7_OBS`；`f107a_sfu` 取當日 `F10.7_OBS_CENTER81`；`f107a_last81_sfu` 取當日 `F10.7_OBS_LAST81`。`f107_data_type` 沿用前一日來源標記，包含 `OBS` 與 `INT`。`ap_daily` 取當日來源平均；`ap_now` 為所在三小時格，`ap_3h, ap_6h, ap_9h` 向前取格，另兩欄平均前 12--33 h 與 36--57 h。
+
+Phase 1 先在原始 POD `time_us` 計算 mean，才進行 UTC 分鐘對齊。它自行決定分鐘選點與連接規則，所有衍生值寫入 Phase 1 的獨立 SQLite。Phase 0 不新增衰減率、mean 或分鐘 feature。
+
+讀庫須用 `mode=ro`，查詢時明寫欄位及 `ORDER BY time_us`；表本身不保證回傳順序。缺 row 與 NULL 直接交由 Phase 1 處理，不能改寫 raw 資料或在 Phase 0 補值。
+
+共用座標介面為 `itrf_states_to_gcrf([state, ...])`，state 使用 `{time, frame, position_m, velocity_m_s}`；輸入 `frame=ITRF`，時間為 UTC datetime。輸出實際由 Astropy ITRS→GCRS 轉換，沿用 `GCRF` 標籤供 Orekit 使用；此標籤不表示兩個 frame 精確等同。DNSAPOD 經緯度保留既有 deg 介面，新增物理計算在邊界轉 rad。
+
+`calc_msis_p2_4.py` 是歷史後續 Phase 的介面。它採前一日 F10.7、當日 centered F10.7A、前一完成 Ap 格及前一日 daily Ap，與本 raw weather 表的當期格／當日 daily Ap 不同；不可直接互換。Centered F10.7A 含未來資料，現行資料只供回溯分析。
+
+## 程式與維護
+
+建庫唯一入口為 `code/data/database/prep_raw_database.py`；下載、讀取、writer 分置於 `code/data/` 的各來源目錄。四表只保存資料與時間鍵，不加原因表或診斷附檔。
+
+新建庫先寫 `.building`，成功後發布到新路徑。建庫參數為輸出路徑與 `[start_day, stop_day)`。三年下載器保留驗證所需的來源清單。
+
+`down_swarm_density_pod.py`、`down_24_dnsapod.py`、GFZ Ap 與 SME 入口供歷史後續 Phase 使用，不參與四表建庫。已凍結的 Phase 2／2R／3 不回寫。
+
+驗證使用 `python -m pytest phases/phase0/tests -q`。三年 SQLite 的表結構、筆數與來源範例見[資料血緣](docs/lineage/raw_sources.md)。

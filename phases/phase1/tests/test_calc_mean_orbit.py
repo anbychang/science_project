@@ -9,7 +9,7 @@ import numpy as np
 
 from phases.phase0.code.calculation.pod.calc_coordinates import itrf_states_to_gcrf
 from phases.phase1.code import calc_mean_orbit
-from phases.phase1.code.calc_mean_orbit import calculate_mean_semi_major_axis
+from phases.phase1.code.calc_mean_orbit import calculate_mean_orbital_elements
 
 
 OREKIT_AVAILABLE = (Path(__file__).resolve().parents[3] / ".orekitvenv").is_dir()
@@ -30,7 +30,7 @@ class MeanOrbitTest(unittest.TestCase):
         }
 
         with self.assertRaises(ValueError):
-            calculate_mean_semi_major_axis(state_itrf)
+            calculate_mean_orbital_elements(state_itrf)
 
     def test_converts_orekit_convergence_error_to_rejected_state_error(self):
         """Input: Orekit convergence failure for one GCRF state
@@ -68,7 +68,7 @@ class MeanOrbitTest(unittest.TestCase):
 
         with patch.object(calc_mean_orbit, "_orekit_context", return_value=context):
             with self.assertRaisesRegex(ValueError, "Brouwer-Lyddane"):
-                calculate_mean_semi_major_axis(state_gcrf)
+                calculate_mean_orbital_elements(state_gcrf)
 
         self.assertEqual(
             FailingPropagator.call_arguments[-2:],
@@ -89,7 +89,7 @@ class MeanOrbitTest(unittest.TestCase):
             "velocity_m_s": [0.0, 7_616.0, 0.0],
         }
 
-        mean_semi_major_axis_m = calculate_mean_semi_major_axis(state_gcrf)
+        mean_semi_major_axis_m = calculate_mean_orbital_elements(state_gcrf)["mean_semi_major_axis_m"]
 
         self.assertAlmostEqual(mean_semi_major_axis_m, 6_870_017.991019535, places=3)
 
@@ -105,7 +105,7 @@ class MeanOrbitTest(unittest.TestCase):
         }
 
         state_gcrf = itrf_states_to_gcrf([state_itrf])[0]
-        mean_semi_major_axis_m = calculate_mean_semi_major_axis(state_gcrf)
+        mean_semi_major_axis_m = calculate_mean_orbital_elements(state_gcrf)["mean_semi_major_axis_m"]
 
         self.assertAlmostEqual(mean_semi_major_axis_m, 6_791_172.238370249, places=2)
 

@@ -1,10 +1,22 @@
 # Swarm-A 軌道衰減研究時間紀錄
 
-最後更新：2026-10-28
+最後更新：2026-12-22
 
 本檔依日期保留當時的決定與證據。舊段落中的路徑、檔名與待辦是當時狀態，不作現行操作指引；目前入口見 [README.md](README.md) 與 [CATALOG.md](CATALOG.md)。
 
-> 2026-10-18 的 10 分鐘 Phase 1 工作稽核與後續逐 10 秒相位候選，是兩條不同資料產品。舊紀錄提到的 `data/swarm_a_analysis.sqlite` 目前不在工作區；現存三年與 2014–2026 候選工作庫分別位於 `phases/phase1/data/sqlite/` 與 `phases/phase1r/data/sqlite/`，尚非已校準的正式 decay release。
+## 2026-12-22：文件分工整理
+
+工作規則與必要保護留在 `AGENTS.md`，詳細寫作要求集中到 [writing_style.md](docs/writing_style.md)。[README](README.md#文件分工)負責分工與研究全貌；檔案目錄、成果捷徑、報告索引與血緣索引不再複製完整結果或規格。
+
+Phase 2 峰值比較移到[所屬報告](phases/phase2/reports/sme_l2_peak_comparison.md)，原文未變。原血緣索引中的下載稽核拆到[歷史來源報告](phases/phase2/reports/source_download_audit.md)；跨 Phase 文件改為[方法比較](docs/method_comparison.md)。共用血緣規則改連各 Phase 契約，避免維護另一份版本摘要。
+
+驗證：掃描 176 份專案 Markdown，整理文件的本機連結檢查通過；既有報告與血緣正文內容指紋未變。未改程式、資料庫或重算研究。歷史查核引用的已移除程式路徑保留為文字，不冒充現行實作。產生式 Graphify 導覽未重建，仍是先前的圖快照。
+
+## 歷史總覽（截至 2026-10-28）
+
+以下保留當時的總覽與版本描述，不是目前進度。
+
+> 2026-10-18 的 10 分鐘 Phase 1 工作稽核與後續逐 10 秒相位候選，是兩條不同資料產品。舊紀錄提到的 `data/swarm_a_analysis.sqlite` 目前不在工作區；現存三年與 2014–2026 候選工作庫分別位於 `phases/phase1/data/sqlite/` 與 `phases/phase1/data/sqlite/`，尚非已校準的正式 decay release。
 
 Current status：三年與 2014–2026 工作庫均已完成逐 10 秒的 raw B-L／joint H2/H3 3／5 圈候選、共用 P1.6 v2 feature，以及 P1.7 v2 audit。兩份 audit 各有 6 項、violation 全為 0，metadata status 均為 `pass`。12 年 v2 兩張 rate table 各有 38,378,878 筆；十二年報告限定 2014-07-01 至 2026-06-30。舊 10 分鐘產品的歷史交付與限制見 `phases/phase1/reports/phase_1_final_report.md`。
 
@@ -78,7 +90,7 @@ Phase 4 status：[working]。Trial1--Trial7 已有結果，跨場 GPR 未通過�
 
 ## 2026-10-21：P1.5.6 12 年 phase-harmonic decay batch
 
-**輸出完成**：`phases/phase1r/data/sqlite/swarm_a_analysis_2014_2026_phase_candidate_working_v2.sqlite`，31.01 GB。
+**輸出完成**：`phases/phase1/data/sqlite/swarm_a_analysis_2014_2026_phase_candidate_working_v2.sqlite`，31.01 GB。
 `swarm_a_phase_harmonic_decay_raw_b_l_sets_v2` 與
 `swarm_a_phase_harmonic_decay_joint_h2_h3_sets_v2` 各為 38,378,878 筆。
 
@@ -583,7 +595,7 @@ SQLite integrity 為 `ok`、foreign-key violation 為 `0`。manifest 的
 
 **結果**：三年版圖 6 拆為無 H2/H3 與含 H2/H3 兩張；兩圖均以藍色表示 3 圈、橘色表示 5 圈，並共用縱軸範圍。舊的四線圖與四張單線圖移至 `phases/phase1/figures/test/`，未刪除。三年版報告及圖片已推至 GitHub `master`（`e8c3e47`）。
 
-**結果**：新增 `phases/phase1r/reports/orbit_analysis_report_2014_2026.md`，使用十二年庫實際筆數，不由三年結果外推。另產生平均半長軸每日總覽，以及 `2024-05-03` 無／含 H2/H3 的兩張逐 10 秒候選圖；候選圖各有 8,640 個時間點，使用相同縱軸。平均半長軸總覽保留 P1.4 官方事件排除前的變化，候選圖則使用 v2 結果。
+**結果**：新增 `phases/phase1/reports/orbit_analysis_report_2014_2026.md`，使用十二年庫實際筆數，不由三年結果外推。另產生平均半長軸每日總覽，以及 `2024-05-03` 無／含 H2/H3 的兩張逐 10 秒候選圖；候選圖各有 8,640 個時間點，使用相同縱軸。平均半長軸總覽保留 P1.4 官方事件排除前的變化，候選圖則使用 v2 結果。
 
 **決定**：十二年報告排除 2014 年上半年，分析期間改為 `[2014-07-01, 2026-07-01)` UTC。圖 1 已重產；每張 v2 表在此期間有 36,815,038 個右端點，3／5 圈每種模型分別採用 36,794,802／36,781,317 個斜率，且視窗起點不能早於 2014-07-01。原始 POD 與既有工作庫未刪改。
 

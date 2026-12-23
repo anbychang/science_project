@@ -34,7 +34,7 @@ class PairPaths:
     Output: immutable three-year pairing paths."""
 
     phase1: Path = Path(
-        "phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite",
+        "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
     )
     density_folder: Path = Path("phases/phase0/data/raw/swarm_density_pod")
     manifest: Path = Path(

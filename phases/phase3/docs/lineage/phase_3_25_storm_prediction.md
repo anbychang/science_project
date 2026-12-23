@@ -1,5 +1,7 @@
 # Phase 3 三年 25 場磁暴資料血緣
 
+符號對照：本文件的 $R_k$ 在跨 Phase 文件記為 $R_{\mathrm{P3},k}$；SQLite 欄名 `r_candidate` 不變。
+
 ## 狀態與資料邊界
 
 P3.1–P3.6 主線結果與適用範圍見[Phase 3 結案報告](../../reports/phase_3_final_report.md)。本文件記錄主線各步的 Input／Output。

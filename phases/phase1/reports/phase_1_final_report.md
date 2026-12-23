@@ -1,12 +1,10 @@
 # Phase 1 舊 10 分鐘分支結案紀錄
 
+狀態：[historical]。本報告與其重現入口屬已刪除的舊流程。新 Phase 1 從 Phase 0 raw POD 重算 10 秒 mean features；見 [執行計畫](../docs/plans/phase_1_execution_plan.md)。
+
 ## 狀態
 
-本文件記錄舊 10 分鐘 P1.7 run；該 SQLite 已退出現行資料集。現行資料是
-Phase 1 的 `phases/phase1/data/sqlite/` 與 Phase 1R 的 `phases/phase1r/data/sqlite/` 各有一份 P1.5.1 checkpoint 與一份 v2 working copy；
-兩份 working copy 的 P1.7 v2 audit 已通過，但尚非已校準的正式 decay release。
-mean-orbit cache 與重算結果一致，
-只用於避免昂貴的重算；它不形成第二個 database 或 release。
+本文件記錄舊 10 分鐘 P1.7 run；其 SQLite 與程式已退出現行資料集。當時的 P1.7 v2 audit 通過，但不代表已校準的正式 decay release。
 P1.7 metadata 為 `status = working_audit_pass`、`rebuild_status = not_executed`、
 `audit_outcome = pass`。當時的 archive/cache 僅用於復原與比較，不是現行交付。
 
@@ -123,11 +121,7 @@ Raw tables are immutable. Derived calculations write separate tables. 現行 SQL
 
 ## Cache-reuse 證據
 
-舊 10 分鐘分支的重現入口（現行參數順序）：
-
-   ```powershell
-   python -m phases.phase1.code.prep_phase1_rebuild NEW_DATABASE P1_5_CACHE_DATABASE
-   ```
+舊 10 分鐘分支的 Python 入口已刪除；需查當時程式時使用 Git 歷史。
 
 P1.3 與 mean-orbit 在 source/state exact-match 驗證後可重用 cache；其值不會形成另一個
 research version。10-minute orbit、3/6/12h decay、P1.6 causal analysis 與 P1.7 audit 的
@@ -146,13 +140,6 @@ research version。10-minute orbit、3/6/12h decay、P1.6 causal analysis 與 P1
 
 ## 文件地圖
 
-| 文件 | 用途 |
-| --- | --- |
-| [PLAN.md](../docs/plans/PLAN.md) | Normative rules and contracts |
-| [P1.4 quality control](../docs/plans/p1_4_quality_control.md) | Q1--Q4 evidence and policy |
-| [P1.5 resample and decay](../docs/plans/p1_5_resample_and_decay.md) | Method gates and decay design |
-| [P1.6 schema](../docs/plans/p1_6_analysis_schema.md) | Final feature columns and causal rules |
-| [SQLite lineage](../docs/lineage/orbit_analysis.md) | Current table shapes |
-| [Data lineage index](../../../docs/data_lineage/README.md) | Cross-phase source-to-table documents |
-| [TIMELOG.md](../../../TIMELOG.md) | Dated historical evidence |
-| [P1.4 to P1.7 plan](../docs/plans/p1_4_to_p1_7_execution_plan.md) | Superseded historical execution plan |
+- [現行執行計畫](../docs/plans/phase_1_execution_plan.md)
+- [現行 mean features 血緣](../docs/lineage/mean_features.md)
+- 舊 P1.4–P1.7 操作文件已刪除；需追查當時決策時使用 Git 歷史。

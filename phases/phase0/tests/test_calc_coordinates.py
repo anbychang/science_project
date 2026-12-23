@@ -11,12 +11,12 @@ from phases.phase0.code.calculation.pod.calc_coordinates import itrf_states_to_g
 
 
 class CoordinateConversionTest(unittest.TestCase):
-    """Input: fixed ITRF POD regression state
-    Output: checked GCRF state"""
+    """Input: fixed ITRF-labeled POD state
+    Output: checked GCRS coordinates with the legacy GCRF label"""
 
     def test_fixed_pod_epoch_has_no_stale_iers_warning(self):
-        """Input: fixed ITRF POD epoch
-        Output: expected GCRF state without IERSStaleWarning"""
+        """Input: fixed ITRF-labeled POD epoch
+        Output: expected GCRS coordinates without IERSStaleWarning"""
         state_itrf = {
             "time": datetime(2026, 8, 11, 23, 59, 42, tzinfo=timezone.utc),
             "frame": "ITRF",

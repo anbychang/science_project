@@ -108,7 +108,7 @@ def load_joined_minutes(
     """Input: Phase 3 M0 snapshot and P6.1 pairs. Output: joined minute iterator."""
     density_snapshot.execute(
         "ATTACH DATABASE ? AS p6",
-        (f"file:{minute_pairs_path.resolve().as_posix()}?mode=ro",),
+        (minute_pairs_path.resolve().as_uri() + "?mode=ro",),
     )
     rows = density_snapshot.execute("""
         SELECT d.storm_id,d.time_us,p.chunk_id,p.mean_semi_major_axis_m,

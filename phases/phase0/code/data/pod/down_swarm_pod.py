@@ -1,6 +1,7 @@
 """Download raw Swarm-A POD files from ESA."""
 
 import json
+import os
 import sys
 from pathlib import Path
 from time import sleep
@@ -18,7 +19,7 @@ RETRY_DELAY_SECONDS = 5
 
 
 def list_swarm_pod_files():
-    """Output: every Swarm-A POD file listed by ESA."""
+    """Input: ESA POD directory. Output: all listed Swarm-A POD files."""
     list_url = f"{ESA_SERVER}?do=list&maxfiles=10000&file={quote(ESA_POD_FOLDER)}"
 
     with urlopen(list_url) as response:
@@ -26,14 +27,14 @@ def list_swarm_pod_files():
 
 
 def get_file_day(source_file):
-    """Output: data day as YYYYMMDD."""
+    """Input: ESA file record. Output: data day as YYYYMMDD."""
     name = source_file["name"]
     end_time = name.split("__")[1].split("_")[1]
     return end_time[:8]
 
 
 def get_file_version(source_file):
-    """Output: ESA product version as an integer."""
+    """Input: ESA file record. Output: product version as an integer."""
     name = source_file["name"]
     version = name.rsplit("_", 1)[1].split(".")[0]
     return int(version)
@@ -52,9 +53,7 @@ def select_latest_files(source_files, first_day, last_day=PROJECT_LAST_DAY):
             continue
 
         old_file = latest_by_day.get(day)
-        if old_file is None:
-            latest_by_day[day] = source_file
-        elif get_file_version(source_file) > get_file_version(old_file):
+        if old_file is None or get_file_version(source_file) > get_file_version(old_file):
             latest_by_day[day] = source_file
 
     selected_files = list(latest_by_day.values())
@@ -74,15 +73,17 @@ def download_file(source_file, data_folder):
 
     data_folder.mkdir(parents=True, exist_ok=True)
     download_url = f"{ESA_SERVER}?do=download&file={quote(source_file['path'])}"
+    temporary_path = output_path.with_name(output_path.name + ".part")
     for attempt in range(1, MAX_DOWNLOAD_ATTEMPTS + 1):
         try:
-            urlretrieve(download_url, output_path)
-            if output_path.stat().st_size == source_file["size"]:
+            urlretrieve(download_url, temporary_path)
+            if temporary_path.stat().st_size == source_file["size"]:
+                os.replace(temporary_path, output_path)
                 return output_path
         except (ContentTooShortError, OSError):
             pass
 
-        output_path.unlink(missing_ok=True)
+        temporary_path.unlink(missing_ok=True)
         if attempt < MAX_DOWNLOAD_ATTEMPTS:
             sleep(RETRY_DELAY_SECONDS)
 

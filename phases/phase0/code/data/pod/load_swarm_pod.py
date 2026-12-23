@@ -50,6 +50,9 @@ def load_swarm_pod(zip_path):
     """Input: Swarm-A POD ZIP
     Output: [{time, frame, position_m, velocity_m_s}, ...]"""
     orbit_states = []
+    time_gps = None
+    position = None
+    satellite_id = None
 
     with ZipFile(zip_path) as zip_file:
         sp3_name = next(
@@ -64,10 +67,17 @@ def load_swarm_pod(zip_path):
                 line = raw_line.decode("ascii")
 
                 if line.startswith("*"):
+                    if position is not None:
+                        raise ValueError("SP3 position has no matching velocity.")
                     time_gps = _read_time(line)
                 elif line.startswith("P"):
+                    if time_gps is None or position is not None:
+                        raise ValueError("SP3 position has no unique epoch.")
                     position = _read_position(line)
+                    satellite_id = line[1:4]
                 elif line.startswith("V"):
+                    if position is None or line[1:4] != satellite_id:
+                        raise ValueError("SP3 velocity has no matching position.")
                     velocity = _read_velocity(line)
                     orbit_states.append(
                         {
@@ -77,6 +87,9 @@ def load_swarm_pod(zip_path):
                             "velocity_m_s": velocity,
                         }
                     )
+                    position = None
+    if position is not None:
+        raise ValueError("SP3 position has no matching velocity.")
 
     times_utc = gps_times_to_utc([state["time"] for state in orbit_states])
     for state, time_utc in zip(orbit_states, times_utc):

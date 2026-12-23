@@ -14,11 +14,8 @@ def valid_density_value(value: float, fill_value: float) -> bool:
     return math.isfinite(value) and value > 0.0 and value != fill_value
 
 
-def load_dnsapod(zip_path: Path) -> dict:
-    """Input: one DNSAPOD ZIP. Output: {raw_count, flag_counts, samples: [{time_us, ...}]}.
-
-    Keep nominal samples with valid location and at least one positive density field.
-    """
+def _read_cdf(zip_path: Path) -> dict:
+    """Input: one DNSAPOD ZIP. Output: {time: [...], density: [...], ..., fill values}."""
     with ZipFile(zip_path) as archive:
         cdf_names = [name for name in archive.namelist() if name.lower().endswith(".cdf")]
         if len(cdf_names) != 1:
@@ -44,6 +41,41 @@ def load_dnsapod(zip_path: Path) -> dict:
                 # cdflib has no public close method; release the Windows file handle.
                 density_cdf._f.close()
                 del density_cdf
+    return source
+
+
+def _sample(source: dict, index: int, source_name: str) -> dict | None:
+    """Input: CDF columns, row index, ZIP name. Output: valid density record or None."""
+    density = float(source["density"][index])
+    orbitmean = float(source["density_orbitmean"][index])
+    altitude = float(source["altitude"][index])
+    latitude = float(source["latitude"][index])
+    longitude = float(source["longitude"][index])
+    valid_density = valid_density_value(density, source["density_fill"])
+    valid_orbitmean = valid_density_value(orbitmean, source["orbitmean_fill"])
+    if not (valid_density or valid_orbitmean):
+        return None
+    if not (math.isfinite(altitude) and altitude > 0 and math.isfinite(latitude)
+            and -90 <= latitude <= 90 and math.isfinite(longitude)):
+        return None
+    time_us = int(source["time"][index].astype("datetime64[us]").astype(np.int64))
+    return {
+        "time_us": time_us,
+        "latitude_deg": latitude,
+        "longitude_deg": longitude,
+        "altitude_m": altitude,
+        "rho_l2_kg_m3": density if valid_density else None,
+        "rho_l2_orbitmean_kg_m3": orbitmean if valid_orbitmean else None,
+        "source_file": source_name,
+    }
+
+
+def load_dnsapod(zip_path: Path) -> dict:
+    """Input: one DNSAPOD ZIP. Output: {raw_count, samples: [{time_us, ...}]}.
+
+    Keep nominal samples with valid location and at least one positive density field.
+    """
+    source = _read_cdf(zip_path)
     counts = {
         name: len(values)
         for name, values in source.items()
@@ -51,34 +83,12 @@ def load_dnsapod(zip_path: Path) -> dict:
     }
     if len(set(counts.values())) != 1:
         raise ValueError(f"DNSAPOD CDF columns have different lengths: {zip_path}")
-    flags = {}
     samples = []
     for index in range(counts["time"]):
         flag = int(source["validity_flag"][index])
-        flags[flag] = flags.get(flag, 0) + 1
         if flag != 0:
             continue
-        density = float(source["density"][index])
-        orbitmean = float(source["density_orbitmean"][index])
-        altitude = float(source["altitude"][index])
-        latitude = float(source["latitude"][index])
-        longitude = float(source["longitude"][index])
-        valid_density = valid_density_value(density, source["density_fill"])
-        valid_orbitmean = valid_density_value(orbitmean, source["orbitmean_fill"])
-        if not (valid_density or valid_orbitmean):
-            continue
-        if not (math.isfinite(altitude) and altitude > 0 and math.isfinite(latitude)
-                and -90 <= latitude <= 90 and math.isfinite(longitude)):
-            continue
-        time_us = int(source["time"][index].astype("datetime64[us]").astype(np.int64))
-        samples.append({
-            "time_us": time_us,
-            "latitude_deg": latitude,
-            "longitude_deg": longitude,
-            "altitude_m": altitude,
-            "rho_l2_kg_m3": density if valid_density else None,
-            "rho_l2_orbitmean_kg_m3": orbitmean if valid_orbitmean else None,
-            "validity_flag": flag,
-            "source_file": zip_path.name,
-        })
-    return {"raw_count": counts["time"], "flag_counts": flags, "samples": samples}
+        sample = _sample(source, index, zip_path.name)
+        if sample is not None:
+            samples.append(sample)
+    return {"raw_count": counts["time"], "samples": samples}

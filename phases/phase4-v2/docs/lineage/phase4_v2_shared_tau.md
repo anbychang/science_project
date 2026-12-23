@@ -1,5 +1,7 @@
 # Phase 4 v2 共同 tau 資料血緣
 
+符號對照：本文件擬合的局部 $R_k$ 在跨 Phase 文件記為 $R_{\mathrm{P4},k}$；它是 V2 的逐場倍率，不是 V1 的 $R_{\mathrm{P41},k}$。SQLite `r_fit` 欄名不變。
+
 狀態：[done]。V2 直接讀凍結的 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` 與 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite`，另寫本目錄的三個衍生 SQLite：`data/sqlite/shared_tau_grid_v1.sqlite`、`data/sqlite/shared_tau_fine_v1.sqlite`、`data/sqlite/swarm_a_phase4_v2_shared_tau.sqlite`。V1 與 V2 程式、快照、參數及輸出互不依賴。25 場、214,907 個 UTC 分鐘錨點沿用來源 `{storm_id, time_us}`；密度與 SME 響應仍是中心 $u\pm\pi$ 相位平均。
 
 #### [P4.v2.1] 共同 tau 粗掃 [done]

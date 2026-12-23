@@ -48,7 +48,7 @@ class ComparisonMinute:
 
 def database_uri(path: Path) -> str:
     """Input: SQLite path. Output: read-only SQLite URI."""
-    return f"file:{path.resolve().as_posix()}?mode=ro"
+    return path.resolve().as_uri() + "?mode=ro"
 
 
 def attach_sources(connection: sqlite3.Connection, paths: ComparisonPaths) -> None:

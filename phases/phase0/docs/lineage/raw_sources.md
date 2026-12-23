@@ -1,0 +1,150 @@
+# Phase 0：原始來源到四表 SQLite
+
+狀態：[done]。本頁記錄三年原始來源與四張交付表。對接規格見 [README](../../README.md)。
+
+SQLite 位於 `phases/phase0/data/sqlite/`，Phase 1 直接唯讀使用，沒有另一份 checkpoint copy：
+
+| 範圍 | SQLite | UTC 範圍，終點不含 |
+| --- | --- | --- |
+| 三年 | `swarm_a_raw_2023_2026.sqlite` | `[2023-07-01, 2026-07-01)` |
+
+| 最終表 | 三年筆數 |
+| --- | ---: |
+| `swarm_a_states` | 9,469,438 |
+| `space_weather` | 8,768 |
+| `geomagnetic` | 1,578,240 |
+| `swarm_a_density` | 3,151,490 |
+
+以下以三年庫的首筆有效觀測展示共用結構；Output 完整列出欄位。範例已對回原始檔與 SQLite，浮點數僅縮短顯示。`time_us` 是 UTC 觀測時刻的 Unix 微秒；缺口不補值。
+
+#### [P0.A1] POD SP3 ZIP -> `swarm_a_states` [done]
+
+```text
+POD SP3 ZIP -> swarm_a_states
+```
+
+```text
+SW_OPER_SP3ACOM_2__20230630T235942_20230701T235942_0203.ZIP (raw；SP3 節錄；GPS；ITRF；P 為 km，V 為 dm/s)
+*  2023 07 01 00 00 20.00000000
+PL47  4150.4502306  -959.0360703  5372.3620504 999999.999999
+VL47 58690.8177056-10941.8563443-47163.4826237 999999.999999
+```
+
+```text
+swarm_a_states (raw；ITRF；完整欄位)
+[
+  {
+    time_us: 1688169602000000 (us),
+    x_m: 4.150e6 (m),
+    y_m: -9.590e5 (m),
+    z_m: 5.372e6 (m),
+    vx_m_s: 5.869e3 (m/s),
+    vy_m_s: -1.094e3 (m/s),
+    vz_m_s: -4.716e3 (m/s)
+  },
+  ...
+]
+```
+
+#### [P0.A2] SW-All.csv -> `space_weather` [done]
+
+```text
+SW-All.csv -> space_weather
+```
+
+```text
+SW-All.csv (raw；前一日與當日；欄位節錄)
+[
+  {
+    DATE: 2023-06-30,
+    F10.7_OBS: 1.586e2 (sfu),
+    F10.7_DATA_TYPE: OBS
+  },
+  {
+    DATE: 2023-07-01,
+    F10.7_OBS_CENTER81: 1.676e2 (sfu),
+    AP1: 7.000e0,
+    F10.7_DATA_TYPE: OBS
+  }
+]
+```
+
+```text
+space_weather (raw；完整欄位)
+[
+  {
+    time_us: 1688169600000000 (us),
+    f107_sfu: 1.586e2 (sfu),
+    f107a_sfu: 1.676e2 (sfu),
+    f107a_last81_sfu: 1.574e2 (sfu),
+    ap_daily: 4.000e0,
+    ap_now: 7.000e0,
+    ap_3h: 0.000e0,
+    ap_6h: 2.000e0,
+    ap_9h: 6.000e0,
+    ap_12_to_33h_avg: 1.325e1,
+    ap_36_to_57h_avg: 1.088e1,
+    f107_data_type: OBS
+  },
+  ...
+]
+```
+
+#### [P0.A3] SYM-H / AE CSV -> `geomagnetic` [done]
+
+```text
+SYM-H／AE CSV -> geomagnetic
+```
+
+```text
+sym_h_2023-01-01_2023-12-31.csv (raw；CSV 節錄；UTC，nT，來源版本)
+2023-07-01T00:00:00Z,-14,10
+ae_2023-01-01_2023-12-31.csv (raw；CSV 節錄；UTC，nT，來源版本)
+2023-07-01T00:00:00Z,51,0
+```
+
+```text
+geomagnetic (raw；完整欄位)
+[
+  {
+    time_us: 1688169600000000 (us),
+    sym_h_nt: -1.400e1 (nT),
+    ae_nt: 5.100e1 (nT),
+    sym_h_version: 10,
+    ae_version: 0
+  },
+  ...
+]
+```
+
+#### [P0.A4] DNSAPOD CDF ZIP -> `swarm_a_density` [done]
+
+```text
+DNSAPOD CDF ZIP -> swarm_a_density
+```
+
+```text
+SW_OPER_DNSAPOD_2__20230701T000000_20230701T235930_0301.ZIP (raw；欄位節錄)
+[
+  {
+    time: 2023-07-01T00:00:00Z (UTC),
+    altitude: 4.913e5 (m),
+    density: 4.401e-13 (kg/m^3)
+  }
+]
+```
+
+```text
+swarm_a_density (raw；完整欄位)
+[
+  {
+    time_us: 1688169600000000 (us),
+    latitude_deg: 5.189e1 (deg),
+    longitude_deg: -1.302e1 (deg),
+    altitude_m: 4.913e5 (m),
+    rho_l2_kg_m3: 4.401e-13 (kg/m^3),
+    rho_l2_orbitmean_kg_m3: 5.422e-13 (kg/m^3)
+  },
+  ...
+]
+```

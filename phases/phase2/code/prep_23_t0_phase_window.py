@@ -34,7 +34,7 @@ class PhaseWindowPaths:
     """Input: P2.2, Phase 1, weather files. Output: P2.3 v5 path record."""
 
     storms: Path = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_2_v2.sqlite")
-    phase1: Path = Path("phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_phase_candidate_working_v1.sqlite")
+    phase1: Path = Path("phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite")
     gfz_ap: Path = Path("phases/phase0/data/raw/geomagnetic/gfz_ap_2023-07-01_2026-06-30.json")
     solar: Path = Path("phases/phase0/data/raw/space_weather/SW-All.csv")
     output: Path = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_3_t0_phase_v5.sqlite")

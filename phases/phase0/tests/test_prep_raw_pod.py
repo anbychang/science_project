@@ -1,4 +1,4 @@
-"""Check POD weather-block alignment."""
+"""Check direct POD import into the raw orbit table."""
 
 import sqlite3
 import tempfile
@@ -9,143 +9,107 @@ from unittest.mock import patch
 
 from phases.phase0.code.data.database.prep_raw_identifiers import time_to_us
 from phases.phase0.code.data.database.prep_raw_schema import create_tables
-from phases.phase0.code.data.pod.prep_01_raw_pod import (
-    prepare_source_file,
-    weather_block_time,
-    write_pod_file,
-)
+from phases.phase0.code.data.pod.prep_01_raw_pod import write_pod_file, write_pod_folder
 
 
-class PodWeatherBlockTest(unittest.TestCase):
-    """Input: UTC POD times near a 3-hour boundary
-    Output: their official weather-block starts"""
+def state_at(time_utc):
+    """Input: UTC datetime
+    Output: one test orbit state"""
+    return {
+        "time": time_utc,
+        "position_m": [1.0, 2.0, 3.0],
+        "velocity_m_s": [4.0, 5.0, 6.0],
+    }
 
-    def test_time_before_boundary_uses_previous_block(self):
-        """Input: 02:59 UTC
-        Output: 00:00 UTC block start"""
-        time_utc = datetime(2026, 1, 1, 2, 59, tzinfo=timezone.utc)
 
-        self.assertEqual(
-            weather_block_time(time_utc),
-            datetime(2026, 1, 1, tzinfo=timezone.utc),
-        )
+class RawPodTest(unittest.TestCase):
+    """Input: small POD source fixtures
+    Output: raw states without weather or source-file tables"""
 
-    def test_time_at_boundary_uses_new_block(self):
-        """Input: 03:00 UTC
-        Output: 03:00 UTC block start"""
-        time_utc = datetime(2026, 1, 1, 3, tzinfo=timezone.utc)
-
-        self.assertEqual(weather_block_time(time_utc), time_utc)
-
-    def test_rejects_a_revised_source_without_deleting_raw_states(self):
-        """Input: source file name with a changed signature
-        Output: original raw state and signature remain stored"""
-        with tempfile.TemporaryDirectory() as temp_folder:
-            zip_path = Path(temp_folder) / "POD.ZIP"
-            zip_path.write_bytes(b"revised source")
+    def test_rejects_empty_pod_folder(self):
+        """Input: no POD ZIPs
+        Output: clear source error"""
+        with tempfile.TemporaryDirectory() as folder:
             connection = sqlite3.connect(":memory:")
             create_tables(connection)
-            connection.execute(
-                "INSERT INTO source_files (source_id, file_name, signature) "
-                "VALUES (1, 'POD.ZIP', 'old-signature')"
-            )
-            connection.execute(
-                "INSERT INTO swarm_a_states VALUES (1, 1, 1, 1, 1, 1, 1, 1, 1)"
-            )
-
-            with self.assertRaises(ValueError):
-                prepare_source_file(connection, zip_path)
-
-            self.assertEqual(
-                connection.execute("SELECT signature FROM source_files").fetchone()[0],
-                "old-signature",
-            )
-            self.assertEqual(
-                connection.execute("SELECT COUNT(*) FROM swarm_a_states").fetchone()[0],
-                1,
-            )
+            with self.assertRaisesRegex(ValueError, "No POD ZIP files"):
+                write_pod_folder(connection, folder)
             connection.close()
 
-    def test_rejects_when_loaded_state_count_differs_from_sp3_inventory(self):
-        """Input: SP3 inventory with two epochs but one loaded state
-        Output: failure and no partial raw POD records"""
-        with tempfile.TemporaryDirectory() as temp_folder:
-            zip_path = Path(temp_folder) / "POD.ZIP"
-            zip_path.write_bytes(b"test pod")
-            time_utc = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    def test_stores_state_without_weather(self):
+        """Input: one POD epoch and no weather rows
+        Output: one raw orbit row"""
+        with tempfile.TemporaryDirectory() as folder:
+            zip_path = Path(folder) / "POD.ZIP"
+            zip_path.write_bytes(b"test")
+            time_utc = datetime(2023, 7, 1, tzinfo=timezone.utc)
             connection = sqlite3.connect(":memory:")
             create_tables(connection)
-
             with (
                 patch(
                     "phases.phase0.code.data.pod.prep_01_raw_pod.load_swarm_pod",
-                    return_value=[
-                        {
-                            "time": time_utc,
-                            "position_m": [1.0, 2.0, 3.0],
-                            "velocity_m_s": [4.0, 5.0, 6.0],
-                        }
-                    ],
+                    return_value=[state_at(time_utc)],
                 ),
                 patch(
                     "phases.phase0.code.data.pod.prep_01_raw_pod.load_sp3_inventory",
-                    return_value={"epoch_count": 2},
+                    return_value={"epoch_count": 1, "coverage_start": time_utc,
+                                  "coverage_end": time_utc},
                 ),
             ):
-                with self.assertRaisesRegex(ValueError, "inventory=2, loaded=1"):
-                    write_pod_file(connection, zip_path, {time_to_us(time_utc)})
-
+                self.assertEqual(write_pod_file(connection, zip_path), 1)
             self.assertEqual(
-                connection.execute("SELECT COUNT(*) FROM source_files").fetchone()[0],
-                0,
-            )
-            self.assertEqual(
-                connection.execute("SELECT COUNT(*) FROM swarm_a_states").fetchone()[0],
-                0,
+                connection.execute("SELECT time_us FROM swarm_a_states").fetchone()[0],
+                time_to_us(time_utc),
             )
             connection.close()
 
-    def test_rejects_when_kept_state_is_already_stored(self):
-        """Input: one loaded state whose time already exists
-        Output: clear count failure instead of silent INSERT OR IGNORE"""
-        with tempfile.TemporaryDirectory() as temp_folder:
-            zip_path = Path(temp_folder) / "POD.ZIP"
-            zip_path.write_bytes(b"test pod")
-            time_utc = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    def test_rejects_header_coverage_mismatch(self):
+        """Input: header and state with equal count but different time. Output: no raw row."""
+        with tempfile.TemporaryDirectory() as folder:
+            zip_path = Path(folder) / "POD.ZIP"
+            zip_path.write_bytes(b"test")
+            time_utc = datetime(2023, 7, 1, tzinfo=timezone.utc)
+            wrong_time = datetime(2023, 7, 2, tzinfo=timezone.utc)
             connection = sqlite3.connect(":memory:")
             create_tables(connection)
-            connection.execute(
-                "INSERT INTO swarm_a_states VALUES (?, 1, 1, 1, 1, 1, 1, ?, 1)",
-                (1, 1),
-            )
+            with (
+                patch("phases.phase0.code.data.pod.prep_01_raw_pod.load_swarm_pod",
+                      return_value=[state_at(time_utc)]),
+                patch("phases.phase0.code.data.pod.prep_01_raw_pod.load_sp3_inventory",
+                      return_value={"epoch_count": 1, "coverage_start": wrong_time,
+                                    "coverage_end": wrong_time}),
+            ):
+                with self.assertRaisesRegex(ValueError, "coverage differs"):
+                    write_pod_file(connection, zip_path)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM swarm_a_states").fetchone()[0], 0)
+            connection.close()
 
+    def test_range_selects_only_matching_epochs(self):
+        """Input: two valid epochs and a one-epoch range
+        Output: only the in-range raw state"""
+        with tempfile.TemporaryDirectory() as folder:
+            zip_path = Path(folder) / "POD.ZIP"
+            zip_path.write_bytes(b"test")
+            before = datetime(2023, 6, 30, tzinfo=timezone.utc)
+            inside = datetime(2023, 7, 1, tzinfo=timezone.utc)
+            connection = sqlite3.connect(":memory:")
+            create_tables(connection)
             with (
                 patch(
                     "phases.phase0.code.data.pod.prep_01_raw_pod.load_swarm_pod",
-                    return_value=[
-                        {
-                            "time": time_utc,
-                            "position_m": [1.0, 2.0, 3.0],
-                            "velocity_m_s": [4.0, 5.0, 6.0],
-                        }
-                    ],
+                    return_value=[state_at(before), state_at(inside)],
                 ),
                 patch(
                     "phases.phase0.code.data.pod.prep_01_raw_pod.load_sp3_inventory",
-                    return_value={"epoch_count": 1},
-                ),
-                patch(
-                    "phases.phase0.code.data.pod.prep_01_raw_pod.pod_row",
-                    return_value=(1, 1, 1, 1, 1, 1, 1, 1, 2),
+                    return_value={"epoch_count": 2, "coverage_start": before,
+                                  "coverage_end": inside},
                 ),
             ):
-                with self.assertRaisesRegex(ValueError, "kept=1, inserted=0"):
-                    write_pod_file(connection, zip_path, {time_to_us(time_utc)})
-
-            self.assertEqual(
-                connection.execute("SELECT COUNT(*) FROM source_files").fetchone()[0],
-                0,
-            )
+                self.assertEqual(
+                    write_pod_file(connection, zip_path, (time_to_us(inside), time_to_us(inside) + 1)),
+                    1,
+                )
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM swarm_a_states").fetchone()[0], 1)
             connection.close()
 
 

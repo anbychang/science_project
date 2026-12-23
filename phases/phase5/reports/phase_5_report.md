@@ -2,6 +2,8 @@
 
 狀態：[done: negative]，2026-11-01。**Trial 10–12 都未改善 M1；目前不採用 GPR 修正。** 本報告只記終版。[Trial 1–13 整合報告](phase_5_trial1_13_report.md)保留嘗試過程。
 
+符號對照：本報告 Trial10–12 的 $\rho_{\mathrm{M1}}$ 讀 Phase 3 保存的 pooled M1，內含同場暴前校準 $R_{\mathrm{P3},k}$ 與固定 $\tau=4.65$ h。表中的 D-model 只作同圈參考，讀 Phase 4 V1 同場擬合 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{V1}}$ 的密度；不是 Phase 4 V2，也不是 GPR 的訓練基底。見[共用變數表](../../../VARIABLES.md)。
+
 ## 資料條件與評分
 
 | 項目 | 設定 |
@@ -20,6 +22,8 @@ $$
 
 RMSE 已除以圈數，20 場與 5 場的值可用同一尺度比較；能否轉移到新磁暴，以**留出場**為準。合計值是把五折的 2,235 個留場預測一起計算，不是五個 RMSE 的平均。
 
+這 2,235 個連續三圈中心點是 Phase 5 V2 Ridge 的 214,907 個相位分鐘子集；兩者的 L2 值在同一 `{storm_id,time_us}` 上相同，但評分位置與分母不同，不能直接比較報告 RMSE。
+
 五折使用固定種子 `20261030` 分組。每場測試一次，沒有按 RMSE 選場。
 
 | 折 | 留出測試的 5 場磁暴 | 訓練圈 | 測試圈 |
@@ -35,7 +39,7 @@ RMSE 已除以圈數，20 場與 5 場的值可用同一尺度比較；能否轉
 $$
 \operatorname{RMSE}_{\log\rho}(\text{方法})=
 \begin{cases}
-0.11000 & \text{Phase 4 D-model（同場擬合參考）}\\
+0.11000 & \text{Phase 4 V1 D-model（同場擬合參考）}\\
 0.20663 & \text{Phase 3 M1}\\
 0.21960 & \text{Trial 10 GPR}\\
 0.21922 & \text{Trial 11 GPR}\\
@@ -78,7 +82,7 @@ $$
 | `days_from_t0` | $(t_{k,n}-t_{0,k})/1\,\mathrm{day}$ | 當圈在事件前或後，以及距離幾天 |
 | `log_m1` | $m_{k,n}$ | 當圈 M1 密度的大小 |
 | `relative_log_m1` | $m_{k,n}-\operatorname{median}_j(m_{k,j})$ | 當圈比該場一般密度高或低多少 |
-| `centered_log_slope` | $(m_{k,n+1}-m_{k,n-1})/2$ | 前後兩圈之間的升降方向與幅度 |
+| `centered_log_slope` | $(m_{k,n+1}-m_{k,n-1})/2$ | 每圈的中心對數差，無單位；不是按實際秒數求導 |
 
 訓練答案：$e_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{M1},k,n})$，再令 $s_{k,n}=e_{k,n}-\operatorname{mean}_j(e_{k,j})$。測試時只扣模型**預測修正值**的平均；中位數與前後圈都來自 M1，沒有使用測試場 L2。**留場 0/5 折改善；不採用。**
 
@@ -101,7 +105,7 @@ $$
 | `log_m1` | $m_{k,n}$ | 當圈 M1 密度的大小 |
 | `log_below_peak` | $m_{k,n}-m_k^{\max}$ | 當圈低於整場 M1 峰值多少；值不大於零 |
 | `days_from_peak` | $(t_{k,n}-t_k^{\max})/1\,\mathrm{day}$ | 當圈在 M1 峰值前或後，以及距離幾天 |
-| `cumulative_excess` | 連續兩圈時，累加 $(q_{k,n-1}+q_{k,n})(t_{k,n}-t_{k,n-1})/(2\,\mathrm{day})$ | 高於中位數的**對數 M1 差值**按時間累積；單位是天 |
+| `cumulative_excess` | 連續兩圈時，累加 $(q_{k,n-1}+q_{k,n})(t_{k,n}-t_{k,n-1})/(2\,\mathrm{day})$ | 高於中位數的**對數 M1 差值**按時間累積；無單位 |
 
 缺圈時不跨缺口累加，既有累積值保留。峰值、中位數與累積量都只由**整場 M1**計算，因此是磁暴結束後的修正。訓練答案是 $s_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{M1},k,n})$ 再扣該場平均；測試時只扣模型預測修正值的平均。**留場 1/5 折改善；不採用。**
 
@@ -122,7 +126,7 @@ $$
 | 整場沒有 L2 | 不啟用 Trial 9–12 的 GPR 修正；目前沒有可部署的無 L2 密度終版 |
 | 上一圈有 L2 | Trial 9 的跨場 GPR 有條件改善；保留為[歷史結果](../../phase5-trial9/reports/trial9_pooled_orbit_gpr_report.md) |
 
-Trial 10–12 修正的是**歷史 Phase 3 M1**，沒有試過修正 Phase 4 D-model。M1 的上游 $R_k$ 與 D-model 的每場參數都曾用同場 L2；本次只驗證 GPR **殘差層**的留場表現，沒有完成端到端無 L2 驗證。這 25 場也曾用來設計特徵，新的修正主張需用新磁暴檢驗。
+Trial 10–12 修正的是**歷史 Phase 3 M1**，沒有試過修正 Phase 4 D-model。M1 的 $R_{\mathrm{P3},k}$ 使用同場暴前 L2，Phase 4 V1 的 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{V1}}$ 使用同場事件 L2；本次只驗證 GPR **殘差層**的留場表現，沒有完成端到端無 L2 驗證。這 25 場也曾用來設計特徵，新的修正主張需用新磁暴檢驗。
 
 ## 證據與重算入口
 

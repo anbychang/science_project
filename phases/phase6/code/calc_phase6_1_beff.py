@@ -38,7 +38,7 @@ class MinutePair:
 
 def read_only(path: Path) -> sqlite3.Connection:
     """Input: existing SQLite path. Output: read-only SQLite connection."""
-    return sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+    return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
 
 
 def create_tables(connection: sqlite3.Connection) -> None:

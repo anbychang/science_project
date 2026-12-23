@@ -1,59 +1,17 @@
 """Calculate NRLMSIS 2.0 density at DNSAPOD samples."""
 
-import csv
-import json
 import math
-from datetime import date, datetime, time, timedelta, timezone
-from pathlib import Path
+from datetime import datetime, time, timedelta, timezone
 
 import numpy as np
 import pymsis
+
+from phases.phase0.code.data.space_weather.load_msis_weather import load_msis_weather
 
 
 THREE_HOURS = timedelta(hours=3)
 ONE_DAY = timedelta(days=1)
 KM_PER_M = 0.001
-
-
-def load_msis_weather(gfz_path: Path, solar_path: Path) -> dict:
-    """Input: GFZ ap JSON and CelesTrak CSV. Output: UTC ap and daily solar maps."""
-    gfz = json.loads(Path(gfz_path).read_text(encoding="utf-8"))
-    ap_slots = {}
-    for label, value, status in zip(gfz["datetime"], gfz["ap"], gfz["status"], strict=True):
-        start = datetime.fromisoformat(label.replace("Z", "+00:00"))
-        if status != "def" or value is None or not math.isfinite(float(value)):
-            raise ValueError(f"Invalid GFZ ap slot: {label}")
-        ap_slots[start] = float(value)
-    solar = {}
-    with Path(solar_path).open(encoding="utf-8", newline="") as source:
-        for row in csv.DictReader(source):
-            if row["F10.7_DATA_TYPE"] not in {"OBS", "INT"}:
-                continue
-            if not row["F10.7_OBS"] or not row["F10.7_OBS_CENTER81"]:
-                continue
-            flux = float(row["F10.7_OBS"])
-            centered_flux = float(row["F10.7_OBS_CENTER81"])
-            if all(math.isfinite(value) and value > 0 for value in (flux, centered_flux)):
-                solar[date.fromisoformat(row["DATE"])] = {
-                    "f107_sfu": flux,
-                    "f107a_sfu": centered_flux,
-                }
-    daily_solar = {day: solar_drivers(day, solar) for day in solar}
-    return {"ap_slots": ap_slots, "daily_solar": daily_solar}
-
-
-def solar_drivers(sample_day: date, solar_obs: dict) -> dict | None:
-    """Input: UTC sample day and solar map. Output: prior-day F10.7 and centered F10.7A."""
-    previous_day = sample_day - ONE_DAY
-    previous_solar = solar_obs.get(previous_day)
-    current_solar = solar_obs.get(sample_day)
-    if previous_solar is None or current_solar is None:
-        return None
-    return {
-        "f107_day_utc": previous_day.isoformat(),
-        "f107_sfu": previous_solar["f107_sfu"],
-        "f107a_sfu": current_solar["f107a_sfu"],
-    }
 
 
 def ap_drivers(sample_time: datetime, ap_slots: dict) -> dict | None:
@@ -89,7 +47,7 @@ def sample_drivers(time_us: int, weather: dict) -> dict | None:
     return {**solar, **ap}
 
 
-def calculate_msis_density(samples: list[dict], drivers: list[dict]) -> list[float]:
+def calculate_msis_density(samples: list[dict], drivers: list[dict]) -> list[float | None]:
     """Input: aligned DNSAPOD samples and drivers. Output: MSIS densities [kg/m^3]."""
     if len(samples) != len(drivers):
         raise ValueError("MSIS samples and drivers are not aligned.")

@@ -1,5 +1,7 @@
 # Swarm-A Phase 4：25 場密度模型修正報告
 
+符號對照：本報告 A／C 模型的 $R_k$ 固定為 Phase 3 暴前 $R_{\mathrm{P3},k}$；B 模型的 $R_k$ 是 B 的自由估計值；D-model 的 $R_k,G,\tau_k$ 在[共用變數表](../../../VARIABLES.md)分別記為 $R_{\mathrm{P41},k},G_{\mathrm{V1}},\tau_k^{\mathrm{V1}}$。V2 同名字母屬另一版擬合，不跨版代入。
+
 ## 先看最重要的結果
 
 狀態：[done]。Phase 3 是舊模型，叫 M1。Phase 4 是新模型，叫 D-model。兩個模型都拿同一批 25 場資料來比較。
@@ -12,9 +14,9 @@ L2 是這次拿來對答案的觀測資料。它不是完美的真實密度，�
 
 | 階段／模型 | 相對 Phase 3 的設定 | 共同 $G\ (\mathrm{nT}^{-1})$ | 等權逐場 MSE | 等權逐場 RMSE | 迭代 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Phase 3 M1（A 重現） | 固定 $R_k=R_{k,\mathrm{RQ}}$、共同 $\tau=4.65\ \mathrm{h}$ | 0.000703233 | 0.042768 | 0.206804 | 0 |
+| Phase 3 M1（A 重現） | 固定 $R_k=R_{\mathrm{P3},k}$、共同 $\tau=4.65\ \mathrm{h}$ | 0.000703233 | 0.042768 | 0.206804 | 0 |
 | Phase 4 B | 只讓每場 $R_k$ 自由；維持 $\tau=4.65\ \mathrm{h}$ | 0.000687248 | 0.012786 | 0.113074 | 1 |
-| Phase 4 C | 只讓每場 $\tau_k$ 自由；固定 $R_{k,\mathrm{RQ}}$ | 0.000706825 | 0.042035 | 0.205024 | 3 |
+| Phase 4 C | 只讓每場 $\tau_k$ 自由；固定 $R_{\mathrm{P3},k}$ | 0.000706825 | 0.042035 | 0.205024 | 3 |
 | Phase 4 D-model | 每場 $R_k,\tau_k$ 都自由；共同 $G$ | 0.000705054 | 0.012090 | 0.109953 | 5 |
 
 先只看第一列和最後一列。Phase 3 M1 到 Phase 4 D-model 的 MSE 從 0.042768 降到 0.012090，少了 71.73%。RMSE 從 0.206804 降到 0.109953，少了 46.83%。
@@ -55,29 +57,29 @@ Phase 3 的資料和舊設定
 下面是模型公式。看不懂可以先跳過；它只是把上面的做法寫成數學。
 
 $$
-\widehat\rho_{k,i}
-=\rho_{\mathrm{MSIS,q},k,i}\,R_k
-\exp\!\left(GH_{\tau_k,k,i}\right),
+\widehat\rho_{k,i}^{\mathrm{V1}}
+=\bar\rho_{\mathrm{MSIS,q},k,i}\,R_{\mathrm{P41},k}
+\exp\!\left(G_{\mathrm{V1}}\bar H_{\tau_k^{\mathrm{V1}},k,i}\right),
 $$
 
-公式裡，$i$ 是某一場中的一個密度點。$H_{\tau_k}$ 是 SME 先做記憶濾波，再做中心相位平均後的值。令
+公式裡，$k$ 是事件，$i$ 是該場有效的 UTC 分鐘錨點；上橫線表示中心 $u\pm\pi$ 相位窗口內、依原生配對數加權的平均。窗口包含錨點後的樣本，`time_us` 只標示錨點，不表示該密度在此刻已可取得。$H_{\tau_k}$ 是 SME 先做記憶濾波，再做上述相位平均後的值。令
 
 $$
 y_{k,i}=\ln\!\left(
-\frac{\rho_{\mathrm{L2},k,i}}
-{\rho_{\mathrm{MSIS,q},k,i}}
+\frac{\bar\rho_{\mathrm{L2},k,i}}
+{\bar\rho_{\mathrm{MSIS,q},k,i}}
 \right),
 $$
 
 模型要讓下面這個誤差越小越好：
 
 $$
-L=\frac{1}{25}\sum_{k=1}^{25}
-\frac{1}{n_k}\sum_{i=1}^{n_k}
-\left[y_{k,i}-\ln R_k-GH_{\tau_k,k,i}\right]^2.
+L_{\mathrm{V1}}=\frac{1}{25}\sum_{k=1}^{25}
+\frac{1}{N_k}\sum_{i=1}^{N_k}
+\left[y_{k,i}-\ln R_{\mathrm{P41},k}-G_{\mathrm{V1}}\bar H_{\tau_k^{\mathrm{V1}},k,i}\right]^2.
 $$
 
-這裡全部用自然對數。SQLite 的 `log()` 是以 10 為底，不能直接拿來算這個殘差。
+這裡 $N_k$ 是第 $k$ 場有效分鐘數，$L_{\mathrm{V1}}$ 是事件等權對數 MSE；RMSE 為 $\sqrt{L_{\mathrm{V1}}}$。全部用自然對數。SQLite 的 `log()` 是以 10 為底，不能直接拿來算這個殘差。
 
 ## 1. Phase 4 到底調了什麼
 
@@ -87,14 +89,14 @@ Phase 4 一共要調 51 個數：每一場各有一個 $R_k$ 和一個 $\tau_k$�
 - $\tau_k$：模型要記住 SME 影響多久。
 - $G$：SME 變大時，密度要跟著變多少。
 
-一開始用 Phase 3 的值：$R_k=R_{k,\mathrm{RQ}}$、所有 $\tau_k=2.5\ \mathrm{h}$、$G=0.0007032326\ \mathrm{nT}^{-1}$。這只是起點，不是最後答案。
+一開始用 Phase 3 的值：$R_k=R_{\mathrm{P3},k}$、所有 $\tau_k=2.5\ \mathrm{h}$、$G=0.0007032326\ \mathrm{nT}^{-1}$。這只是起點，不是最後答案。
 
 | 量 | 角色 | 範圍或規則 |
 | --- | --- | --- |
 | $R_k$ | 第 $k$ 場的無單位背景倍率 | 每場自由；嚴格 $0<R_k<2$；沒有懲罰項或 RQ 軟限制 |
 | $\tau_k$ | 第 $k$ 場 SME 一階記憶的格點參數 | 0.0–15.0 h，每 0.1 h；平手保留上一輪值 |
 | $G$ | 25 場共用的密度對 SME 響應增益 | 強制 $G>0$；非正值立即視為失敗 |
-| $R_{k,\mathrm{RQ}}$ | Phase 3 的暴前近零響應倍率 | 只作起始值與比較基準，不作硬界或代價 |
+| $R_{\mathrm{P3},k}$ | Phase 3 的暴前近零響應倍率 | 只作起始值與比較基準，不作硬界或代價 |
 
 程式反覆做兩件事。第一，先固定 $\tau_k$，找比較好的 $R_k$ 和 $G$。第二，固定 $R_k,G$，讓每場試 151 個 $\tau_k$。新舊結果一樣好時，保留舊的 $\tau_k$。最多做 20 輪；D-model 做到第 5 輪就不再改變。
 

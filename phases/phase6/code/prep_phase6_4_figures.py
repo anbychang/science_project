@@ -41,7 +41,7 @@ class FigurePaths:
         "phases/phase6/data/sqlite/swarm_a_phase6_4_decay_comparison_v1.sqlite",
     )
     phase1: Path = Path(
-        "phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite",
+        "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
     )
     ridge_density: Path = Path(
         "phases/phase5-v2/data/sqlite/storm_r_ridge_density_v1.sqlite",
@@ -74,7 +74,7 @@ class DecayPanel:
 
 def database_uri(path: Path) -> str:
     """Input: SQLite path. Output: read-only SQLite URI."""
-    return f"file:{path.resolve().as_posix()}?mode=ro"
+    return path.resolve().as_uri() + "?mode=ro"
 
 
 def read_only(path: Path) -> sqlite3.Connection:

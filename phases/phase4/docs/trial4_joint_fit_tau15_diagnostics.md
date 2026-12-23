@@ -1,5 +1,7 @@
 # Phase 4 joint-fit 方法與診斷備忘
 
+符號對照：Phase 3 固定輸入是 $R_{\mathrm{P3},k}$；本文件 joint-fit 的局部 $R_k$ 是 Phase 4 V1 D-model 的 $R_{\mathrm{P41},k}$。SQLite 欄名不變。
+
 ## 決定
 
 狀態：[working]。這份文件保存完整 Report 以外的做法與前置診斷；正式數值結論只以[Phase 4 joint-fit 報告](../reports/trial4_joint_fit_tau15_report.md)和其 SQLite 為準。
@@ -10,7 +12,7 @@ Phase 4 只讀取凍結的 Phase 3 相位密度、Phase 2 SME 與事件 metadata
 
 ## 擬合規格
 
-每場定義 $y=\ln(\rho_{\mathrm{L2,phase}}/\rho_{\mathrm{MSIS,q,phase}})$，模型為 $y\approx\ln R_k+GH_{\tau_k}$。損失先在每場取 MSE，再對 25 場取平均。起始值為 Phase 3 的 $R_{k,\mathrm{RQ}}$、全部 $\tau_k=2.5$ h 與 Phase 3 的共同 $G$。
+每場定義 $y=\ln(\rho_{\mathrm{L2,phase}}/\rho_{\mathrm{MSIS,q,phase}})$，模型為 $y\approx\ln R_k+GH_{\tau_k}$。損失先在每場取 MSE，再對 25 場取平均。起始值為 Phase 3 的 $R_{\mathrm{P3},k}$、全部 $\tau_k=2.5$ h 與 Phase 3 的共同 $G$。
 
 - $0<R_k<2$，沒有 RQ 軟限制或代價。
 - $\tau_k=0.0$–15.0 h，間隔 0.1 h；平手保留前一輪格點。

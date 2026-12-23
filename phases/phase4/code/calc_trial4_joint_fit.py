@@ -101,7 +101,7 @@ def update_gain(events: list[EventFitData], state: FitState) -> FitState:
         denominator += float(np.mean(response * response))
     gain = numerator / denominator
     if gain <= 0:
-        raise ValueError("Joint fit requires nonpositive G.")
+        raise ValueError("Joint fit requires positive G.")
     return FitState(state.log_r_by_event, state.tau_index_by_event, gain)
 
 

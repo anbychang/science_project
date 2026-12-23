@@ -11,6 +11,42 @@ AP_36_TO_57_HOURS = range(36, 58, AP_BLOCK_HOURS)
 _weather_cache = {}
 
 
+def weather_days(file_path):
+    """Input: space-weather CSV path. Output: (first day, last day) with complete Ap data."""
+    first_day = None
+    last_day = None
+    first_missing_day = None
+
+    with Path(file_path).open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            if not row["AP1"]:
+                if first_day is not None and first_missing_day is None:
+                    first_missing_day = row["DATE"]
+                continue
+            if first_missing_day is not None:
+                raise ValueError(
+                    "Space-weather row has missing or invalid Ap data: "
+                    f"{first_missing_day}"
+                )
+            try:
+                for slot in range(1, 9):
+                    float(row[f"AP{slot}"])
+            except (KeyError, ValueError) as error:
+                raise ValueError(
+                    "Space-weather row has missing or invalid Ap data: "
+                    f"{row['DATE']}"
+                ) from error
+            day = datetime.fromisoformat(row["DATE"]).date()
+            if last_day is not None and day != last_day + timedelta(days=1):
+                raise ValueError(f"Space-weather dates are not consecutive at {row['DATE']}.")
+            first_day = first_day or day
+            last_day = day
+
+    if first_day is None:
+        raise ValueError("No complete space-weather row was found.")
+    return first_day, last_day
+
+
 def _load_weather_file(file_path):
     """Input: raw space-weather CSV path
     Output: {daily_rows: {...}, ap_by_time: {...}}"""

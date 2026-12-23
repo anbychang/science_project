@@ -34,7 +34,7 @@ Phase 5 historical Trial9 output
 
 ### 欄位來源與語意
 
-`mean_anomaly_rad` 是 `swarm_a_mean_orbit_elements_v1` 的 nullable `REAL` 欄位，row key 是 `time_us`。表的完整 mean-element 欄位清單定義於 [`prep_04_mean_orbit.py:31`](../../../phase1/code/prep_04_mean_orbit.py#L31)，table 與 foreign key 定義於 [`prep_04_mean_orbit.py:93`](../../../phase1/code/prep_04_mean_orbit.py#L93)。
+`mean_anomaly_rad` 是 `swarm_a_mean_orbit_elements_v1` 的 nullable `REAL` 欄位，row key 是 `time_us`。表的完整 mean-element 欄位清單定義於 `prep_04_mean_orbit.py:31`（歷史路徑：`../../../phase1/code/prep_04_mean_orbit.py#L31`），table 與 foreign key 定義於 `prep_04_mean_orbit.py:93`（歷史路徑：`../../../phase1/code/prep_04_mean_orbit.py#L93`）。
 
 其計算不是由 elapsed time 或固定 period 推算。流程是 ITRF state 轉 GCRF，建立 osculating orbit，再用 Orekit Brouwer-Lyddane J2--J5、`M2=0` 轉成 mean orbit；最後由 mean `KeplerianOrbit.getMeanAnomaly()` 取值。[`calc_mean_orbit.py:38`](../../../phase1/code/calc_mean_orbit.py#L38) 是 conversion，[`calc_mean_orbit.py:105`](../../../phase1/code/calc_mean_orbit.py#L105) 是欄位 extraction。SQLite metadata 實查的 algorithm 是 `orekit_brouwer_lyddane_j2_to_j5_m2_0_v3`，input frame 是 GCRF，gravity field degree/order 是 `5,0`。
 
@@ -75,7 +75,7 @@ swarm_a_mean_orbit_elements_v1 (derived；欄位節錄)
 u = \operatorname{unwrap}(\omega + M)
 \]
 
-定義 mean argument of latitude，其中 \(\omega\) 是 `mean_argument_of_perigee_rad`，\(M\) 是 `mean_anomaly_rad`。程式在同一 `chunk_id` 內 unwrap，遇到 gap 或非單調 phase 就切段；再以精確 3 圈與 5 圈視窗擬合 raw B-L 或 joint H2/H3 slope。[`prep_14_phase_harmonic_decay_candidates.py:136`](../../../phase1/code/prep_14_phase_harmonic_decay_candidates.py#L136) 讀欄位，[`prep_14_phase_harmonic_decay_candidates.py:152`](../../../phase1/code/prep_14_phase_harmonic_decay_candidates.py#L152) 建 phase series，[`phase_1_execution_plan.md:266`](../../../phase1/docs/plans/phase_1_execution_plan.md#L266) 記錄現行 v2 contract。
+定義 mean argument of latitude，其中 \(\omega\) 是 `mean_argument_of_perigee_rad`，\(M\) 是 `mean_anomaly_rad`。程式在同一 `chunk_id` 內 unwrap，遇到 gap 或非單調 phase 就切段；再以精確 3 圈與 5 圈視窗擬合 raw B-L 或 joint H2/H3 slope。`prep_14_phase_harmonic_decay_candidates.py:136`（歷史路徑：`../../../phase1/code/prep_14_phase_harmonic_decay_candidates.py#L136`） 讀欄位，`prep_14_phase_harmonic_decay_candidates.py:152`（歷史路徑：`../../../phase1/code/prep_14_phase_harmonic_decay_candidates.py#L152`） 建 phase series，舊版 `phase_1_execution_plan.md:266` 記錄當時的 v2 contract；該行號不適用目前精簡計畫。
 
 `swarm_a_phase_orbit_mean_v2` 也以相同 \(u\) 切完整圈，用 phase trapezoid weight 計算 mean semi-major axis 與 H2/H3。[`prep_10_phase_orbit_mean.py:128`](../../../phase1/code/prep_10_phase_orbit_mean.py#L128) 讀 source，[`prep_10_phase_orbit_mean.py:145`](../../../phase1/code/prep_10_phase_orbit_mean.py#L145) unwrap，[`prep_10_phase_orbit_mean.py:178`](../../../phase1/code/prep_10_phase_orbit_mean.py#L178) 接受完整圈。
 

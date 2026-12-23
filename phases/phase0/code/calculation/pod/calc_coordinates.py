@@ -1,7 +1,7 @@
-"""Change satellite states between GCRF and ITRF.
+"""Transform legacy ITRF-labeled states with Astropy ITRS to GCRS.
 
-Astropy calls these systems GCRS and ITRS. GCRF and ITRF are their practical
-reference frames.
+The output keeps the GCRF label used by the existing Orekit pipeline.
+That label does not establish exact frame equivalence.
 """
 
 import astropy.units as u
@@ -20,7 +20,7 @@ iers.conf.auto_download = False
 
 def itrf_states_to_gcrf(states):
     """Input: [ITRF state_1, ITRF state_2, ...]
-    Output: [GCRF state_1, GCRF state_2, ...]"""
+    Output: [state, ...] with legacy GCRF label and Astropy GCRS coordinates."""
     if not states:
         return []
 

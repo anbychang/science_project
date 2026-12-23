@@ -1,10 +1,12 @@
 # Phase 5 V2：磁暴特徵與 GPR 歷史試驗
 
+符號對照：Phase 3 暴前倍率記為 $R_{\mathrm{P3},k}$，Phase 4 V2 同場擬合目標記為 $R_{\mathrm{P4},k}$，Phase 4 V1 D-model 擬合倍率記為 $R_{\mathrm{P41},k}$。本報告保留各輪試驗當時的局部簡寫；讀取時依其資料來源辨識，不能把三者互換。
+
 狀態：[historical]。本頁保留第一至十九輪探索及當時的決定。現行主線、固定三因素 Ridge、來源快照與完整限制見[Ridge 報告](storm_r_ridge_report.md)。下方各輪分數不得合併成現行模型的獨立外測結果。
 
 ## 目標值確認
 
-狀態：[done]。要估計的 $R_k$ 是 [Phase 4 V2 共同 $\tau$ 報告](../../phase4-v2/reports/shared_tau_grid_report.md)中的 25 場事件值，來源欄位為 `phase4_v2_events.r_fit`，共同 $\tau=4.75$ h、$G=0.0006898286353844309\ \mathrm{nT}^{-1}$。已逐場以完整精度另存 `data/sqlite/phase4_v2_r_targets_v1.sqlite` 的 `phase4_v2_r_target` 表。Phase 3 原本的 $R_k$ 只是某些模型的輸入或基準；Phase 4 v1 自由 $\tau_k$ 的 $R_k$ 不是本輪目標。此目標仍是由同一批事件 L2 密度回溯擬合出的參數，並非物理真值或預報時已知量。
+狀態：[done]。要估計的 $R_k$ 是 [Phase 4 V2 共同 $\tau$ 報告](../../phase4-v2/reports/shared_tau_grid_report.md)中的 25 場事件值；本輪歷史快照為 `data/sqlite/phase4_v2_r_targets_v1.sqlite` 的 `phase4_v2_r_target`，共同 $\tau=4.75$ h、$G=0.0006898286353844309\ \mathrm{nT}^{-1}$。它與現行 `phase4_v2_events` 使用同一 V2 模型定義，但保存的 25 個 $R$ 並非逐值相同：最大絕對差 $1.69\times10^{-13}$，$G$ 差 $2.08\times10^{-16}\ \mathrm{nT}^{-1}$。現行 Ridge 使用 `phase4_v2_r_targets_v2.sqlite`，其 $R$、$G$ 與現行 Phase 4 V2 逐值相同。Phase 3 原本的 $R_k$ 只是某些模型的輸入或基準；Phase 4 v1 自由 $\tau_k$ 的 $R_k$ 不是本輪目標。此目標仍是由同一批事件 L2 密度回溯擬合出的參數，並非物理真值或預報時已知量。
 
 狀態：[historical]。25 場各做一次留出測試；兩個磁暴特徵的 GPR 尚未勝過訓練集平均值。
 

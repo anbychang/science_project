@@ -85,7 +85,6 @@ def download_geomagnetic(first_day, last_day, data_folder=DEFAULT_DATA_FOLDER):
     data_folder = Path(data_folder)
     data_folder.mkdir(parents=True, exist_ok=True)
     downloaded_paths = {}
-
     for name, (dataset, parameters) in DATASETS.items():
         file_path = data_folder / f"{name}_{first_day}_{last_day}.csv"
         query = urlencode(

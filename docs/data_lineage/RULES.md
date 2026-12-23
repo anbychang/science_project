@@ -6,8 +6,8 @@
 讀者是本專案的開發者：要一眼看出「哪個資料結構 -> 做什麼 -> 哪個資料結構」。
 可讀性優先，其次才是精簡；不要解釋讀者已知道的專案背景。
 
-Lineage 只保留不能從程式表面看出的研究選擇：資料座標、數學 estimator、必要邊界
-與科學限制。不要寫函式控制流程、SQL、顯而易見欄位、繪圖樣式或逐行實作。
+Lineage 只呈現該 Phase 最原始的 Input 與最終 Output，不展開中間 table、loader、writer
+或計算步驟。對接規格、篩選與必要方法限制放在 Phase plan；已凍結的歷史文件不回寫。
 
 ```text
 AGENTS.md
@@ -67,10 +67,9 @@ swarm_a_mean_orbit_elements_v1 (derived；欄位節錄)
 
 ### 動作
 
-第一行列真正執行的檔案與函式。
-資料轉換用 `來源 -> 處理 -> 結果`；`ITRF -> GCRF`、`GPS -> UTC` 直接這樣寫。
-必要的篩選、缺口、chunk 與品質門檻用短句寫清楚。
-不要把演算法條件藏在 Input／Output 的括號裡，也不要為了中文而中文。
+只寫 `最原始來源 -> 最終輸出`，不列函式鏈與中間處理。
+Input 標示來源的真實時間系統與單位，Output 標示最後的時間鍵與單位。
+篩選與方法限制由 Phase plan 說明；不要把它們藏在 Input／Output 的括號裡。
 
 若研究意義取決於數學選擇，只寫最小充分定義：座標與主要式子。不要逐項翻譯
 程式變數或重述 loop。
@@ -175,19 +174,15 @@ raw files
 - Raw SQLite tables 是 source record；不可 `UPDATE` 或 `DELETE` raw observation。
 - 計算只可寫自己的 derived table；以原始 `time_us` 或明確記錄的 derived key 追溯來源。
 - 不可覆寫 legacy table；新算法建立 versioned table。
-- 每個 derived table 要保留 `algorithm_version`。
+- Derived table 原則上保留 `algorithm_version`；Phase 1 現行 mean 與 minute feature table 依資料契約省略此欄，方法固定於計算程式與執行文件。
 - 有上游資料缺口時，不可補值、內插或跨越缺口，除非該步驟的 contract 明確允許且記錄方法。
 - `chunk_id` 的語意必須在每個 estimator 個別說明；不可假設它永遠是分組鍵或永遠可跨越。
 - 所有 internal physics unit 使用 SI：m、m/s、m/s^2、s、rad、kg、m^2、kg/m^3。
 - 時間使用 UTC；SQLite key 使用 `time_us`。
 
-## Phase 1 目前 contract
+## Phase 契約入口
 
-- P1.5.2 的 10-minute bin 與 P1.5.3 的 3h / 6h / 12h backward rate 不可跨 `chunk_id`。
-- orbit-average estimator 必須自行記錄 `chunk_id` 的語意與實際 time-gap rule。
-- Weather source time 不可晚於 orbit time。
-- SYM-H 非 exact observation 時，僅允許左右觀測總間距 <= 120 seconds 的內插。
-- Density 不進 Phase 1 core analysis。
+具體欄位、版本、選點與發布規則由所屬 Phase 維護，不在共用寫作規則重複。Phase 1 見[交接規格](../../phases/phase1/docs/sqlite_handoff.md)與[執行計畫](../../phases/phase1/docs/plans/phase_1_execution_plan.md)；Phase 2 見[交接規格](../../phases/phase2/docs/sqlite_handoff.md)與[執行規格](../../phases/phase2/docs/plans/phase_2_execution_plan.md)。
 
 ## 版本、證據與狀態
 

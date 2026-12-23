@@ -69,7 +69,7 @@ def load_joined_minutes(
     """Input: {Ridge SQLite, P6.1 pair path}. Output: joined minute iterator."""
     ridge_density.execute(
         "ATTACH DATABASE ? AS p6",
-        (f"file:{minute_pairs_path.resolve().as_posix()}?mode=ro",),
+        (minute_pairs_path.resolve().as_uri() + "?mode=ro",),
     )
     rows = ridge_density.execute("""
         SELECT d.storm_id,d.time_us,p.chunk_id,p.mean_semi_major_axis_m,

@@ -23,7 +23,7 @@ class OrbitScorePaths:
     """Input: Phase 1/P6.4 SQLite paths. Output: orbit-score output path."""
 
     phase1: Path = Path(
-        "phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite",
+        "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
     )
     comparison: Path = Path(
         "phases/phase6/data/sqlite/swarm_a_phase6_4_decay_comparison_v1.sqlite",

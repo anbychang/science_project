@@ -1,0 +1,120 @@
+"""Check one-minute model pairing and source protection."""
+
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from contextlib import closing
+from unittest.mock import patch
+
+from phases.phase1.code import prep_analysis_inputs as prep
+
+
+def samples():
+    """Input: none. Output: two native samples sharing one centered minute."""
+    label = prep.START_US+60_000_000
+    return [{"time_us":label-30_000_000+i*30_000_000,"latitude_deg":20.0,
+             "longitude_deg":30.0,"altitude_m":450_000.0,"rho_l2_kg_m3":value}
+            for i,value in enumerate([4e-12,8e-12])]
+
+
+class EnvironmentTests(unittest.TestCase):
+    def test_main_prepares_and_removes_the_temporary_orbit_weather_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "minutes.sqlite"
+            cache = Path(folder) / "environment.sqlite"
+            with patch("sys.argv", ["prep", "--output", str(output), "--environment", str(cache)]), \
+                 patch.object(prep, "build_minute_features") as build_base, \
+                 patch.object(prep, "build_environment") as build_env, \
+                 patch.object(prep, "build_features") as publish:
+                prep.main()
+            base = build_base.call_args.args[2]
+            build_base.assert_called_once_with(prep.MEAN, prep.RAW, base, (prep.START_US, prep.STOP_US))
+            build_env.assert_not_called()
+            publish.assert_called_once_with(output, base, cache)
+            self.assertFalse(base.parent.exists())
+
+    def test_pair_before_averaging(self):
+        """Input: two observed/model pairs. Output: paired means, including the half-minute boundary."""
+        with patch.object(prep,"sample_drivers",return_value={}), patch.object(
+                prep,"calculate_msis_density",return_value=[1e-12,3e-12]):
+            total = prep.paired_day(samples(),{})[prep.START_US+60_000_000]
+        self.assertEqual(total,[2,2,12e-12,4e-12])
+
+    def test_missing_weather_does_not_enter_paired_mean(self):
+        """Input: one sample without weather. Output: count both observations but pair only one."""
+        with patch.object(prep,"sample_drivers",side_effect=[None,{}]), patch.object(
+                prep,"calculate_msis_density",return_value=[3e-12]):
+            total = prep.paired_day(samples(),{})[prep.START_US+60_000_000]
+        self.assertEqual(total,[2,1,8e-12,3e-12])
+
+    def test_missing_model_and_invalid_sample(self):
+        """Input: missing model or invalid native density. Output: no invented model or density."""
+        with patch.object(prep,"sample_drivers",return_value={}), patch.object(
+                prep,"calculate_msis_density",return_value=[None,None]):
+            self.assertEqual(prep.paired_day(samples(),{})[prep.START_US+60_000_000],[2,0,0,0])
+        rows=samples()
+        rows[0]["rho_l2_kg_m3"]=-1
+        with self.assertRaisesRegex(ValueError,"native"):
+            prep.paired_day(rows,{})
+
+    def test_clock_and_existing_output(self):
+        """Input: incomplete minute table or existing output. Output: stop without overwriting."""
+        with sqlite3.connect(':memory:') as db:
+            prep.create_tables(db)
+            with self.assertRaisesRegex(ValueError,"clock"):
+                prep.verify_environment(db)
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'saved.sqlite'
+            path.write_bytes(b'preserved')
+            with self.assertRaises(FileExistsError):
+                prep.build_environment(path)
+            self.assertEqual(path.read_bytes(),b'preserved')
+
+    def test_midnight_pairs_are_merged(self):
+        """Input: two samples on opposite UTC days. Output: one paired minute containing both."""
+        label=prep.START_US+prep.DAY_US
+        with sqlite3.connect(':memory:') as db:
+            db.row_factory=sqlite3.Row
+            prep.create_tables(db)
+            db.execute("ATTACH DATABASE ':memory:' AS raw")
+            db.execute("CREATE TABLE raw.swarm_a_density (time_us INTEGER,latitude_deg REAL,"
+                       "longitude_deg REAL,altitude_m REAL,rho_l2_kg_m3 REAL)")
+            db.executemany("INSERT INTO raw.swarm_a_density VALUES (?,20,30,450000,?)",
+                           [(label-30_000_000,4e-12),(label,8e-12)])
+            db.execute("INSERT INTO minute_environment (minute_time_us) VALUES (?)",(label,))
+            with patch.object(prep,"STOP_US",prep.START_US+2*prep.DAY_US), patch.object(
+                    prep,"sample_drivers",return_value={}), patch.object(
+                    prep,"calculate_msis_density",side_effect=lambda rows,drivers:[2e-12]*len(rows)):
+                prep.insert_density(db,{})
+            row=db.execute("SELECT rho_l2_kg_m3,rho_msis_kg_m3,l2_sample_count,paired_sample_count "
+                           "FROM minute_environment").fetchone()
+            self.assertEqual(tuple(row),(6e-12,2e-12,2,2))
+
+    def test_unified_density_is_single_valued_without_fallback(self):
+        """Input: old single samples and paired minutes. Output: paired value only, no obsolete fields."""
+        from phases.phase1.code.prep_minute_features import create_table
+        with tempfile.TemporaryDirectory() as folder:
+            base,env,out=[Path(folder)/name for name in ['base.sqlite','env.sqlite','out.sqlite']]
+            with closing(sqlite3.connect(base)) as db, db:
+                create_table(db)
+                db.executemany("INSERT INTO swarm_a_minute_features (minute_time_us,usable,rho_l2_kg_m3) VALUES (?,0,999)",
+                               [(prep.START_US,),(prep.START_US+prep.MINUTE_US,)])
+            with closing(sqlite3.connect(env)) as db, db:
+                prep.create_tables(db)
+                db.executemany("INSERT INTO minute_environment VALUES (?,?,?,?,?,?)",
+                               [(prep.START_US,10,4e-12,2e-12,2,2),
+                                (prep.START_US+prep.MINUTE_US,20,None,None,1,0)])
+                db.execute("INSERT INTO environment_metadata VALUES ('method_version',?)",(prep.METHOD,))
+            with patch.object(prep,'STOP_US',prep.START_US+2*prep.MINUTE_US):
+                result=prep.build_features(out,base,env)
+            self.assertEqual(result['columns'],51)
+            with closing(sqlite3.connect(out)) as db:
+                fields={r[1] for r in db.execute('PRAGMA table_info(swarm_a_minute_features)')}
+                self.assertFalse(fields & {'latitude_deg','longitude_deg','altitude_m','rho_l2_orbitmean_kg_m3'})
+                self.assertEqual(db.execute('SELECT rho_l2_kg_m3 FROM swarm_a_minute_features ORDER BY minute_time_us').fetchall(),
+                                 [(4e-12,),(None,)])
+
+
+if __name__=='__main__':
+    unittest.main()

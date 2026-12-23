@@ -1,4 +1,4 @@
-"""Complete DNSAPOD day files for the current Phase 2 storm windows."""
+"""Retain the historical P2.3 DNSAPOD storm-window download entry."""
 
 import json
 import sqlite3
@@ -6,6 +6,7 @@ from contextlib import closing
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
+from phases.phase0.code.data.down_raw_file import write_new
 from phases.phase0.code.data.density.down_swarm_density_pod import (
     OUTPUT_FOLDER,
     SOURCE_SERVER,
@@ -14,7 +15,6 @@ from phases.phase0.code.data.density.down_swarm_density_pod import (
     select_source_files,
     sha256_file,
 )
-from phases.phase0.code.data.geomagnetic.down_gfz_ap import write_new
 
 
 INPUT_DB = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_3_v2.sqlite")
@@ -24,7 +24,7 @@ MICROSECONDS_PER_SECOND = 1_000_000
 
 def required_days(database_path: Path) -> set[str]:
     """Input: P2.3 SQLite. Output: UTC days intersecting current storm windows."""
-    with closing(sqlite3.connect(f"file:{database_path.resolve().as_posix()}?mode=ro", uri=True)) as db:
+    with closing(sqlite3.connect(database_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         windows = db.execute(
             "SELECT window_start_time_us, window_end_time_us FROM storm_event_v2"
         ).fetchall()

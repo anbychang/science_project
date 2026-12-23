@@ -14,7 +14,7 @@ from phases.phase0.code.data.density.load_dnsapod import load_dnsapod
 
 
 DEFAULT_PHASE1_DATABASE = Path(
-    "phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite",
+    "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
 )
 DEFAULT_SME_FOLDER = Path("phases/phase0/data/raw/sme")
 DEFAULT_DENSITY_FOLDER = Path("phases/phase0/data/raw/swarm_density_pod")

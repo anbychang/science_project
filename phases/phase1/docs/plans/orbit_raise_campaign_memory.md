@@ -88,4 +88,4 @@ observed uplift / anomaly review
 - [2022--2023 campaign research](research_2022_2023_orbit_raise_campaigns.md)
 - [2026 campaign research](research_2026_07_swarm_a_semimajor_axis_anomaly.md)
 - [完整操作 catalog 稽核](research_swarm_a_orbit_raise_catalog_audit.md)
-- [P1.4 quality policy](p1_4_quality_control.md)
+- 舊 P1.4 quality policy 已刪除；需查當時內容時使用 Git 歷史。
