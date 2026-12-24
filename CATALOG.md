@@ -9,7 +9,7 @@
 | 原始來源檔 | `phases/phase0/data/raw/` | [Phase 0](phases/phase0/README.md) |
 | 三年 SME 日檔清單 | `phases/phase0/data/raw/sme/manifest_sme.json` | [Phase 0 來源](phases/phase0/README.md#程式與維護) |
 | 三年 raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` | [Phase 0 契約](phases/phase0/README.md#phase-1-對接契約) |
-| Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](phases/phase1/docs/lineage/mean_features.md) |
+| Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](phases/phase1/docs/lineage/orbit_mean_10s.md) |
 | Phase 1 三年正式一分鐘表 | `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` | [Phase 1](phases/phase1/README.md#三年正式交付) |
 | 三年磁暴窗口 | `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite` | [Phase 2](phases/phase2/README.md) |
 | Phase 3 三年分鐘密度 | `phases/phase3/data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite` | [現行交付](phases/phase3/README.md#現行交付) |
@@ -27,10 +27,15 @@
 | 用途 | 入口 |
 | --- | --- |
 | Phase 0 原始四表 | [prep_raw_database.py](phases/phase0/code/data/database/prep_raw_database.py) |
+| Phase 0 軌道時間從 GPS 換成 UTC | [calc_pod_gps_to_utc.py](phases/phase0/code/calculation/pod/calc_pod_gps_to_utc.py) |
+| Phase 0 軌道座標從 ITRF 換成 GCRF | [calc_pod_itrf_to_gcrf.py](phases/phase0/code/calculation/pod/calc_pod_itrf_to_gcrf.py) |
 | Phase 1 正式分鐘表 | [prep_analysis_minutes.py](phases/phase1/code/prep_analysis_minutes.py) |
+| Phase 1 重建用十秒平均軌道 | [prep_orbit_mean_10s.py](phases/phase1/code/prep_orbit_mean_10s.py) |
 | Phase 1 重建用軌道與天氣分鐘 | [prep_orbit_weather_minutes.py](phases/phase1/code/prep_orbit_weather_minutes.py) |
 | Phase 2 磁暴起訖 | [prep_storm_windows.py](phases/phase2/code/prep_storm_windows.py) |
+| Phase 2 依 SYM-H 辨識磁暴 | [calc_symh_storm_events.py](phases/phase2/code/calc_symh_storm_events.py) |
 | Phase 3 場次分鐘密度 | [prep_storm_minute_density.py](phases/phase3/code/prep_storm_minute_density.py) |
+| Phase 3 SME 濾波與逐圈平均 | [calc_sme_filter_and_orbit_average.py](phases/phase3/code/calc_sme_filter_and_orbit_average.py) |
 
 ## 文件入口
 

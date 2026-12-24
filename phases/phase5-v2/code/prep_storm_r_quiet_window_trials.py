@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from phases.phase3.code.calc_sme_response import filtered_sme
+from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 from load_storm_r_quiet_inputs import (
     AP_SOURCE,
     FIRST_MINUTE_US,

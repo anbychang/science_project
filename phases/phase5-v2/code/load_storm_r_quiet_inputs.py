@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from phases.phase0.code.data.geomagnetic.down_gfz_ap import validate_ap
-from phases.phase3.code.calc_sme_response import filtered_sme
+from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
 AP_SOURCE = Path("phases/phase0/data/raw/geomagnetic/gfz_ap_2023-07-01_2026-06-30.json")

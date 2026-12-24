@@ -17,7 +17,7 @@ from phases.phase0.code.data.geomagnetic.down_supermag_sme import (
     sha256_file,
 )
 from phases.phase0.code.data.geomagnetic.load_supermag_sme import sme_rows
-from phases.phase0.code.data.space_weather.load_msis_weather import load_msis_weather
+from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import load_msis_weather
 from phases.phase1.code.prep_orbit_weather_minutes import POD_FIELDS, WEATHER_FIELDS, build_minute_features
 
 START_US, STOP_US = 1688169600000000, 1782864000000000

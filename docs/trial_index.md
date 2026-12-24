@@ -11,14 +11,9 @@
 - `[working]`：有初步結果，尚未成為下游輸入或結論。
 - `[not created]`：已保留位置或計畫，沒有研究輸出。
 
-## Phase3 試驗
+## Phase 3 試驗
 
-| 位置 | 狀態 | 問題與結果 | 報告 |
-| --- | --- | --- | --- |
-| `phase3-trial/` | [historical] | M2 倍率、共同／逐圈 `tau` 與交替擬合探索；資料內格點最低值不可升格為物理量 | [倍率](../phases/phase3-trial/reports/m2_r_grid_trial.md)、[共同 tau](../phases/phase3-trial/reports/m2_tau_fixed_r.md)、[交替擬合](../phases/phase3-trial/reports/m2_alternating_trial.md)、[逐圈 tau](../phases/phase3-trial/reports/m2_phase2_orbit_tau_trial.md) |
-| `phase3-trial2/` | [done: negative] | 共用有效時間位移 `delta`；100 個 20/5 split 都選 `delta=0`，沒有改善 | [Trial2 報告](../phases/phase3-trial2/reports/phase3_trial2_delay_report.md) |
-| `phase3-trial3/` | [historical] | 單場 SME／響應線性診斷；只提供個案圖，不構成跨 storm 模型選擇 | [SME 個案圖](../phases/phase3-trial3/figures/s20250101_sme_l2.png)、[線性診斷圖](../phases/phase3-trial3/figures/s20250101_response_linearity.png) |
-| `phase3-trial5/` | [working] | Phase 4 上加入每場 recovery 起始項與共同恢復時間；目前只改善同資料貼合，未獨立驗證 | [Trial5 報告](../phases/phase3-trial5/reports/trial5_recovery_first_fit.md) |
+[Phase 3 Trial](../phases/phase3-trial/README.md) 集中列出四組試驗的狀態、研究問題與報告。
 
 ## Phase 4
 

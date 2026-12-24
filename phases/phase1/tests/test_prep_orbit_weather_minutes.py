@@ -11,7 +11,7 @@ from phases.phase1.code import prep_orbit_weather_minutes
 from phases.phase1.code.prep_orbit_weather_minutes import (
     DENSITY_FIELDS, POD_FIELDS, TABLE, WEATHER_FIELDS, build_minute_features, publish_features,
 )
-from phases.phase1.code.prep_mean_features import MEAN_FIELDS
+from phases.phase1.code.prep_orbit_mean_10s import MEAN_FIELDS
 
 
 def create_sources(folder, pod_rows):

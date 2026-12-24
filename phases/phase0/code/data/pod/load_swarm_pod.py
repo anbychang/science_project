@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from zipfile import ZipFile
 
-from phases.phase0.code.calculation.pod.calc_time import gps_times_to_utc
+from phases.phase0.code.calculation.pod.calc_pod_gps_to_utc import gps_times_to_utc
 
 KM_TO_M = 1000.0
 DM_S_TO_M_S = 0.1

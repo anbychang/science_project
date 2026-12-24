@@ -12,7 +12,7 @@ swarm_a_states -> Phase 1 原始 10 秒 mean
 mean + 其餘三張 raw 表 -> Phase 1 一分鐘 feature
 ```
 
-- [三年資料血緣](docs/lineage/raw_sources.md)列出原始來源與四張交付表。
+- [三年資料血緣](docs/lineage/raw_sources_to_sqlite.md)列出原始來源與四張交付表。
 - [Graphify 互動圖](graphify-out/graph.html)、[圖資料](graphify-out/graph.json)、[圖報告](graphify-out/GRAPH_REPORT.md)：位於 `phases/phase0/graphify-out/`，用於導覽。
 - [Phase 1 執行計畫](../phase1/docs/plans/phase_1_execution_plan.md)。
 
@@ -24,7 +24,7 @@ mean + 其餘三張 raw 表 -> Phase 1 一分鐘 feature
 | --- | --- |
 | `swarm_a_raw_2023_2026.sqlite` | `[2023-07-01, 2026-07-01)` |
 
-四表皆以 `time_us` 為主鍵；它是 UTC Unix epoch 微秒。完整欄位、型別與 NULL 約束以 [prep_raw_schema.py](code/data/database/prep_raw_schema.py) 為準；[共用 lineage](docs/lineage/raw_sources.md) 列出完整 Output 範例。
+四表皆以 `time_us` 為主鍵；它是 UTC Unix epoch 微秒。完整欄位、型別與 NULL 約束以 [prep_raw_database_schema.py](code/data/database/prep_raw_database_schema.py) 為準；[共用 lineage](docs/lineage/raw_sources_to_sqlite.md) 列出完整 Output 範例。
 
 | table | 取樣與值 | 缺值規則 |
 | --- | --- | --- |
@@ -51,4 +51,4 @@ Phase 1 與 Phase 3 使用 `calc_msis_density.py` 計算模型密度。完整模
 
 [三年 DNSAPOD 下載入口](code/data/density/down_dnsapod_three_year.py)按日期準備完整來源。Phase 1 使用 `data/raw/sme/manifest_sme.json` 核對 SME 日檔。四表建庫使用已保存的原始檔。
 
-驗證使用 `python -m pytest phases/phase0/tests -q`。三年 SQLite 的表結構、筆數與來源範例見[資料血緣](docs/lineage/raw_sources.md)。
+驗證使用 `python -m pytest phases/phase0/tests -q`。三年 SQLite 的表結構、筆數與來源範例見[資料血緣](docs/lineage/raw_sources_to_sqlite.md)。

@@ -12,6 +12,7 @@
 ## 三年 Phase 0–3 目錄整理
 
 - Phase 2R 資料夾已從本機三年工作區刪除。Phase 0–3 的現行程式與清單名稱見[本機檔案目錄](../CATALOG.md#phase-03-正式程式)。程式關係見 [Graphify 入口](../README.md#關係圖入口)。
+- [Phase 3 Trial](../phases/phase3-trial/README.md) 集中保存 Trial 1、2、3、5。原本未編號的試驗是 Trial 1。
 - 舊研究的程式、圖與文件可從 Git 歷史查閱。曾使用舊 SQLite 的 Trial 需取得當時的資料。
 
 ## 全專案三年範圍複查

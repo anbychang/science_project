@@ -12,7 +12,7 @@ import numpy as np
 from scipy.optimize import brentq
 
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
-from phases.phase3.code.calc_sme_response import filtered_sme
+from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 from phases.phase3.code.prep_storm_minute_density import (
     EVENT_COUNT, METHOD as PHASE3_METHOD, MINUTE_US, OUTPUT as PHASE3, PHASE1,
     SME_REFERENCE_NT, START_US, STOP_US, UNIFIED_METHOD, WARMUP_MINUTES,

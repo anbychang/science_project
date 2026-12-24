@@ -3,7 +3,7 @@
 import math
 from bisect import bisect_left
 
-from phases.phase2.code.calc_storm_events import HOUR_US, MINUTE_US
+from phases.phase2.code.calc_symh_storm_events import HOUR_US, MINUTE_US
 
 
 PHASE_ORBITS_BEFORE = 31

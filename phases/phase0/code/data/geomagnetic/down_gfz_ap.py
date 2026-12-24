@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from phases.phase0.code.data.down_raw_file import write_new
+from phases.phase0.code.data.write_new_raw_file import write_new
 
 
 API_URL = "https://kp.gfz.de/app/json/"

@@ -14,7 +14,7 @@ Phase 2 讀取 [Phase 1 的一分鐘表](../phase1/docs/sqlite_handoff.md)，找
 
 Phase 3 按窗口從 Phase 1 取所需的分鐘資料。25 場起訖與原先一致，可對齊 217,912 個場次分鐘。
 
-[SQLite 交接規格](docs/sqlite_handoff.md) · [執行規格](docs/plans/phase_2_execution_plan.md) · [資料血緣](docs/lineage/storm_analysis.md) · [Graphify](graphify-out/graph.html)
+[SQLite 交接規格](docs/sqlite_handoff.md) · [執行規格](docs/plans/phase_2_execution_plan.md) · [資料血緣](docs/lineage/storm_windows.md) · [Graphify](graphify-out/graph.html)
 
 現行交接的唯讀驗證見[工作狀態](../../docs/work_state.md#三年-phase-03-唯讀複查)。
 

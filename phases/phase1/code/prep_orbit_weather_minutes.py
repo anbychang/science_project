@@ -7,7 +7,7 @@ from contextlib import closing
 from os import replace
 from pathlib import Path
 
-from phases.phase1.code.prep_mean_features import (
+from phases.phase1.code.prep_orbit_mean_10s import (
     MEAN_FIELDS,
     PERIODS,
     build_mean_features,

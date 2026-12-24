@@ -11,7 +11,7 @@ GitHub 可直接閱讀的成果捷徑見 [OUTPUT.md](../OUTPUT.md)；本機 SQLi
 
 ## 三年資料鏈
 
-- [Phase 1 分鐘表驗證](../phases/phase1/reports/unified_minutes.md)
+- [Phase 1 分鐘表驗證](../phases/phase1/reports/analysis_minutes_validation.md)
 - [Phase 2 磁暴窗口](../phases/phase2/README.md)與 [Phase 3 分鐘密度](../phases/phase3/README.md)
 - [Phase 0–3 唯讀複查](work_state.md#三年-phase-03-唯讀複查)
 

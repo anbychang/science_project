@@ -15,8 +15,8 @@ Phase 0來源 + SME／模型天氣來源
 | 目前正式交付與命令 | 本頁下方 |
 | 欄位、單位、缺值及SQL | [交接規格](docs/sqlite_handoff.md) |
 | 方法與準備流程 | [執行計畫](docs/plans/phase_1_execution_plan.md) |
-| 原始輸入與輸出範例 | [分鐘血緣](docs/lineage/minute_features.md)、[mean血緣](docs/lineage/mean_features.md) |
-| 驗證與重建環境 | [分鐘表驗證](reports/unified_minutes.md)、[驗收環境](reports/phase_1_environment.md) |
+| 原始輸入與輸出範例 | [分鐘血緣](docs/lineage/analysis_minutes.md)、[mean血緣](docs/lineage/orbit_mean_10s.md) |
+| 驗證與重建環境 | [分鐘表驗證](reports/analysis_minutes_validation.md)、[驗收環境](reports/analysis_minutes_build_environment.md) |
 | 程式與文件關係 | [Graphify](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |
 
 ## 三年正式交付

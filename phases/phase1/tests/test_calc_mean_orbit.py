@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from phases.phase0.code.calculation.pod.calc_coordinates import itrf_states_to_gcrf
+from phases.phase0.code.calculation.pod.calc_pod_itrf_to_gcrf import itrf_states_to_gcrf
 from phases.phase1.code import calc_mean_orbit
 from phases.phase1.code.calc_mean_orbit import calculate_mean_orbital_elements
 

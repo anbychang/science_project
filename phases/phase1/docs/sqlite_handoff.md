@@ -67,4 +67,4 @@ ORDER BY minute_time_us;
 
 內部重建使用 `swarm_a_mean_features_2023_2026.sqlite` 的 `swarm_a_mean_features`。此表有 9,469,438 列、34 欄，時間鍵 `time_us` 沿用原始 POD 時刻。
 
-[執行方式](../README.md)、[現行血緣](lineage/minute_features.md)、[合併驗證](../reports/unified_minutes.md)。
+[執行方式](../README.md)、[現行血緣](lineage/analysis_minutes.md)、[合併驗證](../reports/analysis_minutes_validation.md)。

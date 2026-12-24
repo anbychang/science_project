@@ -21,7 +21,7 @@ from phases.phase1.code.prep_analysis_minutes import (
 from phases.phase2.code.prep_storm_windows import (
     EVENT_COUNT, METHOD as PHASE2_METHOD, OUTPUT as PHASE2,
 )
-from phases.phase3.code.calc_sme_response import filtered_sme
+from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
 OUTPUT = Path("phases/phase3/data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite")

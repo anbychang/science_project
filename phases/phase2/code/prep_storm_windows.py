@@ -11,7 +11,7 @@ from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase1.code.prep_analysis_minutes import (
     MINUTE_US, OUTPUT as MINUTE, START_US, STOP_US, UNIFIED_METHOD,
 )
-from phases.phase2.code.calc_storm_events import find_local_minima, merge_minima
+from phases.phase2.code.calc_symh_storm_events import find_local_minima, merge_minima
 from phases.phase2.code.calc_storm_window import FETCH_AFTER_US, FETCH_BEFORE_US, storm_window
 
 

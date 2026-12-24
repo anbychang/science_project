@@ -6,7 +6,7 @@ from datetime import datetime, time, timedelta, timezone
 import numpy as np
 import pymsis
 
-from phases.phase0.code.data.space_weather.load_msis_weather import load_msis_weather
+from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import load_msis_weather
 
 
 THREE_HOURS = timedelta(hours=3)

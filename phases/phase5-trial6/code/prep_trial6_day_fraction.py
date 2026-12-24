@@ -20,7 +20,7 @@ from phases.phase0.code.data.density.load_dnsapod import load_dnsapod
 from phases.phase2.code.prep_24_density_t0_phase import (
     DensityPaths, checked_manifest, minute_label, minute_targets, required_days,
 )
-from phases.phase3.code.calc_sme_response import phase_support
+from phases.phase3.code.calc_sme_filter_and_orbit_average import phase_support
 
 from calc_trial6_daylight import day_flags
 

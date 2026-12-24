@@ -4,7 +4,7 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
-from phases.phase0.code.data.down_raw_file import write_new
+from phases.phase0.code.data.write_new_raw_file import write_new
 from phases.phase0.code.data.density.down_dnsapod_source import (
     OUTPUT_FOLDER,
     download_source_file,

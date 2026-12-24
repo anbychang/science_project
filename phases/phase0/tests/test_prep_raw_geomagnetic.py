@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from phases.phase0.code.data.database.prep_raw_schema import create_tables
+from phases.phase0.code.data.database.prep_raw_database_schema import create_tables
 from phases.phase0.code.data.geomagnetic.prep_raw_geomagnetic import write_ae, write_sym_h
 
 

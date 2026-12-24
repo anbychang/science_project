@@ -26,7 +26,7 @@ from phases.phase2.code.prep_24_density_t0_phase import (
     minute_targets,
     required_days,
 )
-from phases.phase3.code.calc_sme_response import filtered_sme, phase_weighted_mean
+from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme, phase_weighted_mean
 from phases.phase3.code.prep_h_tau_phase import SOURCE, load_event, load_sme
 from phases.phase5.code.calc_phase5_trial4_gpr import (
     ALPHA,

@@ -6,7 +6,7 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from phases.phase0.code.data.down_raw_file import write_new
+from phases.phase0.code.data.write_new_raw_file import write_new
 from phases.phase0.code.data.geomagnetic.down_gfz_ap import validate_ap
 
 

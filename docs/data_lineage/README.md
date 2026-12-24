@@ -4,11 +4,11 @@
 
 ## 現行資料準備
 
-- [Phase 0 原始來源](../../phases/phase0/docs/lineage/raw_sources.md)
-- [Phase 1 mean](../../phases/phase1/docs/lineage/mean_features.md)
-- [Phase 1 三年合併分鐘](../../phases/phase1/docs/lineage/minute_features.md)
-- [Phase 2 三年事件資料](../../phases/phase2/docs/lineage/storm_analysis.md)
-- [Phase 3 三年分鐘密度](../../phases/phase3/docs/lineage/minute_density.md)
+- [Phase 0 原始來源](../../phases/phase0/docs/lineage/raw_sources_to_sqlite.md)
+- [Phase 1 mean](../../phases/phase1/docs/lineage/orbit_mean_10s.md)
+- [Phase 1 三年合併分鐘](../../phases/phase1/docs/lineage/analysis_minutes.md)
+- [Phase 2 三年事件資料](../../phases/phase2/docs/lineage/storm_windows.md)
+- [Phase 3 三年分鐘密度](../../phases/phase3/docs/lineage/storm_minute_density.md)
 - [Phase 4 三年分鐘密度擬合](../../phases/phase4/docs/lineage/minute_density_fit.md)
 
 ## 保存研究與下游來源
