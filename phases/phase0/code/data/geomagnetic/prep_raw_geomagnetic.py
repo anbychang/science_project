@@ -1,7 +1,6 @@
 """Write local SYM-H and AE files into SQLite."""
 
-from pathlib import Path
-
+from phases.phase0.code.data.database.source_manifest import manifest_files
 from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.geomagnetic.load_geomagnetic import load_geomagnetic_file
 
@@ -16,13 +15,10 @@ def geomagnetic_rows(file_path, time_range=None):
     ]
 
 
-def _write_series(connection, geomagnetic_folder, prefix, time_range=None):
-    """Input: SQLite connection, source folder, series name, optional time range
-    Output: number of new source rows"""
-    file_paths = sorted(Path(geomagnetic_folder).glob(f"{prefix}_*.csv"))
-    if not file_paths:
-        label = "SYM-H" if prefix == "sym_h" else "AE"
-        raise ValueError(f"No {label} source files found in {geomagnetic_folder}.")
+def _write_series(connection, manifest_path, prefix, time_range=None):
+    """Input: SQLite connection, geomagnetic manifest, series name, optional time range
+    Output: number of new source rows, files read in manifest order"""
+    file_paths = manifest_files(manifest_path, f"{prefix}_")
 
     value_column = f"{prefix}_nt"
     version_column = f"{prefix}_version"
@@ -60,13 +56,13 @@ def _write_series(connection, geomagnetic_folder, prefix, time_range=None):
     return stored_rows
 
 
-def write_sym_h(connection, geomagnetic_folder, time_range=None):
-    """Input: {SQLite connection, geomagnetic folder, optional time range}
+def write_sym_h(connection, manifest_path, time_range=None):
+    """Input: {SQLite connection, geomagnetic manifest, optional time range}
     Output: number of SYM-H source rows written"""
-    return _write_series(connection, geomagnetic_folder, "sym_h", time_range)
+    return _write_series(connection, manifest_path, "sym_h", time_range)
 
 
-def write_ae(connection, geomagnetic_folder, time_range=None):
-    """Input: {SQLite connection, geomagnetic folder, optional time range}
+def write_ae(connection, manifest_path, time_range=None):
+    """Input: {SQLite connection, geomagnetic manifest, optional time range}
     Output: number of AE source rows written"""
-    return _write_series(connection, geomagnetic_folder, "ae", time_range)
+    return _write_series(connection, manifest_path, "ae", time_range)

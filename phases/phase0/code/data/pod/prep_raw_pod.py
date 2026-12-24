@@ -1,7 +1,6 @@
 """Write Swarm-A POD states into SQLite."""
 
-from pathlib import Path
-
+from phases.phase0.code.data.database.source_manifest import manifest_files
 from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.pod.load_sp3_inventory import load_sp3_inventory
 from phases.phase0.code.data.pod.load_swarm_pod import load_swarm_pod
@@ -49,14 +48,12 @@ def write_pod_file(connection, zip_path, time_range=None):
     return len(rows)
 
 
-def write_pod_folder(connection, pod_folder, time_range=None):
-    """Input: SQLite connection, POD folder, optional [start_us, stop_us)
+def write_pod_files(connection, manifest_path, time_range=None):
+    """Input: SQLite connection, POD manifest, optional [start_us, stop_us)
     Output: (POD files with states, stored states)"""
     if time_range is not None and (len(time_range) != 2 or time_range[0] >= time_range[1]):
         raise ValueError("POD time range must be [start_us, stop_us) with start < stop.")
-    zip_paths = sorted(Path(pod_folder).rglob("*.ZIP"))
-    if not zip_paths:
-        raise ValueError(f"No POD ZIP files found in {pod_folder}.")
+    zip_paths = manifest_files(manifest_path)
 
     stored_files = 0
     stored_states = 0

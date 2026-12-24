@@ -1,16 +1,13 @@
 """Write Swarm-A DNSAPOD density samples into SQLite."""
 
-from pathlib import Path
-
+from phases.phase0.code.data.database.source_manifest import manifest_files
 from phases.phase0.code.data.density.load_dnsapod import load_dnsapod
 
 
-def write_density_folder(connection, density_folder, time_range=None):
-    """Input: SQLite connection, DNSAPOD folder, optional [start_us, stop_us)
+def write_density_files(connection, manifest_path, time_range=None):
+    """Input: SQLite connection, DNSAPOD manifest, optional [start_us, stop_us)
     Output: number of stored density samples"""
-    zip_paths = sorted(Path(density_folder).rglob("*.ZIP"))
-    if not zip_paths:
-        raise ValueError(f"No DNSAPOD ZIP files found in {density_folder}.")
+    zip_paths = manifest_files(manifest_path)
 
     stored_rows = 0
     for index, zip_path in enumerate(zip_paths, start=1):

@@ -3,10 +3,10 @@
 狀態：[done]。Phase 0 的資料、schema、來源篩選與共用計算介面已固定；後續變更須由 Anby 明確要求另立版本。2026-12-24 依 Anby 要求新增驅動庫；原始四表庫未改。
 
 ```text
-POD SP3 ZIP       -> swarm_a_states
-SW-All.csv        -> space_weather
-SYM-H / AE CSV    -> geomagnetic
-DNSAPOD CDF ZIP   -> swarm_a_density
+POD SP3 ZIP + manifest       -> swarm_a_states
+SW-All.csv                   -> space_weather
+SYM-H / AE CSV + manifest    -> geomagnetic
+DNSAPOD CDF ZIP + manifest   -> swarm_a_density
 
 SME 日檔 + manifest -> supermag_sme
 GFZ ap JSON         -> gfz_ap
@@ -60,6 +60,20 @@ Phase 1 與 Phase 3 使用 `calc_msis_density.py` 計算模型密度。完整模
 原始四表的建庫入口為 `code/data/database/prep_raw_database.py`；驅動庫的入口為 `code/data/database/prep_driver_database.py`。下載、讀取、writer 分置於 `code/data/` 的各來源目錄。各表只保存資料與時間鍵，不加原因表或診斷附檔。
 
 新建庫先寫 `.building`，成功後發布到新路徑。建庫參數為輸出路徑與 `[start_day, stop_day)`。三年下載器保留驗證所需的來源清單。
+
+原始四表庫只讀清單列出的檔案，讀檔前核對 SHA-256；指紋不同時建庫失敗，資料夾裡的其他檔案不讀。地磁檔依清單順序寫入。
+
+| 來源 | 清單 | 產生方式 |
+| --- | --- | --- |
+| POD | `data/raw/swarm_a_pod/manifest_swarm_a_pod.json`（1,096 檔） | 2026-12-24 依本機檔案補做，不是下載時記錄 |
+| SYM-H、AE | `data/raw/geomagnetic/manifest_geomagnetic.json`（各 12 檔） | 2026-12-24 依本機檔案補做，不是下載時記錄 |
+| DNSAPOD | `data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json`（1,096 檔） | 下載時記錄 |
+
+補做清單的命令如下。清單已存在時拒絕執行：
+
+```powershell
+python -B -m phases.phase0.code.data.database.source_manifest FOLDER MANIFEST_NAME "PATTERN"
+```
 
 [三年 DNSAPOD 下載入口](code/data/density/down_dnsapod_three_year.py)按日期準備完整來源。驅動庫建庫時用 `data/raw/sme/manifest_sme.json` 核對每個 SME 日檔。兩份庫都使用已保存的原始檔。
 

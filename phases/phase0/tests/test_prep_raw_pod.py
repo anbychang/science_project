@@ -9,7 +9,8 @@ from unittest.mock import patch
 
 from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.database.prep_raw_database_schema import create_tables
-from phases.phase0.code.data.pod.prep_raw_pod import write_pod_file, write_pod_folder
+from phases.phase0.code.data.database.source_manifest import write_inventory_manifest
+from phases.phase0.code.data.pod.prep_raw_pod import write_pod_file, write_pod_files
 
 
 def state_at(time_utc):
@@ -26,14 +27,18 @@ class RawPodTest(unittest.TestCase):
     """Input: small POD source fixtures
     Output: raw states without weather or source-file tables"""
 
-    def test_rejects_empty_pod_folder(self):
-        """Input: no POD ZIPs
-        Output: clear source error"""
+    def test_reads_only_listed_pod_files(self):
+        """Input: manifest with one ZIP and an unlisted ZIP added later. Output: only the listed file read."""
         with tempfile.TemporaryDirectory() as folder:
+            listed = Path(folder) / "A.ZIP"
+            listed.write_bytes(b"listed")
+            manifest = write_inventory_manifest(folder, ["*.ZIP"], "manifest.json")
+            (Path(folder) / "B.ZIP").write_bytes(b"unlisted")
             connection = sqlite3.connect(":memory:")
             create_tables(connection)
-            with self.assertRaisesRegex(ValueError, "No POD ZIP files"):
-                write_pod_folder(connection, folder)
+            with patch("phases.phase0.code.data.pod.prep_raw_pod.write_pod_file", return_value=2) as write:
+                self.assertEqual(write_pod_files(connection, manifest), (1, 2))
+            self.assertEqual([call.args[1] for call in write.call_args_list], [listed])
             connection.close()
 
     def test_stores_state_without_weather(self):

@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | 原始來源檔 | `phases/phase0/data/raw/` | [Phase 0](phases/phase0/README.md) |
 | 三年 SME 日檔清單 | `phases/phase0/data/raw/sme/manifest_sme.json` | [Phase 0 來源](phases/phase0/README.md#程式與維護) |
+| 三年 POD、地磁、DNSAPOD 檔案清單 | `phases/phase0/data/raw/swarm_a_pod/manifest_swarm_a_pod.json`、`phases/phase0/data/raw/geomagnetic/manifest_geomagnetic.json`、`phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json` | [Phase 0 來源](phases/phase0/README.md#程式與維護) |
 | 三年 raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` | [Phase 0 契約](phases/phase0/README.md#phase-1-對接契約) |
 | 三年驅動 SQLite（SME、GFZ ap、F10.7） | `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` | [Phase 0 契約](phases/phase0/README.md#phase-1-對接契約) |
 | Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](phases/phase1/docs/lineage/orbit_mean_10s.md) |
@@ -29,6 +30,7 @@
 | --- | --- |
 | Phase 0 原始四表 | [prep_raw_database.py](phases/phase0/code/data/database/prep_raw_database.py) |
 | Phase 0 驅動三表 | [prep_driver_database.py](phases/phase0/code/data/database/prep_driver_database.py) |
+| Phase 0 原始檔清單 | [source_manifest.py](phases/phase0/code/data/database/source_manifest.py) |
 | Phase 0 軌道時間從 GPS 換成 UTC | [calc_pod_gps_to_utc.py](phases/phase0/code/calculation/pod/calc_pod_gps_to_utc.py) |
 | Phase 0 軌道座標從 ITRF 換成 GCRF | [calc_pod_itrf_to_gcrf.py](phases/phase0/code/calculation/pod/calc_pod_itrf_to_gcrf.py) |
 | Phase 1 正式分鐘表 | [prep_analysis_minutes.py](phases/phase1/code/prep_analysis_minutes.py) |

@@ -22,8 +22,8 @@ def test_build_publishes_four_table_database():
             patch(f"{MODULE}.write_space_weather", return_value=8),
             patch(f"{MODULE}.write_sym_h", return_value=2),
             patch(f"{MODULE}.write_ae", return_value=2),
-            patch(f"{MODULE}.write_density_folder", return_value=3),
-            patch(f"{MODULE}.write_pod_folder", return_value=(1, 4)),
+            patch(f"{MODULE}.write_density_files", return_value=3),
+            patch(f"{MODULE}.write_pod_files", return_value=(1, 4)),
         ):
             result = write_sqlite_database(database_path=database_path)
 

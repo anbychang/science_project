@@ -20,7 +20,7 @@ SQLite 位於 `phases/phase0/data/sqlite/`，Phase 1 直接唯讀使用，沒有
 #### [P0.A1] POD SP3 ZIP -> `swarm_a_states` [done]
 
 ```text
-POD SP3 ZIP -> swarm_a_states
+POD SP3 ZIP + manifest_swarm_a_pod.json -> swarm_a_states
 ```
 
 ```text
@@ -93,7 +93,7 @@ space_weather (raw；完整欄位)
 #### [P0.A3] SYM-H / AE CSV -> `geomagnetic` [done]
 
 ```text
-SYM-H／AE CSV -> geomagnetic
+SYM-H／AE CSV + manifest_geomagnetic.json -> geomagnetic
 ```
 
 ```text
@@ -120,7 +120,7 @@ geomagnetic (raw；完整欄位)
 #### [P0.A4] DNSAPOD CDF ZIP -> `swarm_a_density` [done]
 
 ```text
-DNSAPOD CDF ZIP -> swarm_a_density
+DNSAPOD CDF ZIP + manifest_dnsapod_20230701_20260630.json -> swarm_a_density
 ```
 
 ```text

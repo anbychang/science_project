@@ -10,15 +10,16 @@ from tempfile import NamedTemporaryFile
 from phases.phase0.code.data.database.utc_timestamp import time_to_us
 from phases.phase0.code.data.database.prep_raw_database_schema import connect_database, create_tables
 from phases.phase0.code.data.geomagnetic.prep_raw_geomagnetic import write_ae, write_sym_h
-from phases.phase0.code.data.density.prep_raw_dnsapod_density import write_density_folder
-from phases.phase0.code.data.pod.prep_raw_pod import write_pod_folder
+from phases.phase0.code.data.density.prep_raw_dnsapod_density import write_density_files
+from phases.phase0.code.data.pod.prep_raw_pod import write_pod_files
 from phases.phase0.code.data.space_weather.prep_raw_space_weather import write_space_weather
 
 DEFAULT_DATABASE = Path("phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite")
-DEFAULT_POD_FOLDER = Path("phases/phase0/data/raw/swarm_a_pod")
-DEFAULT_DENSITY_FOLDER = Path("phases/phase0/data/raw/swarm_density_pod")
+DEFAULT_POD_MANIFEST = Path("phases/phase0/data/raw/swarm_a_pod/manifest_swarm_a_pod.json")
+DEFAULT_DENSITY_MANIFEST = Path(
+    "phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json")
 DEFAULT_WEATHER_FILE = Path("phases/phase0/data/raw/space_weather/SW-All.csv")
-DEFAULT_GEOMAGNETIC_FOLDER = Path("phases/phase0/data/raw/geomagnetic")
+DEFAULT_GEOMAGNETIC_MANIFEST = Path("phases/phase0/data/raw/geomagnetic/manifest_geomagnetic.json")
 DEFAULT_TIME_RANGE = (
     time_to_us(datetime(2023, 7, 1, tzinfo=timezone.utc)),
     time_to_us(datetime(2026, 7, 1, tzinfo=timezone.utc)),
@@ -27,11 +28,11 @@ DEFAULT_TIME_RANGE = (
 
 def write_sqlite_database(
     database_path=DEFAULT_DATABASE,
-    pod_folder=DEFAULT_POD_FOLDER,
+    pod_manifest=DEFAULT_POD_MANIFEST,
     weather_file=DEFAULT_WEATHER_FILE,
-    geomagnetic_folder=DEFAULT_GEOMAGNETIC_FOLDER,
+    geomagnetic_manifest=DEFAULT_GEOMAGNETIC_MANIFEST,
     time_range=DEFAULT_TIME_RANGE,
-    density_folder=DEFAULT_DENSITY_FOLDER,
+    density_manifest=DEFAULT_DENSITY_MANIFEST,
 ):
     """Input: {database path, source paths, optional [start_us, stop_us) range}
     Output: {database path, written row counts}"""
@@ -52,10 +53,10 @@ def write_sqlite_database(
         with closing(connect_database(temporary_path)) as connection, connection:
             create_tables(connection)
             weather_rows = write_space_weather(connection, weather_file, time_range)
-            sym_h_rows = write_sym_h(connection, geomagnetic_folder, time_range)
-            ae_rows = write_ae(connection, geomagnetic_folder, time_range)
-            density_rows = write_density_folder(connection, density_folder, time_range)
-            pod_files, state_rows = write_pod_folder(connection, pod_folder, time_range)
+            sym_h_rows = write_sym_h(connection, geomagnetic_manifest, time_range)
+            ae_rows = write_ae(connection, geomagnetic_manifest, time_range)
+            density_rows = write_density_files(connection, density_manifest, time_range)
+            pod_files, state_rows = write_pod_files(connection, pod_manifest, time_range)
         if database_path.exists():
             raise ValueError(f"Raw database already exists: {database_path}")
         replace(temporary_path, database_path)
