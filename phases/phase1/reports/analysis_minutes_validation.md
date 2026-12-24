@@ -4,10 +4,10 @@
 
 ## 改了什麼
 
-- 合併原軌道／天氣分鐘與SME／配對密度，正式庫為 `swarm_a_analysis_minutes_2023_2026.sqlite`；1,578,240列、51欄，另有整庫metadata。
-- `rho_l2_kg_m3`只保留成功配對的觀測分鐘平均；`rho_msis_kg_m3`是模型比較值，意義不同，另留一欄。
-- 不再輸出單筆觀測密度、`rho_l2_orbitmean_kg_m3`，以及舊密度樣本的 `latitude_deg`、`longitude_deg`、`altitude_m`；原POD位置／速度與mean數值保留。
-- 缺配對留NULL，不以單筆補值。原有6,061個缺配對分鐘保留；十秒mean仍作精確epoch輔助，不是另一張分鐘表。
+- 合併原軌道／天氣分鐘與 SME／配對密度，正式庫為 `swarm_a_analysis_minutes_2023_2026.sqlite`；1,578,240 列、51 欄，另有整庫 metadata。
+- `rho_l2_kg_m3` 只保留成功配對的觀測分鐘平均；`rho_msis_kg_m3` 是模型比較值，意義不同，另留一欄。
+- 不再輸出單筆觀測密度、`rho_l2_orbitmean_kg_m3`，以及舊密度樣本的 `latitude_deg`、`longitude_deg`、`altitude_m`；原 POD 位置／速度與 mean 數值保留。
+- 缺配對留 NULL，不以單筆補值。原有 6,061 個缺配對分鐘保留；十秒 mean 仍作精確 epoch 輔助，不是另一張分鐘表。
 - 正常建置只在私有暫存位置準備環境資料，最後只發布合併分鐘庫；本次明確使用既有配對快取，沒有重算模型。
 
 ## 驗證

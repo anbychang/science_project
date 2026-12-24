@@ -1,6 +1,6 @@
 # Phase 1 三年 SQLite 交接規格
 
-狀態：[done]。三年只交付一張正式分鐘表，Phase 2不再連接獨立environment庫。三年 Phase 2 的軌道窗口直接用分鐘相位計算。
+狀態：[done]。三年只交付一張正式分鐘表，Phase 2 不再連接獨立 environment 庫。三年 Phase 2 的軌道窗口直接用分鐘相位計算。
 
 ## 檔案與鍵
 
@@ -14,37 +14,37 @@ Phase 2 讀此分鐘表決定磁暴窗口。Phase 3 依窗口直接讀此表的�
 
 ## 分鐘表完整欄位
 
-時間鍵、`usable`與兩個樣本數為INTEGER，frame為TEXT，其餘REAL。
+時間鍵、`usable` 與兩個樣本數為 INTEGER，frame 為 TEXT，其餘 REAL。
 
 | 欄位 | 意義與單位 |
 | --- | --- |
-| `minute_time_us` | UTC分鐘標籤，us |
-| `pod_frame` | 原始POD frame，ITRF |
-| `x_m`, `y_m`, `z_m` | POD位置，m |
-| `vx_m_s`, `vy_m_s`, `vz_m_s` | POD速度，m/s |
-| `mean_frame` | mean frame標記，GCRF |
-| `mean_semi_major_axis_m` | mean半長軸，m |
-| `mean_eccentricity` | mean離心率 |
-| `mean_inclination_rad` | mean傾角，rad |
+| `minute_time_us` | UTC 分鐘標籤，us |
+| `pod_frame` | 原始 POD frame，ITRF |
+| `x_m`, `y_m`, `z_m` | POD 位置，m |
+| `vx_m_s`, `vy_m_s`, `vz_m_s` | POD 速度，m/s |
+| `mean_frame` | mean frame 標記，GCRF |
+| `mean_semi_major_axis_m` | mean 半長軸，m |
+| `mean_eccentricity` | mean 離心率 |
+| `mean_inclination_rad` | mean 傾角，rad |
 | `mean_longitude_rad`, `mean_eccentric_longitude_rad`, `mean_true_longitude_rad` | 三種軌道經度，rad |
-| `mean_equinoctial_ex`, `mean_equinoctial_ey`, `mean_equinoctial_hx`, `mean_equinoctial_hy` | equinoctial元素 |
+| `mean_equinoctial_ex`, `mean_equinoctial_ey`, `mean_equinoctial_hx`, `mean_equinoctial_hy` | equinoctial 元素 |
 | `mean_keplerian_period_s` | 軌道週期，s |
 | `mean_keplerian_mean_motion_rad_s` | 平均角速度，rad/s |
 | `mean_argument_of_perigee_rad`, `mean_raan_rad` | 近地點幅角、升交點赤經，rad |
 | `mean_anomaly_rad`, `mean_eccentric_anomaly_rad`, `mean_true_anomaly_rad` | 三種近點角，rad |
-| `mean_x_m`, `mean_y_m`, `mean_z_m` | mean位置，m |
-| `mean_vx_m_s`, `mean_vy_m_s`, `mean_vz_m_s` | mean速度，m/s |
-| `u_rad` | wrapped軌道相位，rad |
-| `usable` | mean計算有效標記，0／1 |
+| `mean_x_m`, `mean_y_m`, `mean_z_m` | mean 位置，m |
+| `mean_vx_m_s`, `mean_vy_m_s`, `mean_vz_m_s` | mean 速度，m/s |
+| `u_rad` | wrapped 軌道相位，rad |
+| `usable` | mean 計算有效標記，0／1 |
 | `sym_h_nt`, `ae_nt`, `sme_nt` | 三種分鐘地磁指標，nT |
 | `f107_sfu`, `f107a_sfu`, `f107a_last81_sfu` | 既有背景太陽活動資料，sfu |
-| `ap_daily`, `ap_now`, `ap_3h`, `ap_6h`, `ap_9h`, `ap_12_to_33h_avg`, `ap_36_to_57h_avg` | 既有背景Ap資料 |
+| `ap_daily`, `ap_now`, `ap_3h`, `ap_6h`, `ap_9h`, `ap_12_to_33h_avg`, `ap_36_to_57h_avg` | 既有背景 Ap 資料 |
 | `rho_l2_kg_m3` | 成功與模型配對的觀測分鐘平均，kg/m^3 |
 | `rho_msis_kg_m3` | 同組配對的模型分鐘平均，kg/m^3 |
-| `l2_sample_count` | 有效原生觀測數，0至2 |
-| `paired_sample_count` | 有效模型配對數，0至觀測數 |
+| `l2_sample_count` | 有效原生觀測數，0 至 2 |
+| `paired_sample_count` | 有效模型配對數，0 至觀測數 |
 
-保留的軌道、地磁及背景天氣欄位沿用原計算定義。背景Ap欄是原有當期槽／當日值；MSIS仍用完成槽／前日慣例，不能把背景Ap欄直接當成模型驅動。
+保留的軌道、地磁及背景天氣欄位沿用原計算定義。背景 Ap 欄是原有當期槽／當日值；MSIS 仍用完成槽／前日慣例，不能把背景 Ap 欄直接當成模型驅動。
 
 ## 各欄的時間窗
 
@@ -59,9 +59,9 @@ Phase 2 讀此分鐘表決定磁暴窗口。Phase 3 依窗口直接讀此表的�
 
 ## 密度只有一種觀測定義
 
-先在原生觀測時刻與位置計算MSIS，再於 `[t−30秒,t+30秒)` 以成功配對的同組樣本各自平均。`rho_l2_kg_m3`不再表示挑出的一筆；不保留 `rho_l2_orbitmean_kg_m3`。`latitude_deg`、`longitude_deg`、`altitude_m`原本屬於被挑出的密度樣本，不能代表平均值，因此移除。
+先在原生觀測時刻與位置計算 MSIS，再於 `[t−30秒,t+30秒)` 以成功配對的同組樣本各自平均。`rho_l2_kg_m3` 不再表示挑出的一筆；不保留 `rho_l2_orbitmean_kg_m3`。`latitude_deg`、`longitude_deg`、`altitude_m` 原本屬於被挑出的密度樣本，不能代表平均值，因此移除。
 
-缺配對時兩個密度為NULL、配對數0，不退回單筆密度補值。三年共有6,061個這類分鐘，列仍保留。SME缺值79,045分鐘，亦保留NULL。Ap起始歷史不足不補值，三年邊界不跨範圍取樣。
+缺配對時兩個密度為 NULL、配對數 0，不退回單筆密度補值。三年共有 6,061 個這類分鐘，列仍保留。SME 缺值 79,045 分鐘，亦保留 NULL。Ap 起始歷史不足不補值，三年邊界不跨範圍取樣。
 
 已知的邊界缺口：
 
@@ -69,7 +69,7 @@ Phase 2 讀此分鐘表決定磁暴窗口。Phase 3 依窗口直接讀此表的�
 - 第一分鐘 2023-07-01 00:00 只用到 `[00:00, 00:00:30)` 的半個密度窗。
 - POD 最後一筆是 2026-06-30 23:59:32 UTC，最後一分鐘只有 4 筆 POD。
 
-## Metadata與使用
+## Metadata 與使用
 
 分鐘庫另有 `feature_metadata(name,value)`，記錄合併方法 `phase1_unified_paired_minutes_3y_v2`、模型方法與來源指紋。它不是第二張特徵表。
 

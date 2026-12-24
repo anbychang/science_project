@@ -114,7 +114,7 @@ class MinuteFeaturesTest(unittest.TestCase):
                     build_minute_features(mean, raw, target, (0, 60_000_000))
                 self.assertFalse(target.exists())
                 self.assertEqual(raw.read_bytes(), raw_before)
-                self.assertFalse(target.with_suffix(".sqlite.building").exists())
+                self.assertFalse(list(Path(folder).glob("*.building")))
 
     def test_existing_output_is_refused(self):
         """Input: output is an existing file such as raw or mean. Output: rejection, file unchanged."""

@@ -47,7 +47,7 @@ class MeanOrbitTest(unittest.TestCase):
                 raise FakeOrekitException("did not converge")
 
         provider = Mock()
-        context = (
+        context = calc_mean_orbit.OrekitContext(
             lambda *_: object(),
             lambda *_: object(),
             lambda *_: object(),

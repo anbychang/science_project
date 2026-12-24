@@ -2,7 +2,7 @@
 
 狀態：[done]。三年只有一張正式分鐘特徵表。原始 POD 時刻的 mean 供 Phase 1 重建使用。
 
-最原始輸入為 `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 四表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。Phase 1 不直接讀 Phase 0 原始檔。來源路徑及模型慣例見[執行計畫](../plans/phase_1_execution_plan.md)，Phase 0保持封存。
+最原始輸入為 `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 四表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。Phase 1 不直接讀 Phase 0 原始檔。來源路徑及模型慣例見[執行計畫](../plans/phase_1_execution_plan.md)，Phase 0 保持封存。
 
 唯一輸出為 `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`，`swarm_a_minute_features` 共 1,578,240 列、51 欄，另有 `feature_metadata`。既有十秒 mean 提供軌道輸入。欄位見[規格](../sqlite_handoff.md)，驗收見[報告](../../reports/analysis_minutes_validation.md)。
 
@@ -119,4 +119,4 @@ feature_metadata（derived；欄位節錄）
 ]
 ```
 
-分鐘範例為2024-05-11 00:00 UTC，POD原時刻是00:00:02。分鐘標籤不是觀測epoch；密度先在各自原生時刻跑MSIS，再以 `[t−30秒,t+30秒)` 成功配對平均。原單筆與orbitmean密度、該單筆的經緯高不再輸出，缺配對也不退回單筆補值。其他來源範例以各自日期／時間鍵查回。
+分鐘範例為 2024-05-11 00:00 UTC，POD 原時刻是 00:00:02。分鐘標籤不是觀測 epoch；密度先在各自原生時刻跑 MSIS，再以 `[t−30秒,t+30秒)` 成功配對平均。原單筆與 orbitmean 密度、該單筆的經緯高不再輸出，缺配對也不退回單筆補值。其他來源範例以各自日期／時間鍵查回。

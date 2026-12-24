@@ -13,10 +13,11 @@ Phase 0 原始庫 + Phase 0 驅動庫（SME／GFZ ap／F10.7）
 | 用途 | 入口 |
 | --- | --- |
 | 目前正式交付與命令 | 本頁下方 |
-| 欄位、單位、缺值及SQL | [交接規格](docs/sqlite_handoff.md) |
+| 欄位、單位、缺值及 SQL | [交接規格](docs/sqlite_handoff.md) |
 | 方法與準備流程 | [執行計畫](docs/plans/phase_1_execution_plan.md) |
-| 原始輸入與輸出範例 | [分鐘血緣](docs/lineage/analysis_minutes.md)、[mean血緣](docs/lineage/orbit_mean_10s.md) |
+| 原始輸入與輸出範例 | [分鐘血緣](docs/lineage/analysis_minutes.md)、[mean 血緣](docs/lineage/orbit_mean_10s.md) |
 | 驗證與重建環境 | [分鐘表驗證](reports/analysis_minutes_validation.md)、[驗收環境](reports/analysis_minutes_build_environment.md) |
+| 與理想狀態的差距 | [缺值、可信度、誤差與使用限制](reports/minute_table_against_ideal.md) |
 | 程式與文件關係 | [Graphify](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |
 
 ## 三年正式交付
@@ -27,9 +28,9 @@ Phase 0 原始庫 + Phase 0 驅動庫（SME／GFZ ap／F10.7）
 | --- | --- | --- | ---: |
 | 唯一正式分鐘表 | `swarm_a_analysis_minutes_2023_2026.sqlite` | `swarm_a_minute_features` | 1,578,240／51 |
 
-分鐘庫另有 `feature_metadata`，只記整庫方法及來源，不是另一張觀測表。UTC範圍 `[2023-07-01,2026-07-01)`，每分鐘保留一列；缺資料NULL，不補造觀測。
+9 個主要欄位全部有值的分鐘占 94.6%；缺值、可信度與誤差見[差距報告](reports/minute_table_against_ideal.md)。分鐘庫另有 `feature_metadata`，只記整庫方法及來源，不是另一張觀測表。UTC 範圍 `[2023-07-01,2026-07-01)`，每分鐘保留一列；缺資料 NULL，不補造觀測。
 
-密度統一使用 `[t−30秒,t+30秒)` 內成功配對的觀測／MSIS平均。`rho_l2_kg_m3` 只有這個定義，不再附單筆或orbitmean密度；移除舊密度樣本的經緯度與高度。模型密度是另一個比較對象，保留 `rho_msis_kg_m3`；不與觀測密度混成同一值。
+密度統一使用 `[t−30秒,t+30秒)` 內成功配對的觀測／MSIS 平均。`rho_l2_kg_m3` 只有這個定義，不再附單筆或 orbitmean 密度；移除舊密度樣本的經緯度與高度。模型密度是另一個比較對象，保留 `rho_msis_kg_m3`；不與觀測密度混成同一值。
 
 ## 執行
 
@@ -52,5 +53,11 @@ Phase 0 原始庫 + Phase 0 驅動庫（SME／GFZ ap／F10.7）
 `--environment OLD_CACHE.sqlite` 可明確重用已驗證的配對快取；本次合併使用此方式，不重算模型。快取也不對下游交付。
 
 ## 重建驗證
+
+一般測試只用小型假資料。另有一個用真實資料的回歸測試：它用本機 SQLite 重建 4 天（2023-07-01、2024-05-10、2025-01-01、2026-06-30），包含重新計算 MSIS，再跟正式分鐘表比對全部 51 欄。每天第一分鐘的配對密度會用到前一天的樣本，所以不比對。這個測試會讀大約 4 GB 的資料，只在需要時執行：
+
+```powershell
+$env:PHASE1_REAL_DATA = "1"; python -B -m pytest phases/phase1/tests/test_real_data_regression.py -q
+```
 
 重建前核對正式庫保留的 46 個欄位，1,578,240 分鐘的數值一致。另用原始資料和十秒 mean 抽查重建 4 天，5,760 分鐘的 51 欄均與底表一致。

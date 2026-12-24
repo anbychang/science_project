@@ -87,7 +87,7 @@ class MeanFeaturesTest(unittest.TestCase):
                     build_mean_features(raw, target, (0, 60_000_000))
             self.assertEqual(raw.read_bytes(), raw_before)
             self.assertFalse(target.exists())
-            self.assertFalse(target.with_suffix(".sqlite.building").exists())
+            self.assertFalse(list(Path(folder).glob("*.building")))
 
     def test_build_refuses_existing_output_and_counts_failures(self):
         """Input: existing target, then one failed conversion. Output: FileExistsError, then failure count."""

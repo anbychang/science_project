@@ -13,7 +13,8 @@ from phases.phase0.code.calculation.density.calc_msis_density import calculate_m
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import msis_weather
 from phases.phase1.code.prep_orbit_mean_10s import RAW, START_US, STOP_US
-from phases.phase1.code.prep_orbit_weather_minutes import DAY_US, FIELDS, MINUTE_US, build_minute_features
+from phases.phase1.code.prep_orbit_weather_minutes import (
+    DAY_US, FIELDS, MINUTE_US, TABLE as BASE_TABLE, build_minute_features)
 
 METHOD = "phase1_minute_environment_3y_v1"
 DRIVERS = Path("phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite")
@@ -22,6 +23,22 @@ MEAN = Path("phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite")
 OUTPUT = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
 UNIFIED_METHOD = "phase1_unified_paired_minutes_3y_v2"
 PAIRED_FIELDS = ("sme_nt","rho_l2_kg_m3","rho_msis_kg_m3","l2_sample_count","paired_sample_count")
+BOUNDS = (START_US, STOP_US)
+MAX_SAMPLES_PER_MINUTE = 2  # DNSAPOD has one sample every 30 s.
+
+
+def scope_text(bounds):
+    """Input: UTC day-aligned [start_us, stop_us). Output: text such as [2023-07-01,2026-07-01)."""
+    start, stop = (datetime.fromtimestamp(t/1_000_000, timezone.utc).date() for t in bounds)
+    return f"[{start},{stop})"
+
+
+def check_clock(db, table, bounds):
+    """Input: connection, minute table, UTC bounds. Output: reject a missing or extra minute."""
+    count,first,last = db.execute(f"SELECT count(*),min(minute_time_us),max(minute_time_us) FROM {table}").fetchone()
+    if (count,first,last)!=((bounds[1]-bounds[0])//MINUTE_US,bounds[0],bounds[1]-MINUTE_US):
+        raise ValueError(f"Incomplete minute clock in {table}.")
+    return count
 
 
 def create_tables(db):
@@ -36,19 +53,19 @@ def create_tables(db):
     """)
 
 
-def check_drivers(db):
-    """Input: attached Phase 0 drivers. Output: reject another method or a shorter scope."""
+def check_drivers(db, bounds=BOUNDS):
+    """Input: attached Phase 0 drivers, UTC bounds. Output: reject another method or a shorter scope."""
     metadata = dict(db.execute("SELECT name,value FROM drivers.driver_metadata"))
     if (metadata.get("method_version") != DRIVER_METHOD
-            or int(metadata["start_time_us"]) > START_US or int(metadata["stop_time_us"]) < STOP_US):
+            or int(metadata["start_time_us"]) > bounds[0] or int(metadata["stop_time_us"]) < bounds[1]):
         raise ValueError("Phase 0 driver SQLite does not cover the Phase 1 contract.")
 
 
-def insert_sme(db):
-    """Input: attached Phase 0 drivers. Output: complete three-year minute clock and SME."""
+def insert_sme(db, bounds=BOUNDS):
+    """Input: attached Phase 0 drivers, UTC bounds. Output: complete minute clock and SME."""
     db.execute("""INSERT INTO minute_environment (minute_time_us,sme_nt)
         SELECT time_us,sme_nt FROM drivers.supermag_sme
-        WHERE time_us>=? AND time_us<? ORDER BY time_us""", (START_US,STOP_US))
+        WHERE time_us>=? AND time_us<? ORDER BY time_us""", bounds)
 
 
 def load_weather(db):
@@ -61,18 +78,18 @@ def load_weather(db):
     return msis_weather(ap_slots,solar)
 
 
-def paired_day(rows, weather):
-    """Input: time-ordered native density rows and weather. Output: minute native/paired counts and sums."""
+def paired_day(rows, weather, bounds=BOUNDS):
+    """Input: time-ordered native density rows, weather, UTC bounds. Output: minute counts and sums."""
     totals = {}
     candidates,drivers = [],[]
     for row in rows:
         sample = dict(row)
         label = (sample["time_us"]+30_000_000)//MINUTE_US*MINUTE_US
-        if not START_US <= label < STOP_US or sample["rho_l2_kg_m3"] is None:
+        if not bounds[0] <= label < bounds[1] or sample["rho_l2_kg_m3"] is None:
             continue
         values = [sample[k] for k in ["latitude_deg","longitude_deg","altitude_m","rho_l2_kg_m3"]]
         if (not all(math.isfinite(v) for v in values) or not -90<=values[0]<=90
-                or values[2]<=0 or values[3]<=0):
+                or not -180<=values[1]<=360 or values[2]<=0 or values[3]<=0):
             raise ValueError("Invalid native density sample.")
         total = totals.setdefault(label,[0,0,0.0,0.0])
         total[0] += 1
@@ -90,14 +107,15 @@ def paired_day(rows, weather):
     return totals
 
 
-def insert_density(db, weather):
-    """Input: attached Phase 0 density and original weather. Output: paired means at complete UTC minutes."""
+def insert_density(db, weather, bounds=BOUNDS):
+    """Input: attached Phase 0 density, weather, UTC bounds. Output: paired means at complete UTC minutes."""
     carry = {}
-    for index,start in enumerate(range(START_US,STOP_US,DAY_US),1):
+    days = range(bounds[0],bounds[1],DAY_US)
+    for index,start in enumerate(days,1):
         rows = db.execute("""SELECT time_us,latitude_deg,longitude_deg,altitude_m,rho_l2_kg_m3
             FROM raw.swarm_a_density WHERE time_us>=? AND time_us<? ORDER BY time_us""",
-            (start,min(start+DAY_US,STOP_US)))
-        totals = paired_day(rows,weather)
+            (start,min(start+DAY_US,bounds[1])))
+        totals = paired_day(rows,weather,bounds)
         for label,values in carry.items():
             target = totals.setdefault(label,[0,0,0.0,0.0])
             for k,value in enumerate(values):
@@ -111,18 +129,16 @@ def insert_density(db, weather):
                 (l2_sum/paired if paired else None,model_sum/paired if paired else None,
                  observed,paired,label))
         db.commit()
-        if index%50==0 or start+DAY_US>=STOP_US:
-            print(f"environment days {index}/1096",flush=True)
+        if index%50==0 or index==len(days):
+            print(f"environment days {index}/{len(days)}",flush=True)
 
 
-def verify_environment(db, table="minute_environment"):
-    """Input: complete environment table. Output: checked count, clock and density invariants."""
-    count,first,last = db.execute(f"SELECT count(*),min(minute_time_us),max(minute_time_us) FROM {table}").fetchone()
-    if (count,first,last)!=((STOP_US-START_US)//MINUTE_US,START_US,STOP_US-MINUTE_US):
-        raise ValueError("Incomplete environment minute clock.")
+def verify_environment(db, table="minute_environment", bounds=BOUNDS):
+    """Input: complete environment table, UTC bounds. Output: checked count, clock and density invariants."""
+    count = check_clock(db, table, bounds)
     for row in db.execute(f"SELECT minute_time_us,sme_nt,rho_l2_kg_m3,rho_msis_kg_m3,l2_sample_count,paired_sample_count FROM {table}"):
         time_us,sme,l2,model,observed,paired = row
-        if time_us%MINUTE_US or not 0<=paired<=observed<=2:
+        if time_us%MINUTE_US or not 0<=paired<=observed<=MAX_SAMPLES_PER_MINUTE:
             raise ValueError("Invalid minute sample count or clock.")
         if sme is not None and (not math.isfinite(sme) or sme<0):
             raise ValueError("Invalid SME value.")
@@ -166,16 +182,16 @@ def publish(output, sources, build):
     return result
 
 
-def build_environment(output, raw=RAW, drivers=DRIVERS):
-    """Input: Phase 0 raw and driver SQLite, unused output path. Output: checked new minute SQLite."""
+def build_environment(output, raw=RAW, drivers=DRIVERS, bounds=BOUNDS):
+    """Input: Phase 0 raw and driver SQLite, unused output path, UTC bounds. Output: checked new SQLite."""
     def build(db, hashes):
         db.row_factory = sqlite3.Row
-        check_drivers(db)
+        check_drivers(db, bounds)
         create_tables(db)
-        insert_sme(db)
-        insert_density(db, load_weather(db))
-        counts = verify_environment(db)
-        metadata = {"method_version":METHOD,"scope_utc":"[2023-07-01,2026-07-01)",
+        insert_sme(db, bounds)
+        insert_density(db, load_weather(db), bounds)
+        counts = verify_environment(db, bounds=bounds)
+        metadata = {"method_version":METHOD,"scope_utc":scope_text(bounds),
                     "density_support":"[minute-30s,minute+30s);native_L2_MSIS_pairs",
                     "weather":"existing_completed_Ap_slot_previous_daily_Ap;centered_F107A;missing_history_not_filled"}
         metadata.update({name+"_sha256":value for name,value in hashes.items()})
@@ -187,12 +203,12 @@ def build_environment(output, raw=RAW, drivers=DRIVERS):
 def unified_query():
     """Input: attached base/environment SQLite. Output: one value per unified minute field."""
     fields=[f"b.{field}" for field in FIELDS]+[f"e.{field}" for field in PAIRED_FIELDS]
-    return ("SELECT "+",".join(fields)+" FROM base.swarm_a_minute_features b "
+    return ("SELECT "+",".join(fields)+f" FROM base.{BASE_TABLE} b "
             "JOIN environment.minute_environment e USING(minute_time_us)")
 
 
-def build_features(output, base, environment):
-    """Input: prepared orbit/weather and paired minutes, new path. Output: one verified feature table."""
+def build_features(output, base, environment, bounds=BOUNDS):
+    """Input: orbit/weather and paired minutes, new path, UTC bounds. Output: one verified feature table."""
     def build(db, hashes):
         metadata=dict(db.execute("SELECT name,value FROM environment.environment_metadata"))
         if metadata.get("method_version")!=METHOD:
@@ -204,15 +220,13 @@ def build_features(output, base, environment):
             columns.append(field+" "+kind+(" PRIMARY KEY" if field=='minute_time_us' else ""))
         db.execute("CREATE TABLE swarm_a_minute_features ("+",".join(columns)+")")
         db.execute("INSERT INTO swarm_a_minute_features "+unified_query()+" ORDER BY b.minute_time_us")
-        count,first,last=db.execute("SELECT count(*),min(minute_time_us),max(minute_time_us) FROM swarm_a_minute_features").fetchone()
-        if (count,first,last)!=((STOP_US-START_US)//MINUTE_US,START_US,STOP_US-MINUTE_US):
-            raise ValueError("Incomplete unified minute clock.")
+        count=check_clock(db,"swarm_a_minute_features",bounds)
         actual="SELECT * FROM swarm_a_minute_features"
         expected=unified_query()
         for left,right in [(actual,expected),(expected,actual)]:
             if db.execute("SELECT * FROM ("+left+" EXCEPT "+right+") LIMIT 1").fetchone():
                 raise ValueError("Unified minute payload changed.")
-        verify_environment(db,"swarm_a_minute_features")
+        verify_environment(db,"swarm_a_minute_features",bounds)
         if db.execute("PRAGMA main.integrity_check").fetchone()[0]!='ok':
             raise ValueError("Unified SQLite integrity failed.")
         metadata['model_method_version']=metadata['method_version']
@@ -235,7 +249,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".phase1_minutes_", dir=args.output.parent) as folder:
         base = Path(folder) / "orbit_weather.sqlite"
-        build_minute_features(MEAN, RAW, base, (START_US, STOP_US))
+        build_minute_features(MEAN, RAW, base, BOUNDS)
         environment = args.environment
         if environment is None:
             environment = Path(folder) / "environment.sqlite"

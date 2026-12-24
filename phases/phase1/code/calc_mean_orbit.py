@@ -2,6 +2,7 @@
 
 import os
 import sys
+from collections import namedtuple
 from datetime import timezone
 from math import isfinite
 from pathlib import Path
@@ -9,6 +10,9 @@ from pathlib import Path
 _OREKIT_CONTEXT = None
 MEAN_ORBIT_CONVERGENCE_EPSILON = 1.0e-13
 MEAN_ORBIT_MAX_ITERATIONS = 5_000
+OrekitContext = namedtuple("OrekitContext", (
+    "date", "vector_3d", "pv_coordinates", "cartesian_orbit", "provider",
+    "utc", "gcrf", "propagator", "orekit_exception", "keplerian_orbit"))
 
 
 def calculate_mean_orbital_elements(state):
@@ -17,43 +21,30 @@ def calculate_mean_orbital_elements(state):
     if state["frame"] != "GCRF":
         raise ValueError("Mean-orbit state must use GCRF.")
 
-    (
-        date,
-        vector_3d,
-        pv_coordinates,
-        cartesian_orbit,
-        provider,
-        utc,
-        gcrf,
-        propagator,
-        orekit_exception,
-        keplerian_orbit,
-    ) = _orekit_context()
-    orekit_date = _orekit_date(state["time"], date, utc)
-    position_m = state["position_m"]
-    velocity_m_s = state["velocity_m_s"]
-    position = vector_3d(*position_m)
-    velocity = vector_3d(*velocity_m_s)
-    osculating_orbit = cartesian_orbit(
-        pv_coordinates(position, velocity),
-        gcrf,
+    orekit = _orekit_context()
+    orekit_date = _orekit_date(state["time"], orekit.date, orekit.utc)
+    position = orekit.vector_3d(*state["position_m"])
+    velocity = orekit.vector_3d(*state["velocity_m_s"])
+    osculating_orbit = orekit.cartesian_orbit(
+        orekit.pv_coordinates(position, velocity),
+        orekit.gcrf,
         orekit_date,
-        provider.getMu(),
+        orekit.provider.getMu(),
     )
     try:
-        mean_orbit = propagator.computeMeanOrbit(
+        mean_orbit = orekit.propagator.computeMeanOrbit(
             osculating_orbit,
-            provider,
-            provider.onDate(orekit_date),
+            orekit.provider,
+            orekit.provider.onDate(orekit_date),
             0.0,
             MEAN_ORBIT_CONVERGENCE_EPSILON,
             MEAN_ORBIT_MAX_ITERATIONS,
         )
-    except orekit_exception as error:
+    except orekit.orekit_exception as error:
         raise ValueError(
             f"Brouwer-Lyddane mean-orbit conversion failed: {error}"
         ) from error
-    return mean_orbit_elements(mean_orbit, keplerian_orbit)
+    return mean_orbit_elements(mean_orbit, orekit.keplerian_orbit)
 
 
 def _orekit_date(state_time, date, utc):
@@ -153,7 +144,7 @@ def _orekit_context():
     from org.orekit.time import AbsoluteDate, TimeScalesFactory
     from org.orekit.utils import PVCoordinates
 
-    _OREKIT_CONTEXT = (
+    _OREKIT_CONTEXT = OrekitContext(
         AbsoluteDate,
         Vector3D,
         PVCoordinates,

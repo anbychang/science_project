@@ -3,6 +3,7 @@
 import argparse
 import os
 import sqlite3
+import tempfile
 from contextlib import closing
 from datetime import datetime, timezone
 from math import isfinite, tau
@@ -123,8 +124,9 @@ def build_mean_features(raw_path, target_path, bounds):
     if target_path.exists():
         raise FileExistsError(target_path)
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target_path.with_name(target_path.name + ".building")
-    temporary.touch(exist_ok=False)
+    handle, name = tempfile.mkstemp(prefix=target_path.name + ".", suffix=".building", dir=target_path.parent)
+    os.close(handle)
+    temporary = Path(name)
     try:
         with closing(sqlite3.connect(temporary, uri=True)) as output:
             output.execute("ATTACH DATABASE ? AS raw", (raw_path.resolve().as_uri() + "?mode=ro",))
@@ -139,6 +141,8 @@ def build_mean_features(raw_path, target_path, bounds):
                 raise ValueError(f"Incomplete mean features: {counts['mean_rows']}/{expected}")
             if output.execute("PRAGMA main.quick_check").fetchone()[0] != "ok":
                 raise ValueError("Mean features failed SQLite quick_check.")
+        if target_path.exists():
+            raise FileExistsError(target_path)
         os.rename(temporary, target_path)
     finally:
         temporary.unlink(missing_ok=True)

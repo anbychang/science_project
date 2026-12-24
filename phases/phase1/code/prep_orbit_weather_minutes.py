@@ -2,12 +2,13 @@
 
 import os
 import sqlite3
+import tempfile
 from contextlib import closing
 from pathlib import Path
 
 from phases.phase1.code.prep_orbit_mean_10s import MEAN_FIELDS, validate_mean_payload
 
-TABLE = "swarm_a_minute_features"
+TABLE = "orbit_weather_minutes"
 MINUTE_US = 60_000_000
 WEATHER_SLOT_US = 10_800_000_000
 DAY_US = 86_400_000_000
@@ -129,8 +130,9 @@ def build_minute_features(mean_path, raw_path, target_path, bounds):
     if target_path.exists():
         raise FileExistsError(target_path)
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target_path.with_name(target_path.name + ".building")
-    temporary.touch(exist_ok=False)
+    handle, name = tempfile.mkstemp(prefix=target_path.name + ".", suffix=".building", dir=target_path.parent)
+    os.close(handle)
+    temporary = Path(name)
     try:
         with closing(sqlite3.connect(temporary, uri=True)) as output:
             for name, source in (("mean", mean_path), ("raw", raw_path)):
@@ -141,6 +143,8 @@ def build_minute_features(mean_path, raw_path, target_path, bounds):
             count = insert_minutes(output, bounds)
             validate_minute_pair(output, bounds)
             output.commit()
+        if target_path.exists():
+            raise FileExistsError(target_path)
         os.rename(temporary, target_path)
     finally:
         temporary.unlink(missing_ok=True)
