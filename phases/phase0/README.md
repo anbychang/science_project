@@ -41,7 +41,9 @@ mean + 其餘三張 raw 表 -> Phase 1 一分鐘 feature
 | `gfz_ap` | GFZ definitive ap 的 3 小時格起點；`ap` 為來源指數 | 只收 `def` 狀態；非 `def` 時建庫失敗 |
 | `solar_daily` | UTC 日起點；`f107_obs_sfu` 為當日 `F10.7_OBS`，`f107_obs_center81_sfu` 為當日 `F10.7_OBS_CENTER81` | 只收 `OBS`、`INT`；其他類型不產生 row |
 
-`driver_metadata` 記錄方法版本 `phase0_model_drivers_v1`、範圍與三個來源檔的 SHA-256。`space_weather` 的 Ap 來自 CelesTrak 並取當期格；MSIS 用的 ap 來自 `gfz_ap`，取前一完成格。兩者用途不同。
+`driver_metadata` 記錄方法版本 `phase0_model_drivers_v1`、範圍與三個來源檔的 SHA-256。`space_weather` 的 Ap 來自 CelesTrak 並取當期格；MSIS 用的 ap 來自 `gfz_ap`，取前一完成格。兩者用途不同。2026-12-24 核對：兩個來源在全部 8,768 個 3 小時格的值相同，差別只在取哪一格。
+
+地磁版本：`geomagnetic` 的 `ae_version` 有 1,571,040 分鐘為 0（即時速報，real-time），7,200 分鐘為 10（暫定值，provisional）；`sym_h_version` 全為 10。京都 WDC 的版本碼十位數為 0、1、2，分別代表即時、暫定與最終。三年資料沒有最終值。 [ISSUE](../../ISSUE.md#研究與資料)
 
 Weather 欄位：`f107_sfu` 取前一日 `F10.7_OBS`；`f107a_sfu` 取當日 `F10.7_OBS_CENTER81`；`f107a_last81_sfu` 取當日 `F10.7_OBS_LAST81`。`f107_data_type` 沿用前一日來源標記，包含 `OBS` 與 `INT`。`ap_daily` 取當日來源平均；`ap_now` 為所在三小時格，`ap_3h, ap_6h, ap_9h` 向前取格，另兩欄平均前 12--33 h 與 36--57 h。
 

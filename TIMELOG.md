@@ -4,6 +4,16 @@
 
 本檔依日期保留當時的決定與證據。舊段落中的路徑、檔名與待辦是當時狀態，不作現行操作指引；目前入口見 [README.md](README.md) 與 [CATALOG.md](CATALOG.md)。
 
+## 2026-12-24：Phase 0–1 疑點審查
+
+Anby 要求只找出疑點，不改入口。以唯讀查詢核對 Phase 0–1 的資料，並逐項決定處理方式。
+
+結果：資料與程式都不改，疑點只記錄。CelesTrak Ap 與 GFZ ap 在 8,768 個 3 小時格完全相同，所以兩者只是取格不同。AE 有 99.5% 是京都 WDC 的即時速報值，SYM-H 是暫定值。SME 在 2026-05-06 至 05-07 有 214 分鐘為 0，疑似異常。這些時段與開頭 2.5 天的未配對密度都不在 25 場磁暴窗口內，不影響 Phase 2–5 的結果。
+
+紀錄位置：[ISSUE](ISSUE.md) 新增 4 筆資料疑點與 9 筆程式疑點；[Phase 1 交接規格](phases/phase1/docs/sqlite_handoff.md#各欄的時間窗)補上各欄時間窗與邊界缺口；[Phase 0 契約](phases/phase0/README.md#phase-1-對接契約)補上地磁版本。
+
+另外移除了 `prep_orbit_weather_minutes` 會覆寫十秒 mean 庫的舊發布入口；mean 改由 `prep_orbit_mean_10s --output` 重建到新檔。
+
 ## 2026-12-24：Phase 之間只用 SQLite 交接
 
 Anby 要求每個 Phase 把負責的資料寫進 SQLite，其他 Phase 直接讀 SQLite。審查時發現 Phase 1 直接讀 Phase 0 的 SME 日檔、GFZ ap JSON 與 `SW-All.csv`，Phase 2–4 則 import 上游 Python 常數。
