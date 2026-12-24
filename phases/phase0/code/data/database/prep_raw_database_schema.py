@@ -59,3 +59,33 @@ def create_tables(connection):
         );
         """
     )
+
+
+def create_driver_tables(connection):
+    """Input: SQLite connection
+    Output: model-driver source tables exist"""
+    connection.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS supermag_sme (
+            time_us INTEGER PRIMARY KEY,
+            sme_nt REAL
+        );
+
+        CREATE TABLE IF NOT EXISTS gfz_ap (
+            time_us INTEGER PRIMARY KEY,
+            ap REAL NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS solar_daily (
+            time_us INTEGER PRIMARY KEY,
+            f107_obs_sfu REAL NOT NULL,
+            f107_obs_center81_sfu REAL NOT NULL,
+            f107_data_type TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS driver_metadata (
+            name TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
+        """
+    )

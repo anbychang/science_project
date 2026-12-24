@@ -13,14 +13,20 @@ from scipy.optimize import brentq
 
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
-from phases.phase3.code.prep_storm_minute_density import (
-    EVENT_COUNT, METHOD as PHASE3_METHOD, MINUTE_US, OUTPUT as PHASE3, PHASE1,
-    SME_REFERENCE_NT, START_US, STOP_US, UNIFIED_METHOD, WARMUP_MINUTES,
-)
 
 
 OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_phase4_minute_density_2023_2026.sqlite")
 METHOD = "phase4_shared_tau_minute"
+# Expected Phase 1 and Phase 3 contracts; build checks them against the SQLite inputs.
+PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
+PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
+PHASE3 = Path("phases/phase3/data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite")
+PHASE3_METHOD = "phase3_minute_pod_quiet_3y"
+START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
+MINUTE_US = 60_000_000
+EVENT_COUNT = 25
+SME_REFERENCE_NT = 65.0
+WARMUP_MINUTES = 3 * 1440
 MAX_TAU_HOURS = 15
 MAX_LOG_MULTIPLIER = math.log(np.nextafter(2.0, 0.0))
 
@@ -178,11 +184,11 @@ def write_fit(db, rows, storm_names, storm_index, observed, quiet, eligible, res
     }
 
 
-def build(output):
+def build(output, phase1=PHASE1, phase3=PHASE3):
     """Publish a verified result without changing either minute input."""
     if output.exists():
         raise FileExistsError(output)
-    sources = {"phase1": PHASE1, "phase3": PHASE3}
+    sources = {"phase1": Path(phase1), "phase3": Path(phase3)}
     hashes = {name: sha256_file(path) for name, path in sources.items()}
     output.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=output.stem + ".", suffix=".building", dir=output.parent)
@@ -191,13 +197,16 @@ def build(output):
     try:
         with closing(sqlite3.connect(temporary, uri=True)) as db:
             db.execute("PRAGMA foreign_keys=ON")
-            for alias, path in (("p1", PHASE1), ("p3", PHASE3)):
+            for alias, path in (("p1", sources["phase1"]), ("p3", sources["phase3"])):
                 db.execute(f"ATTACH DATABASE ? AS {alias}", (path.resolve().as_uri() + "?mode=ro",))
             p1 = dict(db.execute("SELECT name,value FROM p1.feature_metadata"))
             p3 = dict(db.execute("SELECT name,value FROM p3.phase3_metadata"))
-            if (p1.get("method_version") != UNIFIED_METHOD or p3.get("method_version") != PHASE3_METHOD
+            if (p1.get("method_version") != PHASE1_METHOD or p3.get("method_version") != PHASE3_METHOD
                     or p3.get("phase1_sha256") != hashes["phase1"]):
                 raise ValueError("Phase 3 and the Phase 1 minute source do not match.")
+            if (p3.get("sme_reference_nt") != str(SME_REFERENCE_NT)
+                    or p3.get("sme_warmup_minutes_per_segment") != str(WARMUP_MINUTES)):
+                raise ValueError("Phase 3 SME response parameters differ from Phase 4.")
             sme, segments = minute_sme(db)
             rows, storms, indices, clock, observed, quiet, eligible = collect_minutes(db, segments)
             fit = fit_tau_grid(sme, segments, clock[eligible], indices[eligible],
@@ -231,7 +240,10 @@ def build(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    print(build(parser.parse_args().output))
+    parser.add_argument("--phase1", type=Path, default=PHASE1)
+    parser.add_argument("--phase3", type=Path, default=PHASE3)
+    args = parser.parse_args()
+    print(build(args.output, args.phase1, args.phase3))
 
 
 if __name__ == "__main__":

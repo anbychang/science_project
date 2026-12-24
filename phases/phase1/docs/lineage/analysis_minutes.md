@@ -2,14 +2,14 @@
 
 狀態：[done]。三年只有一張正式分鐘特徵表。原始 POD 時刻的 mean 供 Phase 1 重建使用。
 
-最原始輸入為 `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 四表，以及 `phases/phase0/data/raw/` 下SME三年原始檔／manifest、GFZ Ap與SW-All.csv。來源路徑及模型慣例見[執行計畫](../plans/phase_1_execution_plan.md)，Phase 0保持封存。
+最原始輸入為 `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 四表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。Phase 1 不直接讀 Phase 0 原始檔。來源路徑及模型慣例見[執行計畫](../plans/phase_1_execution_plan.md)，Phase 0保持封存。
 
 唯一輸出為 `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`，`swarm_a_minute_features` 共 1,578,240 列、51 欄，另有 `feature_metadata`。既有十秒 mean 提供軌道輸入。欄位見[規格](../sqlite_handoff.md)，驗收見[報告](../../reports/analysis_minutes_validation.md)。
 
 #### [Phase 1 三年] 原始軌道與環境 -> 單一分鐘特徵 [done]
 
 ```text
-Phase 0四表 + SME／GFZ Ap／太陽活動來源
+Phase 0四表 + Phase 0驅動三表
   -> swarm_a_minute_features + feature_metadata
 ```
 
@@ -58,33 +58,30 @@ swarm_a_density (Phase 0 raw；UTC；欄位節錄)
   ...
 ]
 
-SME_20230803.csv（原始來源；UTC；欄位節錄）
+supermag_sme（Phase 0 raw；UTC；完整欄位）
 [
   {
-    tval: 1691038920 (s),
-    SME: 2.200e2 (nT)
+    time_us: 1691038920000000 (us),
+    sme_nt: 2.200e2 (nT)
   },
   ...
 ]
 
-gfz_ap_2023-07-01_2026-06-30.json（原始來源；UTC；欄位節錄）
-{
-  datetime: [
-    "2023-07-01T00:00:00Z",
-    ...
-  ],
-  ap: [
-    7.000e0,
-    ...
-  ]
-}
-
-SW-All.csv（原始來源；UTC day；欄位節錄）
+gfz_ap（Phase 0 raw；UTC；完整欄位）
 [
   {
-    DATE: "2023-08-02",
-    F10.7_OBS: 1.729e2 (sfu),
-    F10.7_OBS_CENTER81: 1.626e2 (sfu)
+    time_us: 1688169600000000 (us),
+    ap: 7.000e0
+  },
+  ...
+]
+
+solar_daily（Phase 0 raw；UTC day；欄位節錄）
+[
+  {
+    time_us: 1690934400000000 (us),
+    f107_obs_sfu: 1.729e2 (sfu),
+    f107_obs_center81_sfu: 1.626e2 (sfu)
   },
   ...
 ]

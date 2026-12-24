@@ -1,23 +1,17 @@
 """Build one unified three-year minute feature table with paired density."""
 
 import argparse
-import json
 import math
 import os
 import sqlite3
 import tempfile
 from contextlib import closing
-from datetime import date, timedelta
+from datetime import datetime, timezone
 from pathlib import Path
 
 from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density, sample_drivers
-from phases.phase0.code.data.geomagnetic.down_supermag_sme import (
-    DEFAULT_OUTPUT_FOLDER as SME_FOLDER,
-    MANIFEST_NAME as SME_MANIFEST_NAME,
-    sha256_file,
-)
-from phases.phase0.code.data.geomagnetic.load_supermag_sme import sme_rows
-from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import load_msis_weather
+from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
+from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import msis_weather
 from phases.phase1.code.prep_orbit_weather_minutes import POD_FIELDS, WEATHER_FIELDS, build_minute_features
 
 START_US, STOP_US = 1688169600000000, 1782864000000000
@@ -25,9 +19,8 @@ DAY_US = 86_400_000_000
 MINUTE_US = 60_000_000
 METHOD = "phase1_minute_environment_3y_v1"
 RAW = Path("phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite")
-SME = SME_FOLDER / SME_MANIFEST_NAME
-AP = Path("phases/phase0/data/raw/geomagnetic/gfz_ap_2023-07-01_2026-06-30.json")
-SOLAR = Path("phases/phase0/data/raw/space_weather/SW-All.csv")
+DRIVERS = Path("phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite")
+DRIVER_METHOD = "phase0_model_drivers_v1"
 MEAN = Path("phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite")
 OUTPUT = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
 UNIFIED_METHOD = "phase1_unified_paired_minutes_3y_v2"
@@ -47,22 +40,29 @@ def create_tables(db):
     """)
 
 
-def insert_sme(db, manifest_path):
-    """Input: existing SME manifest and raw days. Output: complete three-year minute clock and SME."""
-    manifest_path = Path(manifest_path)
-    records = {r["file_name"]:r for r in json.loads(manifest_path.read_text(encoding="utf-8"))["files"]}
-    day = date(2023,7,1)
-    while day < date(2026,7,1):
-        name = f"SME_{day:%Y%m%d}.csv"
-        record = records.get(name)
-        path = manifest_path.parent/name
-        if record is None or not path.is_file() or sha256_file(path)!=record["sha256"]:
-            raise ValueError(f"SME source missing or changed: {name}")
-        db.executemany("INSERT INTO minute_environment (minute_time_us,sme_nt) VALUES (?,?)",
-                       sme_rows(path,day))
-        if sha256_file(path)!=record["sha256"]:
-            raise ValueError(f"SME source changed during read: {name}")
-        day += timedelta(days=1)
+def check_drivers(db):
+    """Input: attached Phase 0 drivers. Output: reject another method or a shorter scope."""
+    metadata = dict(db.execute("SELECT name,value FROM drivers.driver_metadata"))
+    if (metadata.get("method_version") != DRIVER_METHOD
+            or int(metadata["start_time_us"]) > START_US or int(metadata["stop_time_us"]) < STOP_US):
+        raise ValueError("Phase 0 driver SQLite does not cover the Phase 1 contract.")
+
+
+def insert_sme(db):
+    """Input: attached Phase 0 drivers. Output: complete three-year minute clock and SME."""
+    db.execute("""INSERT INTO minute_environment (minute_time_us,sme_nt)
+        SELECT time_us,sme_nt FROM drivers.supermag_sme
+        WHERE time_us>=? AND time_us<? ORDER BY time_us""", (START_US,STOP_US))
+
+
+def load_weather(db):
+    """Input: attached Phase 0 drivers. Output: MSIS ap and daily solar maps."""
+    def utc(time_us):
+        return datetime.fromtimestamp(time_us/1_000_000,timezone.utc)
+    ap_slots = {utc(t):ap for t,ap in db.execute("SELECT time_us,ap FROM drivers.gfz_ap ORDER BY time_us")}
+    solar = {utc(t).date():{"f107_sfu":f107,"f107a_sfu":f107a} for t,f107,f107a in db.execute(
+        "SELECT time_us,f107_obs_sfu,f107_obs_center81_sfu FROM drivers.solar_daily ORDER BY time_us")}
+    return msis_weather(ap_slots,solar)
 
 
 def paired_day(rows, weather):
@@ -140,17 +140,16 @@ def verify_environment(db, table="minute_environment"):
     return {"minute_rows":count}
 
 
-def build_environment(output, raw=RAW, sme=SME, ap=AP, solar=SOLAR):
-    """Input: fixed three-year sources, unused output path. Output: checked new minute SQLite."""
+def build_environment(output, raw=RAW, drivers=DRIVERS):
+    """Input: Phase 0 raw and driver SQLite, unused output path. Output: checked new minute SQLite."""
     output = Path(output)
     if output.exists():
         raise FileExistsError(output)
-    sources = {"raw":Path(raw),"sme_manifest":Path(sme),"ap":Path(ap),"solar":Path(solar)}
+    sources = {"raw":Path(raw),"drivers":Path(drivers)}
     for path in sources.values():
         if not path.is_file():
             raise FileNotFoundError(path)
     hashes = {name:sha256_file(path) for name,path in sources.items()}
-    weather = load_msis_weather(sources["ap"],sources["solar"])
     output.parent.mkdir(parents=True,exist_ok=True)
     handle,name = tempfile.mkstemp(prefix=output.stem+".",suffix=".building",dir=output.parent)
     os.close(handle)
@@ -158,10 +157,12 @@ def build_environment(output, raw=RAW, sme=SME, ap=AP, solar=SOLAR):
     try:
         with closing(sqlite3.connect(temporary,uri=True)) as db:
             db.row_factory = sqlite3.Row
-            db.execute("ATTACH DATABASE ? AS raw",(sources["raw"].resolve().as_uri()+"?mode=ro",))
+            for alias,path in sources.items():
+                db.execute(f"ATTACH DATABASE ? AS {alias}",(path.resolve().as_uri()+"?mode=ro",))
+            check_drivers(db)
             create_tables(db)
-            insert_sme(db,sources["sme_manifest"])
-            insert_density(db,weather)
+            insert_sme(db)
+            insert_density(db,load_weather(db))
             counts = verify_environment(db)
             metadata = {"method_version":METHOD,"scope_utc":"[2023-07-01,2026-07-01)",
                         "density_support":"[minute-30s,minute+30s);native_L2_MSIS_pairs",

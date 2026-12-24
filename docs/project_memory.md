@@ -9,7 +9,7 @@
 
 ## 有效決策
 
-- **Phase 之間以 SQLite 表交接。** 欄位、時間鍵和缺值依各 Phase 契約。 [Phase 1 規格](../phases/phase1/docs/sqlite_handoff.md) · [Phase 2 規格](../phases/phase2/docs/sqlite_handoff.md)
+- **Phase 之間以 SQLite 表交接。** 每個 Phase 把自己負責的資料寫進 SQLite，下游只讀上游 SQLite，不讀上游的 `data/raw/` 或 import 上游的路徑、範圍與方法常數。下游在自己的程式宣告預期契約，再用上游 metadata 與分鐘時鐘核對。共用計算函式（例如 `calc_msis_density`）可以 import。欄位、時間鍵和缺值依各 Phase 契約。 [Phase 1 規格](../phases/phase1/docs/sqlite_handoff.md) · [Phase 2 規格](../phases/phase2/docs/sqlite_handoff.md)
 - **三年正式交付各只有一套名稱。** 程式調整或重跑不增加檔名、表名的版本尾碼。方法及來源識別記在 SQLite metadata。
 - **Phase 1 起以一分鐘為分析基準。** Phase 1 交付一份完整分鐘表，十秒 mean 只供重建。Phase 2 只讀該分鐘表並輸出場次和起訖。Phase 3 按窗口取 Phase 1 的分鐘資料，再按同一分鐘的代表位置與太陽資料計算平靜密度。 [三年資料交接](../README.md#三年資料交接)
 - **整理與查核使用現有 SQLite，唯讀驗證。** 依當次授權另行重建資料庫。

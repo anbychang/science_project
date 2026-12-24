@@ -3,7 +3,7 @@
 狀態：[done]。軌道、天氣、地磁與配對密度都在一張正式分鐘表。十秒 mean 留給 Phase 1 重建。
 
 ```text
-Phase 0來源 + SME／模型天氣來源
+Phase 0 原始庫 + Phase 0 驅動庫（SME／GFZ ap／F10.7）
   -> 一張完整UTC分鐘表 + 十秒mean輔助
   -> 三年 Phase 2 只讀合併分鐘 SQLite
 ```

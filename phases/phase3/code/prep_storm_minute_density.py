@@ -15,17 +15,19 @@ from astropy.coordinates import EarthLocation
 
 from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
-from phases.phase1.code.prep_analysis_minutes import (
-    MINUTE_US, OUTPUT as PHASE1, START_US, STOP_US, UNIFIED_METHOD,
-)
-from phases.phase2.code.prep_storm_windows import (
-    EVENT_COUNT, METHOD as PHASE2_METHOD, OUTPUT as PHASE2,
-)
 from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
 OUTPUT = Path("phases/phase3/data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite")
 METHOD = "phase3_minute_pod_quiet_3y"
+# Expected Phase 1 and Phase 2 contracts; build checks them against the SQLite inputs.
+PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
+PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
+PHASE2 = Path("phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite")
+PHASE2_METHOD = "phase2_storm_windows_3y"
+START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
+MINUTE_US = 60_000_000
+EVENT_COUNT = 25
 QUIET_AP = 4.0
 TAU_HOURS = 4.65
 SME_REFERENCE_NT = 65.0
@@ -153,11 +155,11 @@ def validate_output(db):
     """).fetchone()
 
 
-def build(output):
+def build(output, phase1=PHASE1, phase2=PHASE2):
     """Build and validate a separate three-year product before publication."""
     if output.exists():
         raise FileExistsError(output)
-    sources = {"phase1": PHASE1, "phase2": PHASE2}
+    sources = {"phase1": Path(phase1), "phase2": Path(phase2)}
     hashes = {name: sha256_file(path) for name, path in sources.items()}
     output.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=output.stem + ".", suffix=".building", dir=output.parent)
@@ -165,11 +167,11 @@ def build(output):
     temporary = Path(name)
     try:
         with closing(sqlite3.connect(temporary, uri=True)) as db:
-            for alias, path in (("p1", PHASE1), ("p2", PHASE2)):
+            for alias, path in (("p1", sources["phase1"]), ("p2", sources["phase2"])):
                 db.execute(f"ATTACH DATABASE ? AS {alias}", (path.resolve().as_uri() + "?mode=ro",))
             p1 = dict(db.execute("SELECT name,value FROM p1.feature_metadata"))
             p2 = dict(db.execute("SELECT name,value FROM p2.analysis_metadata"))
-            if (p1.get("method_version") != UNIFIED_METHOD or
+            if (p1.get("method_version") != PHASE1_METHOD or
                     p2.get("method_version") != PHASE2_METHOD or
                     p2.get("phase1_minute_sha256") != hashes["phase1"]):
                 raise ValueError("Input release or source fingerprint differs from the Phase 1/2 contract.")
@@ -216,8 +218,10 @@ def create_event_minutes_view(db):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--phase1", type=Path, default=PHASE1)
+    parser.add_argument("--phase2", type=Path, default=PHASE2)
     args = parser.parse_args()
-    minutes, quiet, response = build(args.output)
+    minutes, quiet, response = build(args.output, args.phase1, args.phase2)
     print(f"{args.output}: {minutes} rows, {quiet} quiet densities, {response} SME responses")
 
 

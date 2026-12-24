@@ -91,6 +91,49 @@ class EnvironmentTests(unittest.TestCase):
                            "FROM minute_environment").fetchone()
             self.assertEqual(tuple(row),(6e-12,2e-12,2,2))
 
+    def test_environment_reads_phase0_driver_sqlite(self):
+        """Input: attached driver tables. Output: SME clock rows and MSIS weather maps."""
+        from datetime import date, datetime, timezone
+        from phases.phase0.code.data.database.prep_raw_database_schema import create_driver_tables
+        with tempfile.TemporaryDirectory() as folder:
+            drivers = Path(folder) / "drivers.sqlite"
+            with closing(sqlite3.connect(drivers)) as source, source:
+                create_driver_tables(source)
+                source.executemany("INSERT INTO supermag_sme VALUES (?,?)",
+                                   [(prep.START_US - prep.MINUTE_US, 1.0), (prep.START_US, 2.0),
+                                    (prep.START_US + prep.MINUTE_US, None)])
+                source.execute("INSERT INTO gfz_ap VALUES (?,?)", (prep.START_US, 7.0))
+                source.executemany("INSERT INTO solar_daily VALUES (?,?,?,'OBS')",
+                                   [(prep.START_US - prep.DAY_US, 120.0, 130.0),
+                                    (prep.START_US, 125.0, 131.0)])
+                source.executemany("INSERT INTO driver_metadata VALUES (?,?)",
+                                   [("method_version", prep.DRIVER_METHOD),
+                                    ("start_time_us", str(prep.START_US)),
+                                    ("stop_time_us", str(prep.STOP_US))])
+            with closing(sqlite3.connect(':memory:')) as db:
+                prep.create_tables(db)
+                db.execute("ATTACH DATABASE ? AS drivers", (str(drivers),))
+                prep.check_drivers(db)
+                prep.insert_sme(db)
+                weather = prep.load_weather(db)
+                rows = db.execute("SELECT minute_time_us,sme_nt FROM minute_environment ORDER BY 1").fetchall()
+        self.assertEqual(rows, [(prep.START_US, 2.0), (prep.START_US + prep.MINUTE_US, None)])
+        start = datetime.fromtimestamp(prep.START_US / 1_000_000, timezone.utc)
+        self.assertEqual(weather["ap_slots"], {start: 7.0})
+        self.assertEqual(weather["daily_solar"][date(2023, 7, 1)],
+                         {"f107_day_utc": "2023-06-30", "f107_sfu": 120.0, "f107a_sfu": 131.0})
+
+    def test_short_driver_scope_is_rejected(self):
+        """Input: driver metadata that stops early. Output: ValueError before any write."""
+        with sqlite3.connect(':memory:') as db:
+            db.execute("ATTACH DATABASE ':memory:' AS drivers")
+            db.execute("CREATE TABLE drivers.driver_metadata (name TEXT PRIMARY KEY,value TEXT)")
+            db.executemany("INSERT INTO drivers.driver_metadata VALUES (?,?)",
+                           [("method_version", prep.DRIVER_METHOD), ("start_time_us", str(prep.START_US)),
+                            ("stop_time_us", str(prep.STOP_US - prep.DAY_US))])
+            with self.assertRaisesRegex(ValueError, "driver"):
+                prep.check_drivers(db)
+
     def test_unified_density_is_single_valued_without_fallback(self):
         """Input: old single samples and paired minutes. Output: paired value only, no obsolete fields."""
         from phases.phase1.code.prep_orbit_weather_minutes import create_table

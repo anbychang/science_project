@@ -2,6 +2,14 @@
 
 三年 Phase 0–3 的正式鏈已完成唯讀查核。範圍與決策以[專案記憶](project_memory.md)為準，現行檔名與程式以[本機檔案目錄](../CATALOG.md)為準。
 
+## SQLite 交接整理（2026-12-24）
+
+- Phase 0 新增 `swarm_a_drivers_2023_2026.sqlite`，內有 `supermag_sme`、`gfz_ap`、`solar_daily`。原始四表庫未改。 [Phase 0 契約](../phases/phase0/README.md#phase-1-對接契約)
+- Phase 1 的 `prep_analysis_minutes` 改讀驅動庫，不再讀 `phases/phase0/data/raw/`。Phase 2–4 不再 import 上游的路徑、範圍與方法常數，改在本 Phase 宣告預期值，再用上游 SQLite 核對。
+- 驗證：全專案測試 251 項通過。驅動庫與原檔給出的 MSIS 驅動在 17,536 個時點完全相同，GFZ ap 格與 1,096 天太陽資料相同。驅動庫 SME 與正式 Phase 1 表 1,578,240 分鐘無差異。
+- 未做：沒有重建正式 Phase 1–4 庫。正式 Phase 1 庫的 metadata 仍記錄舊的三個檔案來源指紋；重建時會改記 `raw` 與 `drivers` 指紋，下游指紋鏈也要依序重建。
+- 未處理：建庫依資料夾選檔、POD 與 Kyoto 地磁沒有 manifest、舊的 `prep_orbit_weather_minutes` 入口仍可覆寫十秒 mean 庫。
+
 ## 三年 Phase 0–3 唯讀複查
 
 - Phase 0 的 9,469,438 筆軌道時間與 Phase 1 的十秒 mean 完全相同。Phase 1 正式庫涵蓋 1,578,240 個連續 UTC 分鐘。

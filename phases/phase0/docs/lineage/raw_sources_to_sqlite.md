@@ -1,6 +1,6 @@
-# Phase 0：原始來源到四表 SQLite
+# Phase 0：原始來源到 SQLite
 
-狀態：[done]。本頁記錄三年原始來源與四張交付表。對接規格見 [README](../../README.md)。
+狀態：[done]。本頁記錄三年原始來源、四張原始表與三張驅動表。對接規格見 [README](../../README.md)。
 
 SQLite 位於 `phases/phase0/data/sqlite/`，Phase 1 直接唯讀使用，沒有另一份 checkpoint copy：
 
@@ -148,3 +148,115 @@ swarm_a_density (raw；完整欄位)
   ...
 ]
 ```
+
+## 驅動庫
+
+驅動庫位於 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite`。Phase 1 直接唯讀使用，沒有 checkpoint copy。`gfz_ap` 與 `solar_daily` 從範圍前 3 天起收，供 Ap 歷史與前一日 F10.7 使用；GFZ 來源檔從 2023-07-01 起，所以 `gfz_ap` 沒有更早的格。
+
+| 最終表 | 三年筆數 |
+| --- | ---: |
+| `supermag_sme` | 1,578,240（`sme_nt` 非 NULL 1,499,195） |
+| `gfz_ap` | 8,768 |
+| `solar_daily` | 1,099（`OBS` 1,095，`INT` 4） |
+
+#### [P0.B1] SME 日檔 -> `supermag_sme` [done]
+
+```text
+SME_YYYYMMDD.csv + manifest_sme.json -> supermag_sme
+```
+
+```text
+SME_20230701.csv (raw；UTC；欄位節錄)
+[
+  {
+    tval: 1688169600 (s),
+    SME: 7.471e1 (nT),
+    SMEnum: 121
+  },
+  ...
+]
+```
+
+```text
+supermag_sme (raw；完整欄位)
+[
+  {
+    time_us: 1688169600000000 (us),
+    sme_nt: 7.471e1 (nT)
+  },
+  ...
+]
+```
+
+`time_us` 是 2023-07-01T00:00:00Z 的分鐘起點。
+
+#### [P0.B2] GFZ ap JSON -> `gfz_ap` [done]
+
+```text
+gfz_ap_2023-07-01_2026-06-30.json -> gfz_ap
+```
+
+```text
+gfz_ap_2023-07-01_2026-06-30.json (raw；UTC；欄位節錄)
+{
+  datetime: [
+    "2023-07-01T00:00:00Z",
+    ...
+  ],
+  ap: [
+    7.000e0,
+    ...
+  ],
+  status: [
+    "def",
+    ...
+  ]
+}
+```
+
+```text
+gfz_ap (raw；完整欄位)
+[
+  {
+    time_us: 1688169600000000 (us),
+    ap: 7.000e0
+  },
+  ...
+]
+```
+
+`time_us` 是 2023-07-01T00:00:00Z 的 3 小時格起點。
+
+#### [P0.B3] SW-All.csv -> `solar_daily` [done]
+
+```text
+SW-All.csv -> solar_daily
+```
+
+```text
+SW-All.csv (raw；UTC day；欄位節錄)
+[
+  {
+    DATE: 2023-08-02,
+    F10.7_OBS: 1.729e2 (sfu),
+    F10.7_DATA_TYPE: OBS,
+    F10.7_OBS_CENTER81: 1.626e2 (sfu)
+  },
+  ...
+]
+```
+
+```text
+solar_daily (raw；完整欄位)
+[
+  {
+    time_us: 1690934400000000 (us),
+    f107_obs_sfu: 1.729e2 (sfu),
+    f107_obs_center81_sfu: 1.626e2 (sfu),
+    f107_data_type: OBS
+  },
+  ...
+]
+```
+
+`time_us` 是 2023-08-02T00:00:00Z 的日起點。

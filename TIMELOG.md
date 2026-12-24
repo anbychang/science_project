@@ -1,8 +1,16 @@
 # Swarm-A 軌道衰減研究時間紀錄
 
-最後更新：2026-12-22
+最後更新：2026-12-24
 
 本檔依日期保留當時的決定與證據。舊段落中的路徑、檔名與待辦是當時狀態，不作現行操作指引；目前入口見 [README.md](README.md) 與 [CATALOG.md](CATALOG.md)。
+
+## 2026-12-24：Phase 之間只用 SQLite 交接
+
+Anby 要求每個 Phase 把負責的資料寫進 SQLite，其他 Phase 直接讀 SQLite。審查時發現 Phase 1 直接讀 Phase 0 的 SME 日檔、GFZ ap JSON 與 `SW-All.csv`，Phase 2–4 則 import 上游 Python 常數。
+
+依 Anby 授權，Phase 0 新增[驅動庫](phases/phase0/README.md#phase-1-對接契約) `swarm_a_drivers_2023_2026.sqlite`，原始四表庫不改。Phase 1 改讀驅動庫；Phase 2–4 改用本地預期契約，並以上游 metadata 與分鐘時鐘核對。
+
+驗證：全專案測試 251 項通過。驅動庫與原檔給出的 MSIS 驅動在 17,536 個時點完全相同；SME 與正式 Phase 1 表 1,578,240 分鐘無差異。正式 Phase 1–4 庫未重建。
 
 ## 2026-12-22：文件分工整理
 

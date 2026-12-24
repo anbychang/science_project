@@ -8,9 +8,6 @@ from contextlib import closing
 from pathlib import Path
 
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
-from phases.phase1.code.prep_analysis_minutes import (
-    MINUTE_US, OUTPUT as MINUTE, START_US, STOP_US, UNIFIED_METHOD,
-)
 from phases.phase2.code.calc_symh_storm_events import find_local_minima, merge_minima
 from phases.phase2.code.calc_storm_window import FETCH_AFTER_US, FETCH_BEFORE_US, storm_window
 
@@ -18,6 +15,11 @@ from phases.phase2.code.calc_storm_window import FETCH_AFTER_US, FETCH_BEFORE_US
 METHOD = "phase2_storm_windows_3y"
 OUTPUT = Path("phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite")
 EVENT_COUNT = 25
+# Expected Phase 1 contract; build_storm_windows checks it against the SQLite.
+PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
+PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
+START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
+MINUTE_US = 60_000_000
 
 
 def create_tables(db):
@@ -55,12 +57,12 @@ def insert_windows(db):
         db.execute("INSERT INTO storm_window VALUES (?,?,?)", (event["storm_id"], start, stop))
 
 
-def build_storm_windows(output=OUTPUT):
+def build_storm_windows(output=OUTPUT, phase1=PHASE1):
     """Build the window handoff from the read-only Phase 1 release."""
-    output = Path(output)
+    output, phase1 = Path(output), Path(phase1)
     if output.exists():
         raise FileExistsError(output)
-    source_hash = sha256_file(MINUTE)
+    source_hash = sha256_file(phase1)
     output.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=output.stem + ".", suffix=".building", dir=output.parent)
     os.close(handle)
@@ -68,10 +70,11 @@ def build_storm_windows(output=OUTPUT):
     try:
         with closing(sqlite3.connect(temporary, uri=True)) as db:
             db.row_factory = sqlite3.Row
-            db.execute("ATTACH DATABASE ? AS minute", (MINUTE.resolve().as_uri() + "?mode=ro",))
+            db.execute("ATTACH DATABASE ? AS minute", (phase1.resolve().as_uri() + "?mode=ro",))
             metadata = dict(db.execute("SELECT name,value FROM minute.feature_metadata"))
-            if metadata.get("method_version") != UNIFIED_METHOD:
+            if metadata.get("method_version") != PHASE1_METHOD:
                 raise ValueError("Unsupported Phase 1 minute method.")
+            check_minute_clock(db, "minute", START_US, STOP_US, MINUTE_US)
             create_tables(db)
             insert_windows(db)
             db.executemany("INSERT INTO analysis_metadata VALUES (?,?)", (
@@ -81,7 +84,7 @@ def build_storm_windows(output=OUTPUT):
             if db.execute("PRAGMA main.quick_check(1)").fetchone()[0] != "ok":
                 raise ValueError("Phase 2 SQLite integrity check failed.")
             db.commit()
-        if sha256_file(MINUTE) != source_hash:
+        if sha256_file(phase1) != source_hash:
             raise ValueError("Phase 1 changed during calculation.")
         if os.name == "nt":
             temporary.rename(output)
@@ -92,10 +95,21 @@ def build_storm_windows(output=OUTPUT):
     return {"events": EVENT_COUNT}
 
 
+def check_minute_clock(db, alias, start_us, stop_us, minute_us):
+    """Input: attached Phase 1 alias and expected scope. Output: reject another minute clock."""
+    count, first, last = db.execute(
+        f"SELECT count(*),min(minute_time_us),max(minute_time_us) FROM {alias}.swarm_a_minute_features"
+    ).fetchone()
+    if (count, first, last) != ((stop_us - start_us) // minute_us, start_us, stop_us - minute_us):
+        raise ValueError("Phase 1 minute clock differs from the expected scope.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    print(build_storm_windows(parser.parse_args().output))
+    parser.add_argument("--phase1", type=Path, default=PHASE1)
+    args = parser.parse_args()
+    print(build_storm_windows(args.output, args.phase1))
 
 
 if __name__ == "__main__":
