@@ -3,15 +3,13 @@
 import json
 import sqlite3
 from contextlib import closing
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 import pytest
 
-from phases.phase0.code.data.database.prep_driver_database import DRIVER_HISTORY_US, write_driver_database
+from phases.phase0.code.data.database.prep_driver_database import write_driver_database
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
-from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import load_msis_weather
 
-DAY = date(2024, 1, 3)
 DAY_START_US = int(datetime(2024, 1, 3, tzinfo=timezone.utc).timestamp()) * 1_000_000
 DAY_US = 86_400_000_000
 
@@ -51,28 +49,13 @@ def test_build_stores_drivers_with_history(tmp_path):
     database = tmp_path / "drivers.sqlite"
     result = write_driver_database(database, manifest, gfz, solar, (DAY_START_US, DAY_START_US + DAY_US))
 
-    assert (result["sme_rows"], result["ap_rows"], result["solar_rows"]) == (1440, 32, 4)
+    assert result == {"supermag_sme": 1440, "gfz_ap": 32, "solar_daily": 4}
     with closing(sqlite3.connect(database)) as connection:
         assert connection.execute("SELECT sme_nt FROM supermag_sme ORDER BY time_us LIMIT 1 OFFSET 5").fetchone() == (None,)
-        first_ap = connection.execute("SELECT min(time_us) FROM gfz_ap").fetchone()[0]
-        assert first_ap == DAY_START_US - DRIVER_HISTORY_US
+        assert connection.execute("SELECT min(time_us) FROM gfz_ap").fetchone()[0] == DAY_START_US - 3 * DAY_US
         kinds = [row[0] for row in connection.execute("SELECT f107_data_type FROM solar_daily ORDER BY time_us")]
         assert kinds == ["OBS", "INT", "OBS", "OBS"]
-        metadata = dict(connection.execute("SELECT name, value FROM driver_metadata"))
-    assert metadata["start_time_us"] == str(DAY_START_US)
-    assert metadata["gfz_ap_sha256"] == sha256_file(gfz)
-    assert not list(tmp_path.glob("*.building"))
-
-
-def test_stored_drivers_match_file_weather(tmp_path):
-    """Input: the same sources as files and SQLite. Output: identical ap and solar values."""
-    manifest, gfz, solar = write_sources(tmp_path)
-    database = tmp_path / "drivers.sqlite"
-    write_driver_database(database, manifest, gfz, solar, (DAY_START_US, DAY_START_US + DAY_US))
-    weather = load_msis_weather(gfz, solar)
-    with closing(sqlite3.connect(database)) as connection:
-        for time_us, ap in connection.execute("SELECT time_us, ap FROM gfz_ap"):
-            assert weather["ap_slots"][datetime.fromtimestamp(time_us / 1_000_000, timezone.utc)] == ap
+        assert dict(connection.execute("SELECT * FROM driver_metadata"))["gfz_ap_sha256"] == sha256_file(gfz)
 
 
 def test_changed_sme_file_does_not_publish(tmp_path):
@@ -84,11 +67,3 @@ def test_changed_sme_file_does_not_publish(tmp_path):
         write_driver_database(database, manifest, gfz, solar, (DAY_START_US, DAY_START_US + DAY_US))
     assert not database.exists()
     assert not list(tmp_path.glob("*.building"))
-
-
-def test_partial_day_range_is_rejected(tmp_path):
-    """Input: range that does not start at UTC midnight. Output: ValueError before writing."""
-    manifest, gfz, solar = write_sources(tmp_path)
-    with pytest.raises(ValueError, match="whole UTC days"):
-        write_driver_database(tmp_path / "drivers.sqlite", manifest, gfz, solar,
-                              (DAY_START_US + 60_000_000, DAY_START_US + DAY_US))

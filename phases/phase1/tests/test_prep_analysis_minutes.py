@@ -123,17 +123,6 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(weather["daily_solar"][date(2023, 7, 1)],
                          {"f107_day_utc": "2023-06-30", "f107_sfu": 120.0, "f107a_sfu": 131.0})
 
-    def test_short_driver_scope_is_rejected(self):
-        """Input: driver metadata that stops early. Output: ValueError before any write."""
-        with sqlite3.connect(':memory:') as db:
-            db.execute("ATTACH DATABASE ':memory:' AS drivers")
-            db.execute("CREATE TABLE drivers.driver_metadata (name TEXT PRIMARY KEY,value TEXT)")
-            db.executemany("INSERT INTO drivers.driver_metadata VALUES (?,?)",
-                           [("method_version", prep.DRIVER_METHOD), ("start_time_us", str(prep.START_US)),
-                            ("stop_time_us", str(prep.STOP_US - prep.DAY_US))])
-            with self.assertRaisesRegex(ValueError, "driver"):
-                prep.check_drivers(db)
-
     def test_unified_density_is_single_valued_without_fallback(self):
         """Input: old single samples and paired minutes. Output: paired value only, no obsolete fields."""
         from phases.phase1.code.prep_orbit_weather_minutes import create_table

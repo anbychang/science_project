@@ -74,7 +74,10 @@ def build_storm_windows(output=OUTPUT, phase1=PHASE1):
             metadata = dict(db.execute("SELECT name,value FROM minute.feature_metadata"))
             if metadata.get("method_version") != PHASE1_METHOD:
                 raise ValueError("Unsupported Phase 1 minute method.")
-            check_minute_clock(db, "minute", START_US, STOP_US, MINUTE_US)
+            clock = db.execute("SELECT count(*),min(minute_time_us),max(minute_time_us) "
+                               "FROM minute.swarm_a_minute_features").fetchone()
+            if tuple(clock) != ((STOP_US - START_US) // MINUTE_US, START_US, STOP_US - MINUTE_US):
+                raise ValueError("Phase 1 minute clock differs from the expected scope.")
             create_tables(db)
             insert_windows(db)
             db.executemany("INSERT INTO analysis_metadata VALUES (?,?)", (
@@ -94,14 +97,6 @@ def build_storm_windows(output=OUTPUT, phase1=PHASE1):
         temporary.unlink(missing_ok=True)
     return {"events": EVENT_COUNT}
 
-
-def check_minute_clock(db, alias, start_us, stop_us, minute_us):
-    """Input: attached Phase 1 alias and expected scope. Output: reject another minute clock."""
-    count, first, last = db.execute(
-        f"SELECT count(*),min(minute_time_us),max(minute_time_us) FROM {alias}.swarm_a_minute_features"
-    ).fetchone()
-    if (count, first, last) != ((stop_us - start_us) // minute_us, start_us, stop_us - minute_us):
-        raise ValueError("Phase 1 minute clock differs from the expected scope.")
 
 
 def main():
