@@ -124,13 +124,13 @@ class EnvironmentTests(unittest.TestCase):
                          {"f107_day_utc": "2023-06-30", "f107_sfu": 120.0, "f107a_sfu": 131.0})
 
     def test_unified_density_is_single_valued_without_fallback(self):
-        """Input: old single samples and paired minutes. Output: paired value only, no obsolete fields."""
+        """Input: orbit/weather and paired minutes. Output: paired value only, no obsolete fields."""
         from phases.phase1.code.prep_orbit_weather_minutes import create_table
         with tempfile.TemporaryDirectory() as folder:
             base,env,out=[Path(folder)/name for name in ['base.sqlite','env.sqlite','out.sqlite']]
             with closing(sqlite3.connect(base)) as db, db:
                 create_table(db)
-                db.executemany("INSERT INTO swarm_a_minute_features (minute_time_us,usable,rho_l2_kg_m3) VALUES (?,0,999)",
+                db.executemany("INSERT INTO swarm_a_minute_features (minute_time_us,usable) VALUES (?,0)",
                                [(prep.START_US,),(prep.START_US+prep.MINUTE_US,)])
             with closing(sqlite3.connect(env)) as db, db:
                 prep.create_tables(db)

@@ -1,18 +1,17 @@
 """Calculate ten-second mean orbital features from Phase 0 POD."""
 
 import argparse
+import os
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
 from math import isfinite, tau
-from os import replace
 from pathlib import Path
 
 from phases.phase0.code.calculation.pod.calc_pod_itrf_to_gcrf import itrf_states_to_gcrf
 from phases.phase1.code.calc_mean_orbit import calculate_mean_orbital_elements
 
 TABLE = "swarm_a_mean_features"
-CACHE_METHOD = "orekit_brouwer_lyddane_j2_to_j5_m2_0_v3"
 MEAN_FIELDS = (
     "mean_semi_major_axis_m", "mean_eccentricity", "mean_inclination_rad",
     "mean_longitude_rad", "mean_eccentric_longitude_rad", "mean_true_longitude_rad",
@@ -24,7 +23,7 @@ MEAN_FIELDS = (
     "mean_vx_m_s", "mean_vy_m_s", "mean_vz_m_s",
 )
 RAW = Path("phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite")
-BOUNDS = (1688169600000000, 1782864000000000)
+START_US, STOP_US = 1688169600000000, 1782864000000000
 
 
 def state_from_row(row):
@@ -35,16 +34,6 @@ def state_from_row(row):
         "position_m": row[1:4],
         "velocity_m_s": row[4:7],
     }
-
-
-def cached_elements(row):
-    """Input: raw row with optional cached state and mean fields. Output: matching mean values or None."""
-    if len(row) == 7 or tuple(row[1:7]) != tuple(row[7:13]):
-        return None
-    values = row[13:13 + len(MEAN_FIELDS)]
-    if not valid_mean_values(values):
-        return None
-    return dict(zip(MEAN_FIELDS, values))
 
 
 def valid_mean_values(values):
@@ -80,13 +69,12 @@ def validate_mean_payload(output, bounds):
 
 def calculate_batch(rows):
     """Input: [ten-second POD row, ...]. Output: [(POD, mean fields, u, usable), ...]."""
-    prepared = [(row, cached_elements(row)) for row in rows]
-    missing = [row for row, cached in prepared
-               if cached is None and all(isfinite(value) for value in row[1:7])]
-    converted = iter(itrf_states_to_gcrf([state_from_row(row) for row in missing])) if missing else iter(())
+    finite = [row for row in rows if all(isfinite(value) for value in row[1:7])]
+    converted = iter(itrf_states_to_gcrf([state_from_row(row) for row in finite])) if finite else iter(())
     results = []
-    for row, elements in prepared:
-        if elements is None and all(isfinite(value) for value in row[1:7]):
+    for row in rows:
+        elements = None
+        if all(isfinite(value) for value in row[1:7]):
             try:
                 elements = calculate_mean_orbital_elements(next(converted))
             except ValueError:
@@ -99,54 +87,6 @@ def calculate_batch(rows):
         results.append((*row[:7], "GCRF" if elements else None,
                         *values, u_rad, int(elements is not None)))
     return results
-
-
-def source_rows(output, bounds, use_cache):
-    """Input: attached SQLite connection, time bounds, cache choice. Output: POD row cursor."""
-    raw_fields = "r.time_us, r.x_m, r.y_m, r.z_m, r.vx_m_s, r.vy_m_s, r.vz_m_s"
-    if use_cache:
-        cached_fields = ", ".join(f"m.{field}" for field in MEAN_FIELDS)
-        return output.execute(f"""
-            SELECT {raw_fields}, c.x_m, c.y_m, c.z_m,
-                   c.vx_m_s, c.vy_m_s, c.vz_m_s, {cached_fields}
-            FROM raw.swarm_a_states AS r
-            LEFT JOIN cache.swarm_a_states AS c ON c.time_us=r.time_us
-            LEFT JOIN cache.swarm_a_mean_orbit_elements_v1 AS m ON m.time_us=r.time_us
-            WHERE r.time_us >= ? AND r.time_us < ? ORDER BY r.time_us
-        """, bounds)
-    return output.execute(f"""
-        SELECT {raw_fields} FROM raw.swarm_a_states AS r
-        WHERE r.time_us >= ? AND r.time_us < ? ORDER BY r.time_us
-    """, bounds)
-
-
-def check_output_path(target_path, source_paths):
-    """Input: output Path and [source Path, ...]. Output: reject input-file replacement."""
-    for source in source_paths:
-        if target_path.exists() and source.exists() and target_path.samefile(source):
-            raise ValueError(f"Output must differ from input: {source}")
-
-
-def attach_mean_sources(output, raw_path, cache_path):
-    """Input: output connection and raw/cache paths. Output: attached read-only sources, cache choice."""
-    raw_uri = raw_path.resolve().as_uri() + "?mode=ro"
-    output.execute("ATTACH DATABASE ? AS raw", (raw_uri,))
-    if cache_path is None or not Path(cache_path).is_file():
-        return False
-    cache_uri = Path(cache_path).resolve().as_uri() + "?mode=ro"
-    try:
-        output.execute("ATTACH DATABASE ? AS cache", (cache_uri,))
-        method = output.execute(
-            "SELECT value FROM cache.metadata WHERE name='mean_orbit_elements_algorithm'"
-        ).fetchone()
-        if method is not None and method[0] == CACHE_METHOD:
-            fields = ", ".join(f"m.{field}" for field in MEAN_FIELDS)
-            output.execute(f"SELECT c.time_us,c.x_m,c.y_m,c.z_m,c.vx_m_s,c.vy_m_s,c.vz_m_s,{fields} "
-                           "FROM cache.swarm_a_states c JOIN cache.swarm_a_mean_orbit_elements_v1 m "
-                           "ON m.time_us=c.time_us LIMIT 0")
-    except sqlite3.DatabaseError as error:
-        raise ValueError("Unreadable mean cache/schema; rebuild without this cache.") from error
-    return method is not None and method[0] == CACHE_METHOD
 
 
 def write_mean_rows(output, rows):
@@ -162,44 +102,47 @@ def write_mean_rows(output, rows):
     fields = ("time_us", "x_m", "y_m", "z_m", "vx_m_s", "vy_m_s", "vz_m_s",
               "mean_frame", *MEAN_FIELDS, "u_rad", "usable")
     insert = f"INSERT INTO {TABLE} ({', '.join(fields)}) VALUES ({', '.join('?' for _ in fields)})"
-    count = 0
+    count = unusable = 0
     while batch := rows.fetchmany(2000):
-        output.executemany(insert, calculate_batch(batch))
+        results = calculate_batch(batch)
+        output.executemany(insert, results)
         output.commit()
         count += len(batch)
+        unusable += sum(1 for row in results if row[-1] == 0)
         if count % 100_000 < len(batch):
             print(f"mean rows: {count}", flush=True)
-    return count
+    return {"mean_rows": count, "unusable_rows": unusable}
 
 
-def build_mean_features(raw_path, target_path, bounds, cache_path=None):
-    """Input: Phase 0 SQLite, output, [start_us, stop_us), optional cache. Output: checked SQLite."""
+def build_mean_features(raw_path, target_path, bounds):
+    """Input: Phase 0 SQLite, new output, [start_us, stop_us). Output: {mean_rows, unusable_rows}."""
     raw_path = Path(raw_path)
     target_path = Path(target_path)
     if not raw_path.is_file():
         raise FileNotFoundError(raw_path)
-    sources = [raw_path] + ([Path(cache_path)] if cache_path is not None else [])
-    check_output_path(target_path, sources)
+    if target_path.exists():
+        raise FileExistsError(target_path)
     target_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = target_path.with_name(target_path.name + ".building")
     temporary.touch(exist_ok=False)
     try:
         with closing(sqlite3.connect(temporary, uri=True)) as output:
-            use_cache = attach_mean_sources(output, raw_path, cache_path)
-            source = source_rows(output, bounds, use_cache)
-            count = write_mean_rows(output, source)
+            output.execute("ATTACH DATABASE ? AS raw", (raw_path.resolve().as_uri() + "?mode=ro",))
+            rows = output.execute("""SELECT time_us, x_m, y_m, z_m, vx_m_s, vy_m_s, vz_m_s
+                FROM raw.swarm_a_states WHERE time_us >= ? AND time_us < ? ORDER BY time_us""", bounds)
+            counts = write_mean_rows(output, rows)
             expected = output.execute(
                 "SELECT count(*) FROM raw.swarm_a_states WHERE time_us >= ? AND time_us < ?",
                 bounds,
             ).fetchone()[0]
-            if count == 0 or count != expected:
-                raise ValueError(f"Incomplete mean features: {count}/{expected}")
+            if counts["mean_rows"] == 0 or counts["mean_rows"] != expected:
+                raise ValueError(f"Incomplete mean features: {counts['mean_rows']}/{expected}")
             if output.execute("PRAGMA main.quick_check").fetchone()[0] != "ok":
                 raise ValueError("Mean features failed SQLite quick_check.")
-        replace(temporary, target_path)
+        os.rename(temporary, target_path)
     finally:
         temporary.unlink(missing_ok=True)
-    return count
+    return counts
 
 
 def main():
@@ -209,7 +152,7 @@ def main():
     output = parser.parse_args().output
     if output.exists():
         raise FileExistsError(output)
-    print(build_mean_features(RAW, output, BOUNDS))
+    print(build_mean_features(RAW, output, (START_US, STOP_US)))
 
 
 if __name__ == "__main__":

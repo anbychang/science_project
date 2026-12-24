@@ -47,6 +47,8 @@ Phase 0 原始庫 + Phase 0 驅動庫（SME／GFZ ap／F10.7）
 .\.orekitvenv\Scripts\python.exe -B -m phases.phase1.code.prep_orbit_mean_10s --output NEW_MEAN.sqlite
 ```
 
+完成後印出 mean 筆數，以及 Orekit 算不出而標成 `usable=0` 的筆數。
+
 `--environment OLD_CACHE.sqlite` 可明確重用已驗證的配對快取；本次合併使用此方式，不重算模型。快取也不對下游交付。
 
 ## 重建驗證

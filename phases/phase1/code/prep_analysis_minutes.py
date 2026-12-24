@@ -12,19 +12,15 @@ from pathlib import Path
 from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density, sample_drivers
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import msis_weather
-from phases.phase1.code.prep_orbit_weather_minutes import POD_FIELDS, WEATHER_FIELDS, build_minute_features
+from phases.phase1.code.prep_orbit_mean_10s import RAW, START_US, STOP_US
+from phases.phase1.code.prep_orbit_weather_minutes import DAY_US, FIELDS, MINUTE_US, build_minute_features
 
-START_US, STOP_US = 1688169600000000, 1782864000000000
-DAY_US = 86_400_000_000
-MINUTE_US = 60_000_000
 METHOD = "phase1_minute_environment_3y_v1"
-RAW = Path("phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite")
 DRIVERS = Path("phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite")
 DRIVER_METHOD = "phase0_model_drivers_v1"
 MEAN = Path("phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite")
 OUTPUT = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
 UNIFIED_METHOD = "phase1_unified_paired_minutes_3y_v2"
-BASE_FIELDS = ("minute_time_us",*POD_FIELDS,"sym_h_nt","ae_nt",*WEATHER_FIELDS)
 PAIRED_FIELDS = ("sme_nt","rho_l2_kg_m3","rho_msis_kg_m3","l2_sample_count","paired_sample_count")
 
 
@@ -140,105 +136,92 @@ def verify_environment(db, table="minute_environment"):
     return {"minute_rows":count}
 
 
-def build_environment(output, raw=RAW, drivers=DRIVERS):
-    """Input: Phase 0 raw and driver SQLite, unused output path. Output: checked new minute SQLite."""
+def publish(output, sources, build):
+    """Input: unused path, {alias: SQLite path}, build(db, hashes). Output: build result after rename."""
     output = Path(output)
     if output.exists():
         raise FileExistsError(output)
-    sources = {"raw":Path(raw),"drivers":Path(drivers)}
+    sources = {alias: Path(path) for alias, path in sources.items()}
     for path in sources.values():
         if not path.is_file():
             raise FileNotFoundError(path)
-    hashes = {name:sha256_file(path) for name,path in sources.items()}
-    output.parent.mkdir(parents=True,exist_ok=True)
-    handle,name = tempfile.mkstemp(prefix=output.stem+".",suffix=".building",dir=output.parent)
+    hashes = {alias: sha256_file(path) for alias, path in sources.items()}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(prefix=output.stem+".", suffix=".building", dir=output.parent)
     os.close(handle)
     temporary = Path(name)
     try:
-        with closing(sqlite3.connect(temporary,uri=True)) as db:
-            db.row_factory = sqlite3.Row
-            for alias,path in sources.items():
-                db.execute(f"ATTACH DATABASE ? AS {alias}",(path.resolve().as_uri()+"?mode=ro",))
-            check_drivers(db)
-            create_tables(db)
-            insert_sme(db)
-            insert_density(db,load_weather(db))
-            counts = verify_environment(db)
-            metadata = {"method_version":METHOD,"scope_utc":"[2023-07-01,2026-07-01)",
-                        "density_support":"[minute-30s,minute+30s);native_L2_MSIS_pairs",
-                        "weather":"existing_completed_Ap_slot_previous_daily_Ap;centered_F107A;missing_history_not_filled"}
-            metadata.update({name+"_sha256":value for name,value in hashes.items()})
-            db.executemany("INSERT INTO environment_metadata VALUES (?,?)",metadata.items())
+        with closing(sqlite3.connect(temporary, uri=True)) as db:
+            for alias, path in sources.items():
+                db.execute(f"ATTACH DATABASE ? AS {alias}", (path.resolve().as_uri()+"?mode=ro",))
+            result = build(db, hashes)
             db.commit()
-        if any(sha256_file(path)!=hashes[name] for name,path in sources.items()):
-            raise ValueError("A source changed during environment preparation.")
+        if any(sha256_file(path) != hashes[alias] for alias, path in sources.items()):
+            raise ValueError("A source SQLite changed during the build.")
         if output.exists():
             raise FileExistsError(output)
-        os.rename(temporary,output)
+        os.rename(temporary, output)
     finally:
         temporary.unlink(missing_ok=True)
-    return counts
+    return result
+
+
+def build_environment(output, raw=RAW, drivers=DRIVERS):
+    """Input: Phase 0 raw and driver SQLite, unused output path. Output: checked new minute SQLite."""
+    def build(db, hashes):
+        db.row_factory = sqlite3.Row
+        check_drivers(db)
+        create_tables(db)
+        insert_sme(db)
+        insert_density(db, load_weather(db))
+        counts = verify_environment(db)
+        metadata = {"method_version":METHOD,"scope_utc":"[2023-07-01,2026-07-01)",
+                    "density_support":"[minute-30s,minute+30s);native_L2_MSIS_pairs",
+                    "weather":"existing_completed_Ap_slot_previous_daily_Ap;centered_F107A;missing_history_not_filled"}
+        metadata.update({name+"_sha256":value for name,value in hashes.items()})
+        db.executemany("INSERT INTO environment_metadata VALUES (?,?)",metadata.items())
+        return counts
+    return publish(output, {"raw":raw,"drivers":drivers}, build)
 
 
 def unified_query():
     """Input: attached base/environment SQLite. Output: one value per unified minute field."""
-    fields=[f"b.{field}" for field in BASE_FIELDS]+[f"e.{field}" for field in PAIRED_FIELDS]
+    fields=[f"b.{field}" for field in FIELDS]+[f"e.{field}" for field in PAIRED_FIELDS]
     return ("SELECT "+",".join(fields)+" FROM base.swarm_a_minute_features b "
             "JOIN environment.minute_environment e USING(minute_time_us)")
 
 
 def build_features(output, base, environment):
     """Input: prepared orbit/weather and paired minutes, new path. Output: one verified feature table."""
-    output,base,environment=map(Path,(output,base,environment))
-    if output.exists():
-        raise FileExistsError(output)
-    for path in (base,environment):
-        if not path.is_file():
-            raise FileNotFoundError(path)
-    hashes={"base":sha256_file(base),"environment":sha256_file(environment)}
-    output.parent.mkdir(parents=True,exist_ok=True)
-    handle,name=tempfile.mkstemp(prefix=output.stem+".",suffix=".building",dir=output.parent)
-    os.close(handle)
-    temporary=Path(name)
-    try:
-        with closing(sqlite3.connect(temporary,uri=True)) as db:
-            for alias,path in [("base",base),("environment",environment)]:
-                db.execute(f"ATTACH DATABASE ? AS {alias}",(path.resolve().as_uri()+"?mode=ro",))
-            metadata=dict(db.execute("SELECT name,value FROM environment.environment_metadata"))
-            if metadata.get("method_version")!=METHOD:
-                raise ValueError("Unsupported paired minute source.")
-            columns=[]
-            for field in (*BASE_FIELDS,*PAIRED_FIELDS):
-                kind=("TEXT" if field.endswith('_frame') else "INTEGER"
-                      if field in ['minute_time_us','usable','l2_sample_count','paired_sample_count'] else "REAL")
-                columns.append(field+" "+kind+(" PRIMARY KEY" if field=='minute_time_us' else ""))
-            db.execute("CREATE TABLE swarm_a_minute_features ("+",".join(columns)+")")
-            db.execute("INSERT INTO swarm_a_minute_features "+unified_query()+" ORDER BY b.minute_time_us")
-            count,first,last=db.execute("SELECT count(*),min(minute_time_us),max(minute_time_us) FROM swarm_a_minute_features").fetchone()
-            if (count,first,last)!=((STOP_US-START_US)//MINUTE_US,START_US,STOP_US-MINUTE_US):
-                raise ValueError("Incomplete unified minute clock.")
-            actual="SELECT * FROM swarm_a_minute_features"
-            expected=unified_query()
-            for left,right in [(actual,expected),(expected,actual)]:
-                if db.execute("SELECT * FROM ("+left+" EXCEPT "+right+") LIMIT 1").fetchone():
-                    raise ValueError("Unified minute payload changed.")
-            verify_environment(db,"swarm_a_minute_features")
-            if db.execute("PRAGMA main.integrity_check").fetchone()[0]!='ok':
-                raise ValueError("Unified SQLite integrity failed.")
-            metadata['model_method_version']=metadata['method_version']
-            metadata['method_version']=UNIFIED_METHOD
-            metadata.update({key+'_sha256':value for key,value in hashes.items()})
-            db.execute("CREATE TABLE feature_metadata (name TEXT PRIMARY KEY,value TEXT NOT NULL)")
-            db.executemany("INSERT INTO feature_metadata VALUES (?,?)",metadata.items())
-            db.commit()
-        if hashes!={"base":sha256_file(base),"environment":sha256_file(environment)}:
-            raise ValueError("A minute source changed during unification.")
-        if output.exists():
-            raise FileExistsError(output)
-        os.rename(temporary,output)
-    finally:
-        temporary.unlink(missing_ok=True)
-    return {"minute_rows":count,"columns":len(columns)}
+    def build(db, hashes):
+        metadata=dict(db.execute("SELECT name,value FROM environment.environment_metadata"))
+        if metadata.get("method_version")!=METHOD:
+            raise ValueError("Unsupported paired minute source.")
+        columns=[]
+        for field in (*FIELDS,*PAIRED_FIELDS):
+            kind=("TEXT" if field.endswith('_frame') else "INTEGER"
+                  if field in ['minute_time_us','usable','l2_sample_count','paired_sample_count'] else "REAL")
+            columns.append(field+" "+kind+(" PRIMARY KEY" if field=='minute_time_us' else ""))
+        db.execute("CREATE TABLE swarm_a_minute_features ("+",".join(columns)+")")
+        db.execute("INSERT INTO swarm_a_minute_features "+unified_query()+" ORDER BY b.minute_time_us")
+        count,first,last=db.execute("SELECT count(*),min(minute_time_us),max(minute_time_us) FROM swarm_a_minute_features").fetchone()
+        if (count,first,last)!=((STOP_US-START_US)//MINUTE_US,START_US,STOP_US-MINUTE_US):
+            raise ValueError("Incomplete unified minute clock.")
+        actual="SELECT * FROM swarm_a_minute_features"
+        expected=unified_query()
+        for left,right in [(actual,expected),(expected,actual)]:
+            if db.execute("SELECT * FROM ("+left+" EXCEPT "+right+") LIMIT 1").fetchone():
+                raise ValueError("Unified minute payload changed.")
+        verify_environment(db,"swarm_a_minute_features")
+        if db.execute("PRAGMA main.integrity_check").fetchone()[0]!='ok':
+            raise ValueError("Unified SQLite integrity failed.")
+        metadata['model_method_version']=metadata['method_version']
+        metadata['method_version']=UNIFIED_METHOD
+        metadata.update({key+'_sha256':value for key,value in hashes.items()})
+        db.execute("CREATE TABLE feature_metadata (name TEXT PRIMARY KEY,value TEXT NOT NULL)")
+        db.executemany("INSERT INTO feature_metadata VALUES (?,?)",metadata.items())
+        return {"minute_rows":count,"columns":len(columns)}
+    return publish(output, {"base":base,"environment":environment}, build)
 
 
 def main():

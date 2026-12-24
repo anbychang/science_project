@@ -1,16 +1,11 @@
-"""Build one-minute features from ten-second mean orbit and Phase 0 data."""
+"""Build one-minute orbit and weather rows from ten-second mean orbit and Phase 0 data."""
 
+import os
 import sqlite3
 from contextlib import closing
-from os import replace
 from pathlib import Path
 
-from phases.phase1.code.prep_orbit_mean_10s import (
-    MEAN_FIELDS,
-    build_mean_features,
-    check_output_path,
-    validate_mean_payload,
-)
+from phases.phase1.code.prep_orbit_mean_10s import MEAN_FIELDS, validate_mean_payload
 
 TABLE = "swarm_a_minute_features"
 MINUTE_US = 60_000_000
@@ -21,21 +16,19 @@ POD_FIELDS = ("pod_frame", "x_m", "y_m", "z_m", "vx_m_s", "vy_m_s", "vz_m_s",
 WEATHER_FIELDS = ("f107_sfu", "f107a_sfu", "f107a_last81_sfu", "ap_daily",
                   "ap_now", "ap_3h", "ap_6h", "ap_9h", "ap_12_to_33h_avg",
                   "ap_36_to_57h_avg")
-DENSITY_FIELDS = ("latitude_deg", "longitude_deg", "altitude_m",
-                  "rho_l2_kg_m3", "rho_l2_orbitmean_kg_m3")
+FIELDS = ("minute_time_us", *POD_FIELDS, "sym_h_nt", "ae_nt", *WEATHER_FIELDS)
 
 
 def create_table(output):
-    """Input: output SQLite connection. Output: empty 51-column minute table."""
+    """Input: output SQLite connection. Output: empty 46-column orbit and weather table."""
     pod_types = ", ".join(
         f"{field} {'TEXT' if field.endswith('_frame') else 'INTEGER' if field == 'usable' else 'REAL'}"
         for field in POD_FIELDS
     )
     weather_types = ", ".join(f"{field} REAL" for field in WEATHER_FIELDS)
-    density_types = ", ".join(f"{field} REAL" for field in DENSITY_FIELDS)
     output.execute(f"""CREATE TABLE {TABLE} (
         minute_time_us INTEGER PRIMARY KEY, {pod_types},
-        sym_h_nt REAL, ae_nt REAL, {weather_types}, {density_types}
+        sym_h_nt REAL, ae_nt REAL, {weather_types}
     )""")
 
 
@@ -44,7 +37,6 @@ def minute_query():
     pod_values = ", ".join("COALESCE(p.usable,0)" if field == "usable" else f"p.{field}"
                            for field in POD_FIELDS)
     weather_values = ", ".join(f"w.{field}" for field in WEATHER_FIELDS)
-    density_values = ", ".join(f"d.{field}" for field in DENSITY_FIELDS)
     return f"""WITH RECURSIVE minutes(minute_time_us) AS (
             SELECT :start_us UNION ALL SELECT minute_time_us+{MINUTE_US}
             FROM minutes WHERE minute_time_us+{MINUTE_US}<:stop_us
@@ -54,27 +46,14 @@ def minute_query():
             FROM mean.swarm_a_mean_features
             WHERE time_us >= :start_us AND time_us < :stop_us
             GROUP BY minute_time_us
-        ), density_choice AS (
-            SELECT t.minute_time_us, d.time_us,
-                   ROW_NUMBER() OVER (
-                       PARTITION BY t.minute_time_us
-                       ORDER BY ABS(d.time_us-COALESCE(c.time_us,t.minute_time_us)), d.time_us
-                   ) AS rank
-            FROM minutes AS t
-            LEFT JOIN chosen AS c ON c.minute_time_us=t.minute_time_us
-            LEFT JOIN raw.swarm_a_density AS d
-              ON d.time_us >= t.minute_time_us AND d.time_us < t.minute_time_us + {MINUTE_US}
         )
-        SELECT t.minute_time_us, {pod_values}, g.sym_h_nt, g.ae_nt,
-               {weather_values}, {density_values}
+        SELECT t.minute_time_us, {pod_values}, g.sym_h_nt, g.ae_nt, {weather_values}
         FROM minutes AS t
         LEFT JOIN chosen AS c ON c.minute_time_us=t.minute_time_us
         LEFT JOIN mean.swarm_a_mean_features AS p ON p.time_us = c.time_us
         LEFT JOIN raw.geomagnetic AS g ON g.time_us = t.minute_time_us
         LEFT JOIN raw.space_weather AS w
           ON w.time_us = (t.minute_time_us / {WEATHER_SLOT_US}) * {WEATHER_SLOT_US}
-        LEFT JOIN density_choice AS dc ON dc.minute_time_us = t.minute_time_us AND dc.rank = 1
-        LEFT JOIN raw.swarm_a_density AS d ON d.time_us = dc.time_us
     """
 
 
@@ -106,8 +85,7 @@ def validate_minute_pair(output, bounds):
     expected = (bounds[1]-bounds[0]) // MINUTE_US
     if count != expected:
         raise ValueError(f"Incomplete minute features: {count}/{expected}")
-    fields = ("minute_time_us", *POD_FIELDS, "sym_h_nt", "ae_nt", *WEATHER_FIELDS, *DENSITY_FIELDS)
-    actual = f"SELECT {', '.join(fields)} FROM {TABLE} "
+    actual = f"SELECT {', '.join(FIELDS)} FROM {TABLE} "
     actual += "WHERE minute_time_us>=:start_us AND minute_time_us<:stop_us"
     query = "SELECT * FROM (" + minute_query() + ") EXCEPT " + actual + " LIMIT 1"
     for parameters in daily_bounds(bounds):
@@ -148,7 +126,8 @@ def build_minute_features(mean_path, raw_path, target_path, bounds):
     for source in (mean_path, raw_path):
         if not source.is_file():
             raise FileNotFoundError(source)
-    check_output_path(target_path, [mean_path, raw_path])
+    if target_path.exists():
+        raise FileExistsError(target_path)
     target_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = target_path.with_name(target_path.name + ".building")
     temporary.touch(exist_ok=False)
@@ -162,7 +141,7 @@ def build_minute_features(mean_path, raw_path, target_path, bounds):
             count = insert_minutes(output, bounds)
             validate_minute_pair(output, bounds)
             output.commit()
-        replace(temporary, target_path)
+        os.rename(temporary, target_path)
     finally:
         temporary.unlink(missing_ok=True)
     return count

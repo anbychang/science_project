@@ -10,6 +10,7 @@
 - 不重建：Anby 於 2026-12-24 決定不重建正式 Phase 1–4 庫。輸入已證明相同，現有庫仍是正式交付。正式 Phase 1 庫的 metadata 仍記錄建庫當時的三個檔案指紋（SME manifest、GFZ ap、`SW-All.csv`），不記驅動庫指紋。
 - 已移除 `prep_orbit_weather_minutes` 的舊發布入口（`publish_features` 與 `main`），它會覆寫十秒 mean 庫。mean 改由 `prep_orbit_mean_10s --output NEW_MEAN.sqlite` 重建，輸出檔已存在時拒絕執行。
 - Phase 0–1 疑點審查（2026-12-24）：Anby 決定資料與程式都不改，只記錄。資料疑點（AE 為即時速報值、SME 有 214 分鐘為 0、一段 L2／MSIS 比值異常、DNSAPOD 缺口）都不在 25 場磁暴窗口內。各項處理方式見 [ISSUE](../ISSUE.md)；時間窗與邊界缺口寫進 [Phase 1 交接規格](../phases/phase1/docs/sqlite_handoff.md#各欄的時間窗)。
+- Phase 1 程式整理（2026-12-24）：分鐘中間表不再計算最後會丟掉的 5 個舊密度欄；移除十秒 mean 的舊快取分支；兩個 mean 與分鐘建庫函式都拒絕覆寫既有檔；mean 建庫回報 Orekit 失敗筆數；兩個發布流程共用 `publish`。程式少 94 行，測試 237 項通過。用新程式重建 4 天（2023-07-01、2024-05-10、2025-01-01、2026-06-30），46 欄都與正式分鐘表相同。正式庫未改。
 - 未處理：建庫依資料夾選檔（`[open]`）、POD 與 Kyoto 地磁沒有 manifest。
 
 ## 三年 Phase 0–3 唯讀複查

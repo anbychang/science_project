@@ -9,9 +9,11 @@ from unittest.mock import Mock
 
 from phases.phase1.code import prep_orbit_weather_minutes
 from phases.phase1.code.prep_orbit_weather_minutes import (
-    DENSITY_FIELDS, POD_FIELDS, TABLE, WEATHER_FIELDS, build_minute_features,
+    POD_FIELDS, TABLE, WEATHER_FIELDS, build_minute_features,
 )
 from phases.phase1.code.prep_orbit_mean_10s import MEAN_FIELDS
+
+DENSITY_FIELDS = ("latitude_deg", "longitude_deg", "altitude_m", "rho_l2_kg_m3", "rho_l2_orbitmean_kg_m3")
 
 
 def create_sources(folder, pod_rows):
@@ -67,12 +69,12 @@ class MinuteFeaturesTest(unittest.TestCase):
             with closing(sqlite3.connect(target)) as db:
                 columns = {row[1] for row in db.execute(f"PRAGMA table_info({TABLE})")}
                 rows = list(db.execute(f"SELECT minute_time_us, x_m, usable, sym_h_nt, "
-                                       f"f107_sfu, latitude_deg FROM {TABLE} ORDER BY minute_time_us"))
+                                       f"f107_sfu FROM {TABLE} ORDER BY minute_time_us"))
             self.assertEqual(count, 2)
-            self.assertEqual(len(columns), 51)
-            self.assertFalse({"pod_time_us", "weather_time_us", "density_time_us"} & columns)
-            self.assertEqual(rows, [(0, 15, 1, -10, 100, 1),
-                                    (60_000_000, 62, 0, None, 100, 3)])
+            self.assertEqual(len(columns), 46)
+            self.assertFalse({"pod_time_us", "weather_time_us", "latitude_deg", "rho_l2_kg_m3"} & columns)
+            self.assertEqual(rows, [(0, 15, 1, -10, 100),
+                                    (60_000_000, 62, 0, None, 100)])
 
     def test_missing_pod_minute_retains_environment_without_filling_orbit(self):
         """Input: POD gap and missing weather slot. Output: continuous clock with separate nulls."""
@@ -87,17 +89,17 @@ class MinuteFeaturesTest(unittest.TestCase):
             self.assertEqual(build_minute_features(mean, raw, target,
                                                  (10_740_000_000, 10_920_000_000)), 3)
             with closing(sqlite3.connect(target)) as db:
-                rows = db.execute(f"SELECT minute_time_us, f107_sfu, rho_l2_kg_m3 FROM {TABLE} "
+                rows = db.execute(f"SELECT minute_time_us, f107_sfu FROM {TABLE} "
                                   "ORDER BY minute_time_us").fetchall()
                 missing = db.execute(f"SELECT x_m, mean_frame, usable FROM {TABLE} "
                                      "WHERE minute_time_us=10800000000").fetchone()
-            self.assertEqual(rows, [(10_740_000_000, 100, None),
-                                    (10_800_000_000, None, 1e-12),
-                                    (10_860_000_000, None, None)])
+            self.assertEqual(rows, [(10_740_000_000, 100),
+                                    (10_800_000_000, None),
+                                    (10_860_000_000, None)])
             self.assertEqual(missing, (None, None, 0))
 
-    def test_stale_mean_cannot_replace_existing_output(self):
-        """Input: missing key, shifted key, or changed POD in mean. Output: old output preserved."""
+    def test_stale_mean_is_rejected(self):
+        """Input: missing key, shifted key, or changed POD in mean. Output: no output, raw unchanged."""
         for change in ("DELETE FROM swarm_a_mean_features WHERE time_us=20000000",
                        "UPDATE swarm_a_mean_features SET time_us=30000000 WHERE time_us=20000000",
                        "UPDATE swarm_a_mean_features SET x_m=999 WHERE time_us=20000000"):
@@ -107,22 +109,21 @@ class MinuteFeaturesTest(unittest.TestCase):
                     db.execute(change)
                     db.commit()
                 target = Path(folder) / "minute.sqlite"
-                target.write_bytes(b"previous output")
                 raw_before = raw.read_bytes()
                 with self.assertRaisesRegex(ValueError, "do not match Phase 0"):
                     build_minute_features(mean, raw, target, (0, 60_000_000))
-                self.assertEqual(target.read_bytes(), b"previous output")
+                self.assertFalse(target.exists())
                 self.assertEqual(raw.read_bytes(), raw_before)
                 self.assertFalse(target.with_suffix(".sqlite.building").exists())
 
-    def test_output_cannot_replace_either_input(self):
-        """Input: output aliases raw or mean. Output: rejection before either file changes."""
+    def test_existing_output_is_refused(self):
+        """Input: output is an existing file such as raw or mean. Output: rejection, file unchanged."""
         with tempfile.TemporaryDirectory() as folder:
             mean, raw = create_sources(folder, [(10_000_000, 1, 1)])
             for target in (mean, raw):
                 with self.subTest(target=target):
                     before = target.read_bytes()
-                    with self.assertRaisesRegex(ValueError, "Output must differ"):
+                    with self.assertRaises(FileExistsError):
                         build_minute_features(mean, raw, target, (0, 60_000_000))
                     self.assertEqual(target.read_bytes(), before)
 

@@ -35,8 +35,6 @@
 | [later] | 地磁檔有重疊區間。重疊處版本不同時建庫失敗，不能用新版取代舊版。 | 現有檔案沒有衝突。 | 需要更新版本（例如重抓 AE）時，先定義版本優先規則。 |
 | [later] | schema 允許 `f107a_last81_sfu` 為 NULL，但 loader 遇到空值會失敗，實際存不出 NULL。 | 三年資料沒有空值。 | 另立 Phase 0 版本時統一兩邊的規則。 |
 | [later] | `verify_environment` 寫死每分鐘最多 2 筆密度。 | DNSAPOD 取樣間隔是 30 秒，目前成立。 | 改用其他密度來源前，改成依取樣間隔檢查。 |
-| [later] | `calculate_batch` 在 Orekit 轉換失敗時把該筆標成 `usable=0`，不計數。 | 三年 9,469,438 筆全部 `usable=1`。 | 重建 mean 時，改成回報失敗筆數。 |
 | [later] | `load_dnsapod` 用 cdflib 的私有屬性 `_f.close()` 關檔。 | 目前的 cdflib 版本可用。 | 升級 cdflib 前改用公開介面。 |
-| [later] | base 分鐘表計算 `density_choice` 和全表比對，結果最後全部丟掉；`build_mean_features` 的 `cache_path` 分支只有測試使用。 | 不影響輸出。 | 下次修改 Phase 1 建庫程式時一起移除。 |
 | [later] | 本機沒有 `ruff` executable。 | unittest 與 `compileall` 可驗證目前行為；不為 lint 新增臨時依賴。 | 開發環境明確安裝並固定 Ruff 版本。 |
 | [later] | `quality_flags` 目前只適合 P1.6 feature-missing token。 | 若 Q3/Q4 要同時保存多個 POD flag，逗號字串不是資料模型。 | 出現多重 POD flag 需求時，新建 keyed-by-`time_us` flag table。 |

@@ -47,4 +47,4 @@ swarm_a_mean_features (derived；欄位節錄)
 ]
 ```
 
-範例 `time_us` 是 2024-05-11 00:00:02 UTC 的原始 POD 觀測時刻。輸出沿用此 key。分鐘資料見[分鐘血緣](analysis_minutes.md)；座標假設、快取、失敗列與有效性定義見[執行計畫](../plans/phase_1_execution_plan.md)。
+範例 `time_us` 是 2024-05-11 00:00:02 UTC 的原始 POD 觀測時刻。輸出沿用此 key。分鐘資料見[分鐘血緣](analysis_minutes.md)；座標假設、失敗列與有效性定義見[執行計畫](../plans/phase_1_execution_plan.md)。
