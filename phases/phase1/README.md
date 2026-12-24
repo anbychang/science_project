@@ -41,7 +41,11 @@ Phase 0 原始庫 + Phase 0 驅動庫（SME／GFZ ap／F10.7）
 
 正式入口 `prep_analysis_minutes.py` 會呼叫 `prep_orbit_weather_minutes.py`，在暫存目錄準備軌道和天氣分鐘，再和配對密度合併。只發布一份分鐘庫。暫存資料在結束後移除，已有檔案拒絕覆寫。
 
-十秒 mean 位於 `data/sqlite/swarm_a_mean_features_2023_2026.sqlite`，是 Phase 1 重建分鐘表的內部輸入。Phase 2 和 Phase 3 只讀正式分鐘庫。
+十秒 mean 位於 `data/sqlite/swarm_a_mean_features_2023_2026.sqlite`，是 Phase 1 重建分鐘表的內部輸入。Phase 2 和 Phase 3 只讀正式分鐘庫。需要重建 mean 時，輸出到尚不存在的新檔，驗證後再由 Anby 決定是否替換：
+
+```powershell
+.\.orekitvenv\Scripts\python.exe -B -m phases.phase1.code.prep_orbit_mean_10s --output NEW_MEAN.sqlite
+```
 
 `--environment OLD_CACHE.sqlite` 可明確重用已驗證的配對快取；本次合併使用此方式，不重算模型。快取也不對下游交付。
 

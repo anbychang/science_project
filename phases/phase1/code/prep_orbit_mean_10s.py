@@ -1,5 +1,6 @@
 """Calculate ten-second mean orbital features from Phase 0 POD."""
 
+import argparse
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
@@ -22,9 +23,8 @@ MEAN_FIELDS = (
     "mean_true_anomaly_rad", "mean_x_m", "mean_y_m", "mean_z_m",
     "mean_vx_m_s", "mean_vy_m_s", "mean_vz_m_s",
 )
-PERIODS = {
-    "3y": ("2023_2026", 1688169600000000, 1782864000000000),
-}
+RAW = Path("phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite")
+BOUNDS = (1688169600000000, 1782864000000000)
 
 
 def state_from_row(row):
@@ -145,7 +145,7 @@ def attach_mean_sources(output, raw_path, cache_path):
                            "FROM cache.swarm_a_states c JOIN cache.swarm_a_mean_orbit_elements_v1 m "
                            "ON m.time_us=c.time_us LIMIT 0")
     except sqlite3.DatabaseError as error:
-        raise ValueError("Unreadable mean cache/schema; use --recompute without this cache.") from error
+        raise ValueError("Unreadable mean cache/schema; rebuild without this cache.") from error
     return method is not None and method[0] == CACHE_METHOD
 
 
@@ -203,9 +203,13 @@ def build_mean_features(raw_path, target_path, bounds, cache_path=None):
 
 
 def main():
-    """Input: old single-table command. Output: require the paired delivery command."""
-    raise SystemExit("Publish both tables with: python -m phases.phase1.code.prep_orbit_weather_minutes "
-                     "3y [--recompute]")
+    """Input: --output NEW_MEAN.sqlite. Output: three-year ten-second mean SQLite."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    output = parser.parse_args().output
+    if output.exists():
+        raise FileExistsError(output)
+    print(build_mean_features(RAW, output, BOUNDS))
 
 
 if __name__ == "__main__":

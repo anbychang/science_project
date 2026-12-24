@@ -1,15 +1,12 @@
 """Build one-minute features from ten-second mean orbit and Phase 0 data."""
 
-import shutil
 import sqlite3
-import sys
 from contextlib import closing
 from os import replace
 from pathlib import Path
 
 from phases.phase1.code.prep_orbit_mean_10s import (
     MEAN_FIELDS,
-    PERIODS,
     build_mean_features,
     check_output_path,
     validate_mean_payload,
@@ -169,53 +166,3 @@ def build_minute_features(mean_path, raw_path, target_path, bounds):
     finally:
         temporary.unlink(missing_ok=True)
     return count
-
-
-def publish_features(raw_path, mean_path, minute_path, bounds, recompute=False):
-    """Input: raw, formal pair paths, UTC bounds, recompute choice. Output: validated offline pair."""
-    raw_path, mean_path, minute_path = map(Path, (raw_path, mean_path, minute_path))
-    check_output_path(mean_path, [raw_path, minute_path])
-    check_output_path(minute_path, [raw_path, mean_path])
-    stages = [path.with_name(path.name+".pending") for path in (mean_path, minute_path)]
-    for stage in stages:
-        check_output_path(stage, [raw_path, mean_path, minute_path])
-        for pending in (stage, stage.with_name(stage.name+".building"),
-                        stage.with_name(stage.name+".building-journal")):
-            if pending.exists():
-                raise FileExistsError(f"Pending build: {pending}. Confirm no builder is running; "
-                                      "keep pair offline, remove only this stale build, then retry.")
-    try:
-        if mean_path.is_file() and not recompute:
-            stages[0].parent.mkdir(parents=True, exist_ok=True)
-            with mean_path.open("rb") as source, stages[0].open("xb") as target:
-                shutil.copyfileobj(source, target, 1024*1024)
-        else:
-            build_mean_features(raw_path, stages[0], bounds)
-        count = build_minute_features(stages[0], raw_path, stages[1], bounds)
-        try:
-            replace(stages[0], mean_path)
-            replace(stages[1], minute_path)
-        except OSError as error:
-            raise RuntimeError("Pair publication incomplete. Stop reading both files; "
-                               "rerun this paired command and validation before reuse.") from error
-    finally:
-        for stage in stages:
-            stage.unlink(missing_ok=True)
-    return count
-
-
-def main():
-    """Publish a three-year mean and minute pair."""
-    if len(sys.argv) not in (2, 3) or sys.argv[1] not in PERIODS or (len(sys.argv) == 3 and sys.argv[2] != "--recompute"):
-        raise ValueError("Usage: python -m phases.phase1.code.prep_orbit_weather_minutes 3y [--recompute]")
-    if Path(sys.executable).resolve().parent.parent != Path(".orekitvenv").resolve():
-        raise RuntimeError("Use .orekitvenv/Scripts/python.exe for Phase 1 delivery.")
-    span, start_us, stop_us = PERIODS[sys.argv[1]]
-    mean = Path(f"phases/phase1/data/sqlite/swarm_a_mean_features_{span}.sqlite")
-    raw = Path(f"phases/phase0/data/sqlite/swarm_a_raw_{span}.sqlite")
-    target = Path(f"phases/phase1/data/sqlite/swarm_a_minute_features_{span}.sqlite")
-    print(publish_features(raw, mean, target, (start_us, stop_us), "--recompute" in sys.argv))
-
-
-if __name__ == "__main__":
-    main()

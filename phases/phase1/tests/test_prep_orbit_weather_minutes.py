@@ -5,11 +5,11 @@ import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 from phases.phase1.code import prep_orbit_weather_minutes
 from phases.phase1.code.prep_orbit_weather_minutes import (
-    DENSITY_FIELDS, POD_FIELDS, TABLE, WEATHER_FIELDS, build_minute_features, publish_features,
+    DENSITY_FIELDS, POD_FIELDS, TABLE, WEATHER_FIELDS, build_minute_features,
 )
 from phases.phase1.code.prep_orbit_mean_10s import MEAN_FIELDS
 
@@ -48,23 +48,6 @@ def create_sources(folder, pod_rows):
 
 class MinuteFeaturesTest(unittest.TestCase):
     """Input: small mean/raw SQLite files. Output: selected minute rows."""
-
-    def test_cli_uses_paired_delivery(self):
-        """Input: 3y command. Output: paired publisher receives the formal paths."""
-        with patch("sys.argv", ["prep_orbit_weather_minutes", "3y"]), \
-             patch("sys.executable", str(Path(".orekitvenv/Scripts/python.exe").resolve())), \
-             patch.object(prep_orbit_weather_minutes, "publish_features", return_value=2) as publish:
-            prep_orbit_weather_minutes.main()
-        publish.assert_called_once()
-        self.assertFalse(publish.call_args.args[-1])
-
-    def test_recompute_ignores_existing_mean_and_cache(self):
-        """Input: --recompute with existing files. Output: cache-free mean build before minute build."""
-        with patch("sys.argv", ["prep_orbit_weather_minutes", "3y", "--recompute"]), \
-             patch("sys.executable", str(Path(".orekitvenv/Scripts/python.exe").resolve())), \
-             patch.object(prep_orbit_weather_minutes, "publish_features", return_value=2) as publish:
-            prep_orbit_weather_minutes.main()
-        self.assertTrue(publish.call_args.args[-1])
 
     def test_selects_pod_and_aligns_environment_without_source_times(self):
         """Input: two minutes of mixed data. Output: one row per minute with no provenance."""
@@ -159,31 +142,6 @@ class MinuteFeaturesTest(unittest.TestCase):
                     build_minute_features(mean, raw, target, (0, 60_000_000))
                 self.assertFalse(target.exists())
 
-    def test_pair_build_failure_preserves_both_formal_files(self):
-        """Input: minute build failure after mean staging. Output: both published files unchanged."""
-        with tempfile.TemporaryDirectory() as folder:
-            mean, raw = create_sources(folder, [(10_000_000, 1, 1)])
-            minute = Path(folder) / "minute.sqlite"
-            minute.write_bytes(b"old minute")
-            mean_before = mean.read_bytes()
-            with patch.object(prep_orbit_weather_minutes, "build_minute_features",
-                              side_effect=RuntimeError("failed minute")):
-                with self.assertRaisesRegex(RuntimeError, "failed minute"):
-                    publish_features(raw, mean, minute, (0, 60_000_000))
-            self.assertEqual(mean.read_bytes(), mean_before)
-            self.assertEqual(minute.read_bytes(), b"old minute")
-            self.assertFalse(mean.with_name(mean.name+".pending").exists())
-
-    def test_pair_success_publishes_complete_clock(self):
-        """Input: one POD in two minutes. Output: both files verified before delivery."""
-        with tempfile.TemporaryDirectory() as folder:
-            mean, raw = create_sources(folder, [(10_000_000, 1, 1)])
-            minute = Path(folder) / "minute.sqlite"
-            self.assertEqual(publish_features(raw, mean, minute, (0, 120_000_000)), 2)
-            with closing(sqlite3.connect(minute)) as db:
-                self.assertEqual(db.execute(f"SELECT minute_time_us,usable FROM {TABLE} "
-                                            "ORDER BY minute_time_us").fetchall(), [(0, 1), (60_000_000, 0)])
-
     def test_mean_integrity_failure_stops_before_payload_queries(self):
         """Input: attached mean failing SQLite integrity. Output: reject before payload reads."""
         output = Mock()
@@ -191,35 +149,6 @@ class MinuteFeaturesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Mean features failed SQLite quick_check"):
             prep_orbit_weather_minutes.validate_mean_source(output, (0, 60_000_000))
         output.execute.assert_called_once_with("PRAGMA mean.quick_check(1)")
-
-    def test_stale_stage_is_not_deleted_automatically(self):
-        """Input: existing pending build. Output: stop without deleting another builder's file."""
-        with tempfile.TemporaryDirectory() as folder:
-            mean, raw = create_sources(folder, [(10_000_000, 1, 1)])
-            stage = mean.with_name(mean.name+".pending")
-            stage.write_bytes(b"pending work")
-            with self.assertRaisesRegex(FileExistsError, "Confirm no builder"):
-                publish_features(raw, mean, Path(folder)/"minute.sqlite", (0, 60_000_000))
-            self.assertEqual(stage.read_bytes(), b"pending work")
-
-    def test_second_publication_failure_requires_offline_revalidation(self):
-        """Input: failure replacing the second formal file. Output: explicit stop-reading error."""
-        with tempfile.TemporaryDirectory() as folder:
-            mean, raw = create_sources(folder, [(10_000_000, 1, 1)])
-            minute = Path(folder)/"minute.sqlite"
-            minute.write_bytes(b"old minute")
-            original_replace = prep_orbit_weather_minutes.replace
-
-            def fail_final_minute(source, target):
-                """Input: replacement paths. Output: simulated final publication failure."""
-                if target == minute:
-                    raise OSError("publication interrupted")
-                return original_replace(source, target)
-
-            with patch.object(prep_orbit_weather_minutes, "replace", side_effect=fail_final_minute):
-                with self.assertRaisesRegex(RuntimeError, "Stop reading both"):
-                    publish_features(raw, mean, minute, (0, 60_000_000))
-            self.assertEqual(minute.read_bytes(), b"old minute")
 
 
 if __name__ == "__main__":

@@ -181,11 +181,15 @@ class MeanFeaturesTest(unittest.TestCase):
                 build_mean_features(raw, target, (0, 60_000_000), cache)
             self.assertEqual(target.read_bytes(), b"old mean")
 
-    def test_single_mean_command_cannot_publish(self):
-        """Input: historical mean-only entry. Output: paired-command instruction without writing."""
+    def test_mean_command_refuses_existing_output(self):
+        """Input: existing output path. Output: FileExistsError and unchanged file."""
         from phases.phase1.code.prep_orbit_mean_10s import main
-        with self.assertRaisesRegex(SystemExit, "Publish both tables"):
-            main()
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "mean.sqlite"
+            target.write_bytes(b"old mean")
+            with patch("sys.argv", ["prep", "--output", str(target)]), self.assertRaises(FileExistsError):
+                main()
+            self.assertEqual(target.read_bytes(), b"old mean")
 
 
 if __name__ == "__main__":
