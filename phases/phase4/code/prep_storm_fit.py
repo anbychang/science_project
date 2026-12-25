@@ -21,8 +21,8 @@ METHOD = "phase4_storm_fit_3y"
 # Expected Phase 1 and Phase 3 contracts; build checks them against the SQLite inputs.
 PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
 PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
-PHASE3 = Path("phases/phase3/data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite")
-PHASE3_METHOD = "phase3_minute_pod_quiet_3y"
+PHASE3 = Path("phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite")
+PHASE3_METHOD = "phase3_quiet_baseline_3y"
 START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
 MINUTE_US = 60_000_000
 EVENT_COUNT = 25
@@ -57,10 +57,12 @@ def minute_sme(db):
 
 
 def collect_minutes(db, segments):
-    """Read every event minute and identify rows eligible to fit."""
+    """Read every event minute, with Phase 1 observed and Phase 3 quiet density, and find rows to fit."""
+    check_minute_use(("minute_time_us", "rho_l2_kg_m3"), START_US, STOP_US)
     rows = db.execute("""
-        SELECT storm_id,minute_time_us,rho_l2_kg_m3,rho_msis_quiet_kg_m3
-        FROM p3.phase3_minute_density ORDER BY storm_id,minute_time_us
+        SELECT q.storm_id,q.minute_time_us,p.rho_l2_kg_m3,q.rho_msis_quiet_kg_m3
+        FROM p3.quiet_density q JOIN p1.swarm_a_minute_features p USING(minute_time_us)
+        ORDER BY q.storm_id,q.minute_time_us
     """).fetchall()
     if not rows or any(not START_US <= t < STOP_US or t % MINUTE_US for _, t, _, _ in rows):
         raise ValueError("Phase 3 minute keys are empty or out of scope.")
@@ -177,9 +179,10 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
             for alias, path in (("p1", sources["phase1"]), ("p3", sources["phase3"])):
                 db.execute(f"ATTACH DATABASE ? AS {alias}", (path.resolve().as_uri() + "?mode=ro",))
             p1 = dict(db.execute("SELECT name,value FROM p1.feature_metadata"))
-            p3 = dict(db.execute("SELECT name,value FROM p3.phase3_metadata"))
+            p3 = dict(db.execute("SELECT name,value FROM p3.analysis_metadata"))
             if (p1.get("method_version") != PHASE1_METHOD or p3.get("method_version") != PHASE3_METHOD
-                    or p3.get("phase1_sha256") != hashes["phase1"]):
+                    or p3.get("phase1_sha256") != hashes["phase1"]
+                    or float(p3.get("sme_reference_nt", "nan")) != SME_REFERENCE_NT):
                 raise ValueError("Phase 3 and the Phase 1 minute source do not match.")
             sme, segments = minute_sme(db)
             storms, indices, clock, observed, quiet, eligible = collect_minutes(db, segments)
@@ -191,7 +194,7 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
             db.executemany("INSERT INTO analysis_metadata VALUES (?,?)", (
                 (key, str(value)) for key, value in metadata.items()
             ))
-            source_storms = "SELECT DISTINCT storm_id FROM p3.phase3_minute_density"
+            source_storms = "SELECT DISTINCT storm_id FROM p3.quiet_density"
             for left, right in ((source_storms, "SELECT storm_id FROM storm_fit"),
                                 ("SELECT storm_id FROM storm_fit", source_storms)):
                 if db.execute(f"{left} EXCEPT {right} LIMIT 1").fetchone():

@@ -1,37 +1,37 @@
-# Phase 3 三年磁暴密度響應
+# Phase 3 三年平靜基準
 
-Phase 3 使用 Phase 2 的 25 場磁暴，逐分鐘比較觀測密度、完整模型密度及平靜模型密度。
+Phase 3 做兩件事：找出 25 場磁暴各自之前的平靜期並算出平靜期 R，以及算出磁暴期間每分鐘的平靜模型密度。R、平靜密度與 SME 響應的擬合由 Phase 4 使用。
 
 [Graphify](graphify-out/graph.html) · [圖報告](graphify-out/GRAPH_REPORT.md)
 
-探索研究集中在 [Phase 3 Trial](../phase3-trial/README.md)。步驟與參數理由見 [執行規格](docs/plans/phase_3_execution_plan.md)，疑點審查見 [Phase 3 審查](reports/phase3_audit.md)。
+平靜期的完整演算法、步驟與參數理由見 [執行規格](docs/plans/phase_3_execution_plan.md)，疑點審查見 [Phase 3 審查](reports/phase3_audit.md)。
 
 ## 現行交付
 
-[三年分鐘 SQLite](data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite) 提供一張正式表 `phase3_minute_density`。主鍵為 `(storm_id, minute_time_us)`。時間為 UTC Unix 微秒。
+[三年平靜基準 SQLite](data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite) 有三張表。時間為 UTC Unix 微秒。
 
-| 欄位 | 意義 |
-| --- | --- |
-| `storm_id`、`minute_time_us` | Phase 2 的場次與 Phase 1 的分鐘標籤 |
-| `rho_l2_kg_m3` | Phase 1 的配對觀測密度 |
-| `rho_msis_kg_m3` | Phase 1 的完整模型密度 |
-| `rho_msis_quiet_kg_m3` | 用 Phase 1 的分鐘代表位置、太陽資料與固定平靜 ap 計算的模型密度 |
-| `paired_sample_count` | Phase 1 觀測密度與完整模型密度的配對數 |
+| 表 | 鍵 | 列數 | 內容 |
+| --- | --- | ---: | --- |
+| `quiet_density` | `(storm_id, minute_time_us)` | 217,912 | `rho_msis_quiet_kg_m3`：磁暴窗口內每分鐘的平靜 MSIS 密度（kg/m³） |
+| `quiet_r` | `storm_id` | 25 | 平靜期起訖 `quiet_start_time_us`（含）、`quiet_end_time_us`（不含），兩種密度都有值的分鐘數 `quiet_minute_count`，平靜期 R `density_multiplier`（無單位） |
+| `analysis_metadata` | `name` | 18 | 方法、全部參數、來源指紋 |
 
-事件窗口內的分鐘全數保留。觀測與完整模型密度來自 Phase 1，無配對時留空。平靜密度另按分鐘位置及太陽資料計算，所需輸入缺漏時留空。Phase 3 不計算 SME 響應，地磁響應由 Phase 4 計算。方法與來源指紋記在 `phase3_metadata`。
+**平靜密度**：NRLMSIS 2.0，7 個 ap 值固定為 4。位置用 Phase 1 的分鐘代表位置，換成 WGS84 經度、緯度與高度；太陽資料用該分鐘的 F10.7 與 81 天平均 F10.7。每分鐘算一次。
 
-正式流程只讀 Phase 1 一分鐘 SQLite 與 Phase 2 的窗口 SQLite。平靜密度採用 Phase 1 的分鐘標籤和代表位置，將位置換成 WGS84 經度、緯度與高度，使用該列太陽資料，並將模型的 7 個 ap 值固定為 4。每分鐘計算一次。資料來源及範例見[資料血緣](docs/lineage/storm_minute_density.md)。
+**平靜期**：一分鐘的 ap ≤ 4、SME ≤ 100 nT，且 τ = 0 至 10 小時的 41 條 SME 響應全部在 ±25 nT 內，才算平靜。平靜分鐘連續 90 分鐘以上是一段平靜期。每場磁暴取第一個 SYM-H < −100 nT 低點之前、最接近的一段。
 
-按 Phase 2 的起訖取資料。起始分鐘包含在內，結束分鐘排除。窗口重疊時，同一分鐘分別保留在各自的場次。
+**平靜期 R**：平靜期內每分鐘「Phase 1 觀測密度 ÷ 平靜密度」的中位數。
+
+觀測密度不在本檔；需要時從 Phase 1 讀。資料來源及範例見[資料血緣](docs/lineage/quiet_baseline.md)。
 
 ### 驗證
 
-- 用 Phase 1 分鐘表和 Phase 2 的 25 個窗口重建 217,912 個場次分鐘。逐列比對場次、時間、三種密度與配對數，數值一致。
-- 217,912 列都有平靜密度，其中 299 列的觀測密度與完整模型密度仍為空值。
-- 正式 SQLite 已記錄本次使用的 Phase 2 窗口庫指紋。
+- 217,912 個磁暴分鐘都有平靜密度，與上一版逐分鐘相同（0 列不同）。
+- 25 場都找到平靜期，R 為 0.646 至 1.315。與舊版 Phase 3（git `ae73517`）的 R 相差 1.5% 以內。差異來自觀測密度改用 Phase 1 的分鐘平均，以及平靜密度改用分鐘代表位置。
+- 用新 Phase 3 重建 Phase 4，25 場結果與重建前完全相同。
 
 從專案根目錄重跑。新檔驗證通過後，直接取代同名的舊檔；輸出不可指到 Phase 1 或 Phase 2 的輸入檔。
 
 ```powershell
-.\.orekitvenv\Scripts\python.exe -B -m phases.phase3.code.prep_storm_minute_density
+.\.orekitvenv\Scripts\python.exe -B -m phases.phase3.code.prep_quiet_baseline
 ```

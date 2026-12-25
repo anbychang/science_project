@@ -17,7 +17,7 @@
 Phase 0 原始來源
   -> Phase 1 三年合併分鐘資料（十秒 mean 供重建）
   -> Phase 2 三年磁暴事件資料
-  -> Phase 3 磁暴分鐘密度
+  -> Phase 3 平靜期、平靜期 R 與平靜密度
   -> Phase 4 三年分鐘密度擬合
 
 ```
@@ -39,8 +39,8 @@ Phase 4–6 的既有報告保留研究結果。引用已退役 Phase 0–3 資�
 | [Phase 0](phases/phase0/README.md) | 三年原始 SQLite 及共用來源整理。 | 封存的資料基礎，無獨立研究結論。 |
 | [Phase 1](phases/phase1/README.md) | 三年正式交付為一張合併分鐘表，1,578,240 列、51 欄。十秒 mean 供重建。 | 資料／工程驗收完成，物理衰減率未校準。 |
 | [Phase 2](phases/phase2/README.md) | 只讀 Phase 1 合併分鐘表，交付 25 場磁暴的起訖。 | [SQLite 交接規格](phases/phase2/docs/sqlite_handoff.md) |
-| [Phase 3](phases/phase3/README.md) | 三年 25 場的觀測、完整模型和平靜模型分鐘密度。 | 使用 Phase 2 的事件分鐘與 Phase 1 的完整 SME 時序。 |
-| [Phase 4](phases/phase4/README.md) | Phase 1 地磁與 Phase 3 分鐘密度的 25 場共同響應擬合。 | 共同響應時間固定為 4.75 小時，使用同場觀測。 |
+| [Phase 3](phases/phase3/README.md) | 25 場磁暴前的平靜期與平靜期 R，以及磁暴期間每分鐘的平靜模型密度。 | 使用 Phase 2 的事件分鐘與 Phase 1 的完整 SME、ap、SYM-H 時序。 |
+| [Phase 4](phases/phase4/README.md) | Phase 1 地磁與觀測密度、Phase 3 平靜密度的 25 場共同響應擬合。 | 共同響應時間固定為 4.75 小時，使用同場觀測。 |
 | [Phase 5](phases/phase5/reports/phase_5_report.md) | Trial1–13 的 GPR 試驗及統一核對。 | 整場沒有目標 L2 時，已測修正未勝過 M1，沒有可採用的無 L2 終版。Trial9 需要上一圈 L2，保留為不同條件的歷史結果。 |
 | [Phase 5 V2](phases/phase5-v2/README.md) | 固定三因素 Ridge 估計事件密度倍率，產出留場密度候選。 | 探索性結果；同批事件參與特徵選擇，尚未支持正式採用。 |
 | [Phase 6](phases/phase6/reports/phase_6_final_report.md) | 固定 `B_eff`，比較 25 場 M0、Ridge 與 POD 的逐圈下降。 | 每場等權平均誤差只差 0.035 m/orbit，沒有明顯優勢。 |
@@ -100,7 +100,7 @@ Phase 6 先算每場的逐圈平均絕對誤差（MAE），再讓 25 場磁暴�
 | Phase 0 共用來源 | [Phase 0 圖](phases/phase0/graphify-out/graph.html) | [圖報告](phases/phase0/graphify-out/GRAPH_REPORT.md) |
 | Phase 1 分鐘資料準備 | [Phase 1 圖](phases/phase1/graphify-out/graph.html) | [圖報告](phases/phase1/graphify-out/GRAPH_REPORT.md) |
 | Phase 2 三年事件分析 | [Phase 2 圖](phases/phase2/graphify-out/graph.html) | [圖報告](phases/phase2/graphify-out/GRAPH_REPORT.md) |
-| Phase 3 分鐘密度 | [Phase 3 圖](phases/phase3/graphify-out/graph.html) | [圖報告](phases/phase3/graphify-out/GRAPH_REPORT.md) |
+| Phase 3 平靜基準 | [Phase 3 圖](phases/phase3/graphify-out/graph.html) | [圖報告](phases/phase3/graphify-out/GRAPH_REPORT.md) |
 | Phase 4 分鐘密度擬合 | [Phase 4 圖](phases/phase4/graphify-out/graph.html) | [圖報告](phases/phase4/graphify-out/GRAPH_REPORT.md) |
 
 Graphify 只用來找來源與關係。它不讀取原始觀測或 SQLite 數值，也不能證明資料品質、物理校準或模型優劣。互動頁面使用 CDN，離線環境可能無法載入；可改讀 JSON 或圖報告。
@@ -120,8 +120,8 @@ Graphify 只用來找來源與關係。它不讀取原始觀測或 SQLite 數值
 # Phase 2: publish storm windows from the Phase 1 minute table
 .\.orekitvenv\Scripts\python.exe -B -m phases.phase2.code.prep_storm_windows --output NEW_STORMS.sqlite
 
-# Phase 3: publish storm-minute density from Phase 1 and Phase 2
-.\.orekitvenv\Scripts\python.exe -B -m phases.phase3.code.prep_storm_minute_density --output NEW_STORM_MINUTE_DENSITY.sqlite
+# Phase 3: publish the quiet period, quiet R and quiet density from Phase 1 and Phase 2
+.\.orekitvenv\Scripts\python.exe -B -m phases.phase3.code.prep_quiet_baseline
 ```
 
 各命令各自讀取設定好的正式 SQLite。若輸出另存，下一步仍依其設定讀取來源。詳細位置見各 Phase 首頁。
@@ -135,5 +135,5 @@ Graphify 只用來找來源與關係。它不讀取原始觀測或 SQLite 數值
 - Phase 0 的 `swarm_a_raw_2023_2026.sqlite` 包含軌道、太空天氣、地磁、密度四張原始表，以 `time_us` 記錄來源時間。`swarm_a_drivers_2023_2026.sqlite` 包含 SME、GFZ ap 與每日 F10.7 三張來源表。下游只讀這兩份 SQLite。 [Phase 0 Lineage](phases/phase0/docs/lineage/raw_sources_to_sqlite.md)
 - Phase 1 讀四張原始表和三張驅動表，加入 SME 和模型天氣。觀測密度與 MSIS 逐筆配對後取分鐘平均。合併分鐘庫是 `swarm_a_analysis_minutes_2023_2026.sqlite`，以 `minute_time_us` 識別每分鐘，缺值留 `NULL`。十秒 mean 供 Phase 1 重建使用。 [Phase 1 Lineage](phases/phase1/docs/lineage/analysis_minutes.md) · [欄位規格](phases/phase1/docs/sqlite_handoff.md)
 - Phase 2 用 Phase 1 的 SYM-H 選事件，再按分鐘相位取前 31 圈、後 62 圈。每場只交付編號與起訖。 [Phase 2 Lineage](phases/phase2/docs/lineage/storm_windows.md) · [執行規格](phases/phase2/docs/plans/phase_2_execution_plan.md)
-- Phase 3 按 Phase 2 的窗口從 Phase 1 取分鐘資料，用分鐘代表位置及太陽資料算平靜模型密度。 [Phase 3 現行交付](phases/phase3/README.md#現行交付)
-- Phase 4 用 Phase 1 的完整 SME 時序及 Phase 3 的分鐘密度做共同響應擬合。 [Phase 4 現行交付](phases/phase4/README.md#正式交付)
+- Phase 3 找出每場磁暴之前的平靜期並算出平靜期 R，再按 Phase 2 的窗口用分鐘代表位置及太陽資料算平靜模型密度。 [Phase 3 現行交付](phases/phase3/README.md#現行交付)
+- Phase 4 用 Phase 1 的完整 SME 時序與觀測密度，及 Phase 3 的平靜密度做共同響應擬合。 [Phase 4 現行交付](phases/phase4/README.md#正式交付)

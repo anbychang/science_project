@@ -15,7 +15,7 @@ Phase 4 用衛星觀測調整大氣密度模型，交付 25 場磁暴的逐場�
 | `storm_fit` | 每場的密度倍率、擬合分鐘數及對數密度 RMSE，以 `storm_id` 識別 | 25 |
 | `analysis_metadata` | 方法、共用參數、總誤差、來源指紋 | 9 |
 
-Phase 4 不存分鐘表。需要擬合密度時，用下式從 Phase 3 的平靜密度、Phase 1 的 SME 與本檔的參數重算。SME 響應可用 [prep_storm_fit.py](code/prep_storm_fit.py) 的 `response_at_tau` 計算。
+Phase 4 不存分鐘表。需要擬合密度時，用下式從 Phase 3 的平靜密度 `quiet_density`、Phase 1 的 SME 與本檔的參數重算。SME 響應可用 [prep_storm_fit.py](code/prep_storm_fit.py) 的 `response_at_tau` 計算。
 
 ## 模型與變數
 
@@ -33,7 +33,7 @@ $$
 | $\tau_{\mathrm{min}}$ | 25 場共用的地磁響應時間，固定為 4.75 小時。保存為 `analysis_metadata` 的 `tau_hours`。 |
 | $G_{\mathrm{min}}$ | 25 場共用的地磁增益，單位為 1/nT。保存為 `analysis_metadata` 的 `gain_per_nt`。 |
 | $H_{\tau_{\mathrm{min}}}(t)$ | 取 Phase 1 的 SME，帶入前幾小時的地磁影響後扣除 65 nT，單位為 nT。不保存，由參數重算。 |
-| $\rho_{\mathrm{quiet},k}(t)$、$\rho_{\mathrm{fit},k}(t)$ | 平靜密度取自 Phase 3 的 `rho_msis_quiet_kg_m3`。擬合密度不保存，由上式重算。 |
+| $\rho_{\mathrm{quiet},k}(t)$、$\rho_{\mathrm{fit},k}(t)$ | 平靜密度取自 Phase 3 `quiet_density.rho_msis_quiet_kg_m3`，觀測密度取自 Phase 1 `rho_l2_kg_m3`。擬合密度不保存，由上式重算。 |
 
 SME 每段連續有效資料預留 3 天暖機，缺口後重新開始。響應時間不擬合，固定用 4.75 小時（來自 [Phase 4 B](../phase4-b/README.md) 的細掃）。SME 響應只在 Phase 4 計算。擬合以每場同等權重的對數密度誤差，選出共同增益與逐場倍率。每場各自擬合 τ 的比較只寫在[審查](reports/phase4_audit.md#7-固定-τ-的驗證)，不存入 SQLite。跨研究的記法見 [VARIABLES.md](../../VARIABLES.md#主線報告的局部符號對照)。
 

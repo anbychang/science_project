@@ -14,7 +14,7 @@
 | Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](phases/phase1/docs/lineage/orbit_mean_10s.md) |
 | Phase 1 三年正式一分鐘表 | `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` | [Phase 1](phases/phase1/README.md#三年正式交付) |
 | 三年磁暴窗口 | `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite` | [Phase 2](phases/phase2/README.md) |
-| Phase 3 三年分鐘密度 | `phases/phase3/data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite` | [現行交付](phases/phase3/README.md#現行交付) |
+| Phase 3 三年平靜基準 | `phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite` | [現行交付](phases/phase3/README.md#現行交付) |
 | Phase 4 三年磁暴密度擬合 | `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite` | [Phase 4](phases/phase4/README.md) |
 | 舊 Phase 5 Trial9 輸出與模型 | `phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`、`phases/phase5/data/models/` | [Phase 5](phases/phase5/README.md) |
 | Phase 5 各 Trial | `phases/phase5-trial*/data/sqlite/` | [Trial 索引](docs/trial_index.md) |
@@ -39,7 +39,8 @@
 | Phase 1 分鐘表不理想值的讀取檢查 | [minute_limits.py](phases/phase1/code/minute_limits.py) |
 | Phase 2 磁暴起訖 | [prep_storm_windows.py](phases/phase2/code/prep_storm_windows.py) |
 | Phase 2 依 SYM-H 辨識磁暴 | [calc_symh_storm_events.py](phases/phase2/code/calc_symh_storm_events.py) |
-| Phase 3 場次分鐘密度 | [prep_storm_minute_density.py](phases/phase3/code/prep_storm_minute_density.py) |
+| Phase 3 平靜期、平靜期 R 與平靜密度 | [prep_quiet_baseline.py](phases/phase3/code/prep_quiet_baseline.py) |
+| Phase 3 平靜期規則 | [calc_quiet_period.py](phases/phase3/code/calc_quiet_period.py) |
 | Phase 3 SME 濾波與逐圈平均 | [calc_sme_filter_and_orbit_average.py](phases/phase3/code/calc_sme_filter_and_orbit_average.py) |
 
 ## 文件入口

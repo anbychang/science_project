@@ -10,7 +10,7 @@ Phase 3–5 的 $R$ 只用下列名稱跨報告傳遞；舊報告的裸 $R_k$ �
 
 | 名稱 | 如何取得 | 去向 |
 | --- | --- | --- |
-| $R_{\mathrm{P3},k}$ | Phase 3 暴前 quiet run 的 L2／quiet MSIS 原生比值中位數 | M1 基線、Phase 4 起始值、Phase 5 V2 Ridge 輸入 |
+| $R_{\mathrm{P3},k}$ | Phase 3 暴前平靜期的 L2／quiet MSIS 比值中位數；現行值存於 Phase 3 `quiet_r.density_multiplier`，舊值為舊庫 `r_candidate` | M1 基線、Phase 4 起始值、Phase 5 V2 Ridge 輸入 |
 | $R_{\mathrm{P41},k}$ | Phase 4 A 以同場 L2 與逐場 $\tau_k^{\mathrm{P4A}}$ 擬合 | Phase 4 A D-model、舊 Phase 5 D-model 殘差試驗 |
 | $R_{\mathrm{P4},k}$ | Phase 4 B 以同場 L2 與共同 $\tau_{\mathrm{P4B}}$ 擬合 | Phase 4 B D-model、Phase 5 V2 Ridge 的 $\Delta R$ 標籤 |
 | $R_{\mathrm{min},k}$ | 正式 Phase 4 以同場每分鐘 L2 與共同 $\tau_{\mathrm{min}}$ 擬合 | `storm_fit.density_multiplier`，與共用 G、τ 重算正式擬合密度 |
