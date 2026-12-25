@@ -84,6 +84,17 @@ WHERE minute_time_us >= 1715385600000000
 ORDER BY minute_time_us;
 ```
 
+下游讀分鐘表前，先呼叫 [`check_minute_use`](../code/minute_limits.py)，傳入要用的欄位與時間範圍。用到下列不理想的值時，它會報錯：
+
+| 限制名稱 | 欄位 | 時間 | 原因 |
+| --- | --- | --- | --- |
+| `ap_not_msis_input` | 7 個 Ap 欄 | 三年 | 不是 MSIS 用的 Ap；分鐘表重建後才可用 |
+| `ae_real_time` | `ae_nt` | 三年 | 京都即時速報值 |
+| `sme_few_stations` | `sme_nt` | 2026-04-30 起 | 測站不足，2026-05-07 02:35 以後沒有資料 |
+| `mean_short_period` | `mean_*` | 三年 | 約 60 m 的短週期殘差，要先做軌道平均 |
+
+讀者確認自己的用法不受影響時，才可在 `allowed` 傳入限制名稱，並在程式寫明理由。Phase 3 與 Phase 4 讀整段 SME 時允許 `sme_few_stations`：SME 濾波只往後算，所有磁暴窗口都在 2026-04-30 前結束。
+
 內部重建使用 `swarm_a_mean_features_2023_2026.sqlite` 的 `swarm_a_mean_features`。此表有 9,469,438 列、34 欄，時間鍵 `time_us` 沿用原始 POD 時刻。
 
 [執行方式](../README.md)、[現行血緣](lineage/analysis_minutes.md)、[合併驗證](../reports/analysis_minutes_validation.md)。

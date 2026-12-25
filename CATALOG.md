@@ -36,6 +36,7 @@
 | Phase 1 正式分鐘表 | [prep_analysis_minutes.py](phases/phase1/code/prep_analysis_minutes.py) |
 | Phase 1 重建用十秒平均軌道 | [prep_orbit_mean_10s.py](phases/phase1/code/prep_orbit_mean_10s.py) |
 | Phase 1 重建用軌道與天氣分鐘 | [prep_orbit_weather_minutes.py](phases/phase1/code/prep_orbit_weather_minutes.py) |
+| Phase 1 分鐘表不理想值的讀取檢查 | [minute_limits.py](phases/phase1/code/minute_limits.py) |
 | Phase 2 磁暴起訖 | [prep_storm_windows.py](phases/phase2/code/prep_storm_windows.py) |
 | Phase 2 依 SYM-H 辨識磁暴 | [calc_symh_storm_events.py](phases/phase2/code/calc_symh_storm_events.py) |
 | Phase 3 場次分鐘密度 | [prep_storm_minute_density.py](phases/phase3/code/prep_storm_minute_density.py) |

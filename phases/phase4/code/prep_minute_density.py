@@ -12,6 +12,7 @@ import numpy as np
 from scipy.optimize import brentq
 
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
+from phases.phase1.code.minute_limits import check_minute_use
 from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
@@ -33,6 +34,9 @@ MAX_LOG_MULTIPLIER = math.log(np.nextafter(2.0, 0.0))
 
 def minute_sme(db):
     """Read the complete Phase 1 clock and locate warmed, continuous SME segments."""
+    # The SME filter only runs forward, and every storm window ends before 2026-04-30,
+    # so the few-station SME at the end never reaches a storm minute.
+    check_minute_use(("minute_time_us", "sme_nt"), START_US, STOP_US, allowed=("sme_few_stations",))
     rows = db.execute("""
         SELECT minute_time_us,sme_nt FROM p1.swarm_a_minute_features ORDER BY minute_time_us
     """)

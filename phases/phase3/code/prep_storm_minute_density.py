@@ -15,6 +15,7 @@ from astropy.coordinates import EarthLocation
 
 from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
+from phases.phase1.code.minute_limits import check_minute_use
 from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
@@ -36,6 +37,8 @@ WARMUP_MINUTES = 3 * 1440
 
 def quiet_density_by_minute(db):
     """Evaluate quiet MSIS once per minute using Phase 1 position and solar inputs."""
+    check_minute_use(("minute_time_us", "pod_frame", "x_m", "y_m", "z_m", "f107_sfu", "f107a_sfu"),
+                     START_US, STOP_US)
     rows = db.execute("""
         SELECT DISTINCT minute_time_us,pod_frame,x_m,y_m,z_m,f107_sfu,f107a_sfu
         FROM event_minutes ORDER BY minute_time_us
@@ -77,6 +80,9 @@ def quiet_density_by_minute(db):
 
 def load_sme_response(db):
     """Filter the full clock and keep gaps and each segment's warm-up invalid."""
+    # The SME filter only runs forward, and every storm window ends before 2026-04-30,
+    # so the few-station SME at the end never reaches a storm minute.
+    check_minute_use(("minute_time_us", "sme_nt"), START_US, STOP_US, allowed=("sme_few_stations",))
     rows = db.execute("""
         SELECT minute_time_us,sme_nt FROM p1.swarm_a_minute_features ORDER BY minute_time_us
     """)
@@ -100,6 +106,8 @@ def load_sme_response(db):
 
 def insert_minutes(db, quiet_by_minute, response):
     """Write Phase 1 densities and quiet values inside Phase 2 windows."""
+    check_minute_use(("minute_time_us", "rho_l2_kg_m3", "rho_msis_kg_m3", "paired_sample_count"),
+                     START_US, STOP_US)
     db.execute("""CREATE TABLE phase3_minute_density (
         storm_id TEXT NOT NULL, minute_time_us INTEGER NOT NULL,
         sme_response_nt REAL, rho_l2_kg_m3 REAL, rho_msis_kg_m3 REAL,
