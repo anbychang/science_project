@@ -16,10 +16,9 @@ from astropy.coordinates import EarthLocation
 from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase1.code.minute_limits import LIMITS, check_minute_use
-from phases.phase2.code.calc_symh_storm_events import find_local_minima, merge_minima
 from phases.phase3.code.calc_quiet_period import (
-    MIN_OBSERVED_FRACTION, MIN_RUN_MINUTES, NEAR_ZERO_NT, QUIET_SME_MAX_NT, SME_REFERENCE_NT,
-    TAU_GRID_HOURS, WARMUP_MINUTES, density_multiplier, quiet_minutes, quiet_runs, run_before,
+    MIN_OBSERVED_FRACTION, MIN_RUN_MINUTES, NEAR_ZERO_NT, QUIET_AP,
+    SME_REFERENCE_NT, TAU_GRID_HOURS, WARMUP_MINUTES, density_multiplier, quiet_periods,
 )
 
 
@@ -33,7 +32,6 @@ PHASE2_METHOD = "phase2_storm_windows_3y"
 START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
 MINUTE_US = 60_000_000
 EVENT_COUNT = 25
-QUIET_AP = 4.0
 # SME from 2026-04-30 uses few stations, so the quiet search stops there.
 SME_SEARCH_STOP_US = next(limit.start_us for limit in LIMITS if limit.name == "sme_few_stations")
 
@@ -83,7 +81,7 @@ def quiet_density_by_minute(db):
 
 
 def quiet_period_by_storm(db):
-    """Pick for each storm the quiet run that ends closest before its first strong SYM-H minimum."""
+    """Read the full Phase 1 clock and pick each Phase 2 storm's quiet period."""
     # ap_now is the observed ap of the current 3-hour slot, which is what this rule needs.
     # Phase 1 marks the ap columns only because MSIS used other ap values.
     check_minute_use(("minute_time_us", "sme_nt", "ap_now", "sym_h_nt"), START_US, STOP_US,
@@ -96,35 +94,18 @@ def quiet_period_by_storm(db):
     if (len(clock) != (STOP_US - START_US) // MINUTE_US or clock[0] != START_US
             or np.any(np.diff(clock) != MINUTE_US)):
         raise ValueError("Phase 1 minute clock is incomplete.")
-    sme = np.array([np.nan if row[1] is None else row[1] for row in rows])
-    ap = np.array([np.nan if row[2] is None else row[2] for row in rows])
+    sme, ap, sym_h = (np.array([np.nan if row[column] is None else row[column] for row in rows])
+                      for column in (1, 2, 3))
     sme[clock >= SME_SEARCH_STOP_US] = np.nan
-    runs = quiet_runs(quiet_minutes(sme, ap))
-
-    minima, _ = merge_minima(find_local_minima((row[0], row[3], None, None) for row in rows))
-    storms = [storm for (storm,) in db.execute("SELECT storm_id FROM p2.storm_window ORDER BY storm_id")]
-    first_minimum = {}
-    for minimum in minima:
-        storm, time_us = minimum.get("storm_id"), minimum["minimum_time_us"]
-        if storm in storms:
-            first_minimum[storm] = min(first_minimum.get(storm, time_us), time_us)
-    if sorted(first_minimum) != storms:
-        raise ValueError("Phase 2 storms differ from the storms of the Phase 1 SYM-H minima.")
-
-    periods = {}
-    for storm in storms:
-        run = run_before(runs, (first_minimum[storm] - START_US) // MINUTE_US)
-        if run is None:
-            raise ValueError(f"No quiet period before {storm}.")
-        periods[storm] = tuple(START_US + index * MINUTE_US for index in run)
-    return periods
+    storms = [storm for (storm,) in db.execute("SELECT storm_id FROM p2.storm_window")]
+    return quiet_periods(clock, sme, ap, sym_h, storms)
 
 
 def create_needed_minutes(db, periods):
     """List every storm minute and quiet-period minute that needs a quiet density."""
     db.execute("CREATE TEMP TABLE needed_minutes (minute_time_us INTEGER PRIMARY KEY)")
     db.execute("INSERT INTO needed_minutes SELECT DISTINCT minute_time_us FROM event_minutes")
-    for start, stop in set(periods.values()):
+    for start, stop, _ in set(periods.values()):
         db.executemany("INSERT OR IGNORE INTO needed_minutes VALUES (?)",
                        ((time_us,) for time_us in range(start, stop, MINUTE_US)))
 
@@ -151,7 +132,7 @@ def insert_quiet_r(db, periods, quiet_by_minute):
         density_multiplier REAL CHECK(density_multiplier > 0),
         CHECK(quiet_end_time_us - quiet_start_time_us >= {MIN_RUN_MINUTES * MINUTE_US})
     ) WITHOUT ROWID""")
-    for storm, (start, stop) in periods.items():
+    for storm, (start, stop, _) in periods.items():
         rows = db.execute("""
             SELECT minute_time_us,rho_l2_kg_m3 FROM p1.swarm_a_minute_features
             WHERE minute_time_us>=? AND minute_time_us<? ORDER BY minute_time_us
@@ -162,7 +143,7 @@ def insert_quiet_r(db, periods, quiet_by_minute):
         db.execute("INSERT INTO quiet_r VALUES (?,?,?,?,?)", (storm, start, stop, count, multiplier))
 
 
-def validate_output(db):
+def validate_output(db, periods):
     """Check every event window, minute grid, the 25 quiet periods and the new SQLite."""
     rows = db.execute("""
         SELECT e.storm_id,e.start_time_us,e.end_time_us,
@@ -183,6 +164,10 @@ def validate_output(db):
         raise ValueError("Unexpected event or unaligned minute.")
     if db.execute("SELECT count(*) FROM quiet_r JOIN p2.storm_window USING(storm_id)").fetchone()[0] != EVENT_COUNT:
         raise ValueError("Every Phase 2 storm needs one quiet period.")
+    for storm, start, stop, count, multiplier in db.execute("SELECT * FROM quiet_r"):
+        if (multiplier is None or (start, stop) != periods[storm][:2] or stop > periods[storm][2]
+                or count < MIN_OBSERVED_FRACTION * ((stop - start) // MINUTE_US)):
+            raise ValueError(f"Invalid quiet period or quiet R for {storm}.")
     if db.execute("PRAGMA main.integrity_check").fetchone()[0] != "ok":
         raise ValueError("Phase 3 SQLite failed integrity check.")
     return db.execute("""
@@ -224,8 +209,7 @@ def build(output, phase1=PHASE1, phase2=PHASE2):
                 "pymsis_version": pymsis.__version__,
                 "quiet_position": "Phase 1 representative ITRF POD position converted to WGS84",
                 "quiet_solar": "Phase 1 f107_sfu and f107a_sfu at the minute label",
-                "quiet_period_ap": "Phase 1 ap_now (observed ap of the current 3-hour slot)",
-                "quiet_period_sme_max_nt": str(QUIET_SME_MAX_NT),
+                "quiet_period_ap_column": "Phase 1 ap_now (observed ap of the current 3-hour slot)",
                 "sme_reference_nt": str(SME_REFERENCE_NT),
                 "quiet_period_near_zero_nt": str(NEAR_ZERO_NT),
                 "quiet_period_tau_hours": f"{TAU_GRID_HOURS[0]:g} to {TAU_GRID_HOURS[-1]:g} step 0.25",
@@ -237,7 +221,7 @@ def build(output, phase1=PHASE1, phase2=PHASE2):
                 **{name + "_sha256": digest for name, digest in hashes.items()},
             }
             db.executemany("INSERT INTO analysis_metadata VALUES (?,?)", metadata.items())
-            counts = validate_output(db)
+            counts = validate_output(db, periods)
             db.commit()
         if any(sha256_file(path) != hashes[name] for name, path in sources.items()):
             raise ValueError("An input changed during the build.")

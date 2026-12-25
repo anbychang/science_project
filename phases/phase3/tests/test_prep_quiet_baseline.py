@@ -40,7 +40,8 @@ def test_quiet_r_is_the_median_ratio_inside_the_period():
     with closing(sqlite3.connect(":memory:")) as db:
         phase_inputs(db, minutes, l2)
         quiet = {time_us: 1e-12 for time_us in minutes}
-        insert_quiet_r(db, {"A": (minutes[0], minutes[90]), "B": (minutes[0], minutes[0] + 120 * MINUTE_US)}, quiet)
+        insert_quiet_r(db, {"A": (minutes[0], minutes[90], minutes[95]),
+                            "B": (minutes[0], minutes[0] + 120 * MINUTE_US, minutes[99])}, quiet)
 
         rows = dict(((storm, (count, r)) for storm, count, r in db.execute(
             "SELECT storm_id,quiet_minute_count,density_multiplier FROM quiet_r")))

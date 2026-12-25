@@ -2,9 +2,12 @@
 
 import numpy as np
 
+import pytest
+
+from phases.phase2.code.calc_symh_storm_events import storm_id
 from phases.phase3.code.calc_quiet_period import (
-    MIN_RUN_MINUTES, TAU_GRID_HOURS, WARMUP_MINUTES, density_multiplier, quiet_minutes,
-    quiet_runs, run_after, run_before,
+    MIN_RUN_MINUTES, MINUTE_US, TAU_GRID_HOURS, WARMUP_MINUTES, density_multiplier,
+    quiet_minutes, quiet_periods, quiet_runs, run_after, run_before,
 )
 
 
@@ -58,3 +61,28 @@ def test_multiplier_is_the_median_ratio_and_needs_80_percent_coverage():
     quiet = np.ones(5)
     assert density_multiplier(observed, quiet, 5) == (2.5, 4)
     assert density_multiplier(observed[:3], quiet[:3], 5) == (None, 3)
+
+
+
+def storm_series():
+    """Six quiet days with SME spikes at minutes 5000 and 6050, and SYM-H minima at 6000 and 6100."""
+    time_us = np.arange(8640, dtype=np.int64) * MINUTE_US
+    sme, ap, sym_h = np.full(8640, 65.0), np.full(8640, 2.0), np.zeros(8640)
+    sme[5000:5010] = sme[6050:6060] = 500.0
+    sym_h[6000], sym_h[6100] = -150.0, -200.0
+    return time_us, sme, ap, sym_h, storm_id(6100 * MINUTE_US)
+
+
+def test_quiet_period_ends_before_the_first_minimum_not_t0():
+    time_us, sme, ap, sym_h, storm = storm_series()
+    assert quiet_periods(time_us, sme, ap, sym_h, [storm]) == {
+        storm: (WARMUP_MINUTES * MINUTE_US, 5000 * MINUTE_US, 6000 * MINUTE_US)}
+
+
+def test_quiet_periods_stop_without_a_period_or_with_other_storms():
+    time_us, sme, ap, sym_h, storm = storm_series()
+    with pytest.raises(ValueError, match="storms differ"):
+        quiet_periods(time_us, sme, ap, sym_h, [storm, "S20990101T0000"])
+    ap[:6000] = 5.0
+    with pytest.raises(ValueError, match="No quiet period"):
+        quiet_periods(time_us, sme, ap, sym_h, [storm])
