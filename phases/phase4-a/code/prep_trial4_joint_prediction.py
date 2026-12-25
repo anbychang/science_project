@@ -22,7 +22,7 @@ OVERVIEW_FIGURE = Path("phases/phase4-a/figures/trial4_joint_fit_tau15_25storm_o
 ALGORITHM_VERSION = "trial4_joint_fit_tau15_v1"
 MODEL_NAME = "D_free_r_tau"
 EXPECTED_STORM_COUNT = 25
-EXPECTED_MINUTE_COUNT = 214_907
+EXPECTED_MINUTE_COUNT = 217_613
 MICROSECONDS_PER_DAY = 86_400_000_000
 PLOT_STEP_MINUTES = 30
 
@@ -44,11 +44,11 @@ class PredictionSeries:
 
     storm_id: str
     time_us: np.ndarray
-    h_phase_nt: np.ndarray
-    rho_l2_phase_kg_m3: np.ndarray
-    rho_msis_quiet_phase_kg_m3: np.ndarray
-    rho_msis_full_phase_kg_m3: np.ndarray
-    rho_trial4_joint_phase_kg_m3: np.ndarray
+    h_nt: np.ndarray
+    rho_l2_kg_m3: np.ndarray
+    rho_msis_quiet_kg_m3: np.ndarray
+    rho_msis_kg_m3: np.ndarray
+    rho_trial4_joint_kg_m3: np.ndarray
     residual_log_density: np.ndarray
     r_rq: float
     r_fit: float
@@ -62,7 +62,7 @@ class StormOverview:
     storm_id: str
     t0_time_us: int
     symh_min_nt: float
-    valid_phase_minutes: int
+    valid_minutes: int
     r_rq: float
     r_fit: float
     r_fit_over_r_rq: float
@@ -121,7 +121,7 @@ def load_fitted_parameters() -> FittedParameters:
 
 
 def tau_index(tau_hours: float) -> int:
-    """Input: one saved tau value in hours. Output: matching 0.1-hour grid index."""
+    """Input: one saved tau value in hours. Output: matching 0.25-hour grid index."""
     matches = np.flatnonzero(np.isclose(tau_grid_hours(), tau_hours))
     if len(matches) != 1:
         raise ValueError(f"Saved tau is not on Trial4 grid: {tau_hours}")
@@ -137,30 +137,30 @@ def build_joint_output(parameters: FittedParameters) -> JointFitOutput:
     overview_rows = []
     for storm, event in zip(storms, events, strict=True):
         storm_id = event.storm_id
-        density = {"rho_l2_phase_kg_m3": storm.rho_l2_phase_kg_m3,
-                   "rho_msis_quiet_phase_kg_m3": storm.rho_msis_quiet_phase_kg_m3,
-                   "rho_msis_full_phase_kg_m3": storm.rho_msis_full_phase_kg_m3,
+        density = {"rho_l2_kg_m3": storm.rho_l2_kg_m3,
+                   "rho_msis_quiet_kg_m3": storm.rho_msis_quiet_kg_m3,
+                   "rho_msis_kg_m3": storm.rho_msis_kg_m3,
                    "time_us": storm.valid_time_us}
         r_fit = parameters.r_fit_by_storm[storm_id]
         tau_hours = parameters.tau_hours_by_storm[storm_id]
         response = event_response(event, tau_index(tau_hours))
-        prediction = density["rho_msis_quiet_phase_kg_m3"] * r_fit * np.exp(
+        prediction = density["rho_msis_quiet_kg_m3"] * r_fit * np.exp(
             parameters.gain_per_nt * response
         )
-        residual = np.log(density["rho_l2_phase_kg_m3"] / prediction)
+        residual = np.log(density["rho_l2_kg_m3"] / prediction)
         full_residual = np.log(
-            density["rho_l2_phase_kg_m3"] / density["rho_msis_full_phase_kg_m3"]
+            density["rho_l2_kg_m3"] / density["rho_msis_kg_m3"]
         )
         if not np.isfinite(prediction).all() or np.any(prediction <= 0):
             raise ValueError(f"Invalid Trial4 prediction: {storm_id}")
         series = PredictionSeries(
             storm_id=storm_id,
             time_us=density["time_us"],
-            h_phase_nt=response,
-            rho_l2_phase_kg_m3=density["rho_l2_phase_kg_m3"],
-            rho_msis_quiet_phase_kg_m3=density["rho_msis_quiet_phase_kg_m3"],
-            rho_msis_full_phase_kg_m3=density["rho_msis_full_phase_kg_m3"],
-            rho_trial4_joint_phase_kg_m3=prediction,
+            h_nt=response,
+            rho_l2_kg_m3=density["rho_l2_kg_m3"],
+            rho_msis_quiet_kg_m3=density["rho_msis_quiet_kg_m3"],
+            rho_msis_kg_m3=density["rho_msis_kg_m3"],
+            rho_trial4_joint_kg_m3=prediction,
             residual_log_density=residual,
             r_rq=event.r_rq,
             r_fit=r_fit,
@@ -172,7 +172,7 @@ def build_joint_output(parameters: FittedParameters) -> JointFitOutput:
             storm_id=storm_id,
             t0_time_us=t0_time_us,
             symh_min_nt=symh_min_nt,
-            valid_phase_minutes=len(response),
+            valid_minutes=len(response),
             r_rq=event.r_rq,
             r_fit=r_fit,
             r_fit_over_r_rq=r_fit / event.r_rq,
@@ -210,11 +210,11 @@ def create_output_schema(database: sqlite3.Connection) -> None:
         CREATE TABLE trial4_joint_fit_minute (
             storm_id TEXT NOT NULL,
             time_us INTEGER NOT NULL,
-            h_phase_nt REAL NOT NULL,
-            rho_l2_phase_kg_m3 REAL NOT NULL,
-            rho_msis_quiet_phase_kg_m3 REAL NOT NULL,
-            rho_msis_full_phase_kg_m3 REAL NOT NULL,
-            rho_trial4_joint_phase_kg_m3 REAL NOT NULL,
+            h_nt REAL NOT NULL,
+            rho_l2_kg_m3 REAL NOT NULL,
+            rho_msis_quiet_kg_m3 REAL NOT NULL,
+            rho_msis_kg_m3 REAL NOT NULL,
+            rho_trial4_joint_kg_m3 REAL NOT NULL,
             residual_log_density REAL NOT NULL,
             r_fit REAL NOT NULL,
             tau_hours REAL NOT NULL,
@@ -226,7 +226,7 @@ def create_output_schema(database: sqlite3.Connection) -> None:
             storm_id TEXT PRIMARY KEY,
             t0_time_us INTEGER NOT NULL UNIQUE,
             symh_min_nt REAL NOT NULL,
-            valid_phase_minutes INTEGER NOT NULL,
+            valid_minutes INTEGER NOT NULL,
             r_rq REAL NOT NULL,
             r_fit REAL NOT NULL,
             r_fit_over_r_rq REAL NOT NULL,
@@ -252,8 +252,8 @@ def save_sqlite(result: JointFitOutput) -> None:
             create_output_schema(database)
             metadata_rows = (
                 ("gain_per_nt", str(result.gain_per_nt)),
-                ("tau_grid_hours", "0.0..15.0 step 0.1"),
-                ("evaluation", "retrospective; event-equal loss; centered phase"),
+                ("tau_grid_hours", "0.0..15.0 step 0.25"),
+                ("evaluation", "retrospective; event-equal loss; minute data, no orbit average"),
                 ("source", "Phase 1 minute SQLite and Phase 3 quiet-baseline SQLite"),
             )
             database.executemany(
@@ -261,10 +261,10 @@ def save_sqlite(result: JointFitOutput) -> None:
             )
             for series in result.series:
                 values = zip(
-                    series.time_us, series.h_phase_nt, series.rho_l2_phase_kg_m3,
-                    series.rho_msis_quiet_phase_kg_m3,
-                    series.rho_msis_full_phase_kg_m3,
-                    series.rho_trial4_joint_phase_kg_m3,
+                    series.time_us, series.h_nt, series.rho_l2_kg_m3,
+                    series.rho_msis_quiet_kg_m3,
+                    series.rho_msis_kg_m3,
+                    series.rho_trial4_joint_kg_m3,
                     series.residual_log_density, strict=True
                 )
                 database.executemany(
@@ -277,7 +277,7 @@ def save_sqlite(result: JointFitOutput) -> None:
             database.executemany(
                 "INSERT INTO trial4_25storm_overview VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 ((row.storm_id, row.t0_time_us, row.symh_min_nt,
-                  row.valid_phase_minutes, row.r_rq, row.r_fit,
+                  row.valid_minutes, row.r_rq, row.r_fit,
                   row.r_fit_over_r_rq, row.tau_hours,
                   row.tau_within_1pct_low_hours,
                   row.tau_within_1pct_high_hours, row.gain_per_nt,
@@ -295,14 +295,14 @@ def save_sqlite(result: JointFitOutput) -> None:
 def validate_saved_sqlite(database: sqlite3.Connection, result: JointFitOutput) -> None:
     """Input: open Trial4 SQLite and expected output. Output: raises on audit failure."""
     storm_count, overview_minutes = database.execute("""
-        SELECT count(*),sum(valid_phase_minutes) FROM trial4_25storm_overview
+        SELECT count(*),sum(valid_minutes) FROM trial4_25storm_overview
     """).fetchone()
     minute_count = database.execute(
         "SELECT count(*) FROM trial4_joint_fit_minute"
     ).fetchone()[0]
     mismatched = database.execute("""
         SELECT count(*) FROM trial4_25storm_overview AS overview
-        WHERE valid_phase_minutes <> (
+        WHERE valid_minutes <> (
             SELECT count(*) FROM trial4_joint_fit_minute AS minute
             WHERE minute.storm_id=overview.storm_id
         )
@@ -328,9 +328,9 @@ def draw_examples(result: JointFitOutput) -> None:
         series = series_by_storm[storm_id]
         selected = slice(None, None, PLOT_STEP_MINUTES)
         for values, label, color in (
-            (series.rho_l2_phase_kg_m3, "Swarm L2", "#111827"),
-            (series.rho_msis_full_phase_kg_m3, "M0 raw", "#64748b"),
-            (series.rho_trial4_joint_phase_kg_m3, "Trial4 joint fit", "#2563eb"),
+            (series.rho_l2_kg_m3, "Swarm L2", "#111827"),
+            (series.rho_msis_kg_m3, "M0 raw", "#64748b"),
+            (series.rho_trial4_joint_kg_m3, "Trial4 joint fit", "#2563eb"),
         ):
             axis.plot(
                 (series.time_us[selected] - series.time_us[0]) / MICROSECONDS_PER_DAY,
@@ -342,7 +342,7 @@ def draw_examples(result: JointFitOutput) -> None:
         )
         axis.grid(alpha=0.2)
     axes[0].legend()
-    axes[-1].set_xlabel("Days from first valid phase minute")
+    axes[-1].set_xlabel("Days from first valid minute")
     EXAMPLE_FIGURE.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(EXAMPLE_FIGURE, dpi=180)
     plt.close(figure)
@@ -358,9 +358,9 @@ def draw_overview(result: JointFitOutput) -> None:
         selected = slice(None, None, PLOT_STEP_MINUTES)
         days_from_t0 = (series.time_us - overview.t0_time_us) / MICROSECONDS_PER_DAY
         for values, label, color in (
-            (series.rho_l2_phase_kg_m3, "Swarm L2", "#111827"),
-            (series.rho_msis_full_phase_kg_m3, "M0 raw", "#64748b"),
-            (series.rho_trial4_joint_phase_kg_m3, "Trial4 joint", "#2563eb"),
+            (series.rho_l2_kg_m3, "Swarm L2", "#111827"),
+            (series.rho_msis_kg_m3, "M0 raw", "#64748b"),
+            (series.rho_trial4_joint_kg_m3, "Trial4 joint", "#2563eb"),
         ):
             axis.plot(days_from_t0[selected], values[selected] * 1e12,
                       linewidth=0.9, color=color, label=label)
@@ -405,7 +405,7 @@ def main() -> None:
     draw_examples(result)
     draw_overview(result)
     print(f"Saved Trial4 SQLite for {len(result.series)} storms and "
-          f"{sum(len(series.time_us) for series in result.series)} phase minutes")
+          f"{sum(len(series.time_us) for series in result.series)} minutes")
 
 
 if __name__ == "__main__":

@@ -28,5 +28,5 @@ GitHub 可直接閱讀的成果捷徑見 [OUTPUT.md](../OUTPUT.md)；本機 SQLi
 
 ### Phase 4 保存研究
 
-- Phase 4 A：[逐場自由響應時間](../phases/phase4-a/reports/trial4_joint_fit_tau15_report.md)使用 25 場的軌道相位平均密度，逐場擬合倍率與響應時間。部分 Phase 5 Trial 沿用此來源。
-- Phase 4 B：[4.75 小時共同響應研究](../phases/phase4-b/reports/shared_tau_grid_report.md)使用 25 場的軌道相位平均密度，擬合共用響應時間、增益及逐場倍率。既有 Phase 5 Ridge 的倍率目標來自此處。
+- Phase 4 A：[逐場自由響應時間](../phases/phase4-a/reports/trial4_joint_fit_tau15_report.md)使用 25 場的每分鐘密度，逐場擬合倍率與響應時間。部分 Phase 5 Trial 沿用此來源。
+- Phase 4 B：[共同響應時間研究](../phases/phase4-b/reports/shared_tau_grid_report.md)使用 25 場的每分鐘密度，擬合共用響應時間、增益及逐場倍率，選出 5.00 小時。既有 Phase 5 Ridge 的倍率目標來自此處。

@@ -44,7 +44,7 @@ rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
 
 每個變數的完整定義、單位、欄位與算法見 [SQLite 交接規格](docs/sqlite_handoff.md#變數)。
 
-`tau_shared` 不在這裡擬合，來自 [Phase 4 B](../phase4-b/README.md) 的細掃。擬合時每場的權重相同。
+`tau_shared` 不在這裡擬合，是 Anby 決定的固定值。[Phase 4 B](../phase4-b/README.md) 用同樣的分鐘資料、每 0.25 小時的格點，選出 5.00 小時，RMSE 只比 4.75 小時低 0.011%。擬合時每場的權重相同。
 
 ## 結果與驗證
 
@@ -73,7 +73,7 @@ rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
 既有 Phase 5／6 沿用各自的研究來源。兩個保存研究各有自己的資料夾，不由本 Phase 重建：
 
 - [Phase 4 A](../phase4-a/README.md)：每場各自擬合倍率與響應時間。
-- [Phase 4 B](../phase4-b/README.md)：25 場共用 4.75 小時響應時間。
+- [Phase 4 B](../phase4-b/README.md)：在格點上選 25 場共用的響應時間。在 4.75 小時下，它的 R 和 G 與本 Phase 完全相同。
 
 報告索引見[保存報告索引](../../docs/reports.md#phase-4-保存研究)。
 

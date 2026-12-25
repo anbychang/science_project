@@ -6,7 +6,7 @@ from typing import Callable
 import numpy as np
 
 
-TAU_STEP_HOURS = 0.1
+TAU_STEP_HOURS = 0.25
 TAU_MIN_HOURS = 0.0
 TAU_MAX_HOURS = 15.0
 INITIAL_TAU_HOURS = 2.5
@@ -46,7 +46,7 @@ class FitResult:
 
 
 def tau_grid_hours() -> np.ndarray:
-    """Input: fixed tau bounds. Output: [tau hours] at 0.1-hour spacing."""
+    """Input: fixed tau bounds. Output: [tau hours] at 0.25-hour spacing."""
     step_count = round((TAU_MAX_HOURS - TAU_MIN_HOURS) / TAU_STEP_HOURS)
     return np.linspace(TAU_MIN_HOURS, TAU_MAX_HOURS, step_count + 1)
 
@@ -65,7 +65,7 @@ def initial_state(events: list[EventFitData], gain_per_nt: float) -> FitState:
 
 
 def event_response(event: EventFitData, tau_index: int) -> np.ndarray:
-    """Input: event fit data and tau-grid index. Output: [phase H in nT]."""
+    """Input: event fit data and tau-grid index. Output: [H in nT]."""
     return event.h_tau_grid_nt[tau_index]
 
 

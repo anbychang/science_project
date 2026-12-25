@@ -17,7 +17,7 @@ from prep_trial4_joint_fit import model_a_curves
 PHASE4 = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 FIGURE = Path("phases/phase4-a/figures/phase4_model_comparison_25storm.png")
 EXPECTED_STORM_COUNT = 25
-EXPECTED_MINUTE_COUNT = 214_907
+EXPECTED_MINUTE_COUNT = 217_613
 MICROSECONDS_PER_DAY = 86_400_000_000
 PLOT_STEP_MINUTES = 30
 
@@ -40,7 +40,7 @@ def read_phase4_rows() -> dict[str, list[tuple]]:
     uri = f"file:{PHASE4.resolve().as_posix()}?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as database:
         rows = database.execute("""
-            SELECT storm_id,time_us,rho_trial4_joint_phase_kg_m3
+            SELECT storm_id,time_us,rho_trial4_joint_kg_m3
             FROM trial4_joint_fit_minute ORDER BY storm_id,time_us
         """).fetchall()
     grouped: dict[str, list[tuple]] = {}
@@ -67,8 +67,8 @@ def build_comparison_series() -> list[ComparisonSeries]:
             storm_id=storm.storm_id,
             t0_time_us=storm.t0_time_us,
             time_us=model_d_times,
-            rho_l2_kg_m3=storm.rho_l2_phase_kg_m3,
-            rho_m0_kg_m3=storm.rho_msis_full_phase_kg_m3,
+            rho_l2_kg_m3=storm.rho_l2_kg_m3,
+            rho_m0_kg_m3=storm.rho_msis_kg_m3,
             rho_model_a_kg_m3=model_a[storm.storm_id]["rho_model_a_kg_m3"],
             rho_model_d_kg_m3=np.array([row[1] for row in model_d_rows], dtype=float),
         ))

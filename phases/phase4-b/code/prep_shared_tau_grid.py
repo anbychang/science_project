@@ -1,4 +1,4 @@
-"""Refit event offsets and one gain for every shared response time."""
+"""Refit event offsets and one gain for every shared response time from 0 to 15 h, 0.25 h apart."""
 
 import sqlite3
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from calc_phase4_v2_fit import fit_shared_tau
-from load_phase4_v2_inputs import load_orbit_phase_inputs, phase_response
+from load_phase4_v2_inputs import load_storm_minute_inputs, storm_response
 
 
 OUTPUT = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_tau_grid.sqlite")
@@ -14,10 +14,10 @@ OUTPUT = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_tau_grid.sqlite")
 
 def fit_shared_tau_grid() -> list[tuple[float, float, float]]:
     """Input: Phase 1 and 3 SQLite. Output: [(tau h, G 1/nT, log RMSE), ...]."""
-    sme, storms = load_orbit_phase_inputs()
+    sme, storms = load_storm_minute_inputs()
     results = []
-    for tau_hours in np.arange(151) / 10:
-        _, gain, rmse = fit_shared_tau(storms, phase_response(sme, storms, float(tau_hours)))
+    for tau_hours in np.arange(61) / 4:
+        _, gain, rmse = fit_shared_tau(storms, storm_response(sme, storms, float(tau_hours)))
         results.append((float(tau_hours), gain, rmse))
     return results
 

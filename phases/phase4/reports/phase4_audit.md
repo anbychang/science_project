@@ -72,10 +72,10 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 
 ### 4. 共同 τ 的證據
 
-`tau_shared` 固定為 4.75 小時，來自兩份保存研究。兩者都用軌道相位平均密度：
+`tau_shared` 固定為 4.75 小時，是 Anby 的決定。2026-12-26 起，兩份保存研究和本 Phase 用同樣的分鐘資料，不做一圈軌道平均：
 
-- [Phase 4 A](../../phase4-a/reports/trial4_joint_fit_tau15_report.md)：只放開每場倍率（`R_mB`），RMSE 從 0.207 降到 0.113；只放開每場響應時間（`tau_mC`），幾乎沒變（0.205）；兩者都放開（`R_4A`、`tau_4A`）為 0.110。大部分改善來自每場倍率。
-- [Phase 4 B](../../phase4-b/reports/shared_tau_grid_report.md)：掃共同響應時間，選出 `tau_4B` = 4.75 小時，RMSE 0.113。沒有留出事件的測試。
+- [Phase 4 A](../../phase4-a/reports/trial4_joint_fit_tau15_report.md)：模型 A 的 RMSE 是 0.249；只放開每場倍率（`R_mB`）降到 0.182；只放開每場響應時間（`tau_mC`），幾乎沒變（0.248）；兩者都放開（`R_4A`、`tau_4A`）為 0.180。大部分改善來自每場倍率。模型 B 就是本 Phase 的擬合。
+- [Phase 4 B](../../phase4-b/reports/shared_tau_grid_report.md)：每 0.25 小時掃共同響應時間，選出 `tau_4B` = 5.00 小時，RMSE 0.181875，只比 4.75 小時低 0.011%。沒有留出事件的測試。
 
 在正式 Phase 4 的分鐘資料上重掃共同 `tau`（0.1 至 15 小時，每 0.1 小時）：
 
@@ -97,9 +97,9 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 | 保存研究 | 響應時間 | 讀它的程式 |
 | --- | --- | --- |
 | [Phase 4 A](../../phase4-a/README.md) 的 `swarm_a_phase4_a_storm_tau.sqlite` | `tau_4A`，每場各自擬合 | Phase 3 Trial、Phase 5、Phase 5 Trial 1/7/8、Phase 5 V2、Phase 6，共 14 支 |
-| [Phase 4 B](../../phase4-b/README.md) | `tau_4B`，共同 4.75 小時 | Phase 5 V2 Ridge 的倍率目標 |
+| [Phase 4 B](../../phase4-b/README.md) | `tau_4B`，共同 5.00 小時 | Phase 5 V2 Ridge 的倍率目標 |
 
-`R_4B` 來自軌道相位平均密度，`R_fit` 來自分鐘密度，所以兩者仍然不同。保存研究維持唯讀；要讓 Phase 5 改讀正式 Phase 4，須由 Anby 決定，並另建輸出。
+`R_4B` 和 `R_fit` 現在用同樣的分鐘資料；在同一個 τ 下兩者完全相同，只因 `tau_4B` 是 5.00 小時、`tau_shared` 是 4.75 小時而不同。保存研究維持唯讀；要讓 Phase 5 改讀正式 Phase 4，須由 Anby 決定，並另建輸出。
 
 **Phase 4 A、B 已重建。** 2026-12-25 兩者改讀現行 Phase 1 分鐘表與 Phase 3 平靜密度，可以重跑；結果見兩份報告。下游還沒跟著重建，剩下的路徑問題如下：
 

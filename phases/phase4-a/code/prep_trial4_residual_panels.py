@@ -29,8 +29,8 @@ def load_event_series() -> dict[str, dict[str, np.ndarray]]:
         storm.storm_id: {
             "time_us": storm.valid_time_us,
             "t0_time_us": np.full(int(storm.valid.sum()), storm.t0_time_us, dtype=np.int64),
-            "h_phase_nt": model_a[storm.storm_id]["h_phase_nt"],
-            "residual_ln": np.log(storm.rho_l2_phase_kg_m3
+            "h_nt": model_a[storm.storm_id]["h_nt"],
+            "residual_ln": np.log(storm.rho_l2_kg_m3
                                   / model_a[storm.storm_id]["rho_model_a_kg_m3"]),
         }
         for storm in storms
@@ -39,7 +39,7 @@ def load_event_series() -> dict[str, dict[str, np.ndarray]]:
 
 def summarize_event(storm_id: str, series: dict[str, np.ndarray]) -> dict:
     """Input: storm ID and residual series. Output: one screening summary row."""
-    response_nt = series["h_phase_nt"]
+    response_nt = series["h_nt"]
     residual_ln = series["residual_ln"]
     centered_response = response_nt - np.mean(response_nt)
     centered_residual = residual_ln - np.mean(residual_ln)
@@ -62,7 +62,7 @@ def summarize_event(storm_id: str, series: dict[str, np.ndarray]) -> dict:
         flags.append("response_shape")
     return {
         "storm_id": storm_id,
-        "valid_phase_minutes": len(residual_ln),
+        "valid_minutes": len(residual_ln),
         "mean_residual_ln": mean_residual_ln,
         "geometric_l2_over_m1": math.exp(mean_residual_ln),
         "residual_slope_per_nt": residual_slope_per_nt,
@@ -85,7 +85,7 @@ def save_summary(rows: list[dict]) -> None:
         database.execute("""
             CREATE TABLE trial4_25storm_residual_screen (
                 storm_id TEXT PRIMARY KEY,
-                valid_phase_minutes INTEGER NOT NULL,
+                valid_minutes INTEGER NOT NULL,
                 mean_residual_ln REAL NOT NULL,
                 geometric_l2_over_m1 REAL NOT NULL,
                 residual_slope_per_nt REAL NOT NULL,
@@ -95,7 +95,7 @@ def save_summary(rows: list[dict]) -> None:
         """)
         database.executemany(
             "INSERT INTO trial4_25storm_residual_screen VALUES (?,?,?,?,?,?,?)",
-            ((row["storm_id"], row["valid_phase_minutes"], row["mean_residual_ln"],
+            ((row["storm_id"], row["valid_minutes"], row["mean_residual_ln"],
               row["geometric_l2_over_m1"], row["residual_slope_per_nt"],
               row["residual_h_correlation"], row["screening_flags"])
              for row in rows),
@@ -128,7 +128,7 @@ def draw_panels(events: dict[str, dict[str, np.ndarray]], rows: list[dict]) -> N
         axis.axvline(0, color="#9ca3af", linewidth=0.6, linestyle="--")
         response_axis = axis.twinx()
         response_axis.plot(days_from_t0[selected],
-                           series["h_phase_nt"][selected] / 1000,
+                           series["h_nt"][selected] / 1000,
                            color="#2563eb", linewidth=0.7, alpha=0.8,
                            label="H / 1000 nT")
         response_axis.tick_params(axis="y", labelcolor="#2563eb", labelsize=7)
@@ -156,8 +156,8 @@ def main() -> None:
     events = load_event_series()
     rows = [summarize_event(storm_id, series)
             for storm_id, series in events.items()]
-    if sum(row["valid_phase_minutes"] for row in rows) != 214_907:
-        raise ValueError("Residual screening lost valid phase minutes.")
+    if sum(row["valid_minutes"] for row in rows) != 217_613:
+        raise ValueError("Residual screening lost valid minutes.")
     save_summary(rows)
     draw_panels(events, rows)
     print(f"Saved residual screens for {len(rows)} storms")

@@ -4,7 +4,7 @@ import numpy as np
 
 
 def fit_shared_tau(storms: list, responses: list[np.ndarray]) -> tuple[np.ndarray, float, float]:
-    """Input: [storm phase data], [phase H nT]. Output: [R_k], G 1/nT, equal-event RMSE."""
+    """Input: [storm minute data], [H nT]. Output: [R_k], G 1/nT, equal-event RMSE."""
     if len(storms) != len(responses):
         raise ValueError("Density and response event counts differ.")
     targets = [storm.log_density_anomaly for storm in storms]

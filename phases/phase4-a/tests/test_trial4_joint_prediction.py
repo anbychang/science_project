@@ -7,7 +7,7 @@ from pathlib import Path
 TRIAL4_ROOT = Path(__file__).resolve().parents[1]
 DATABASE = TRIAL4_ROOT / "data/sqlite/swarm_a_phase4_a_storm_tau.sqlite"
 EXPECTED_STORM_COUNT = 25
-EXPECTED_MINUTE_COUNT = 214_907
+EXPECTED_MINUTE_COUNT = 217_613
 
 
 def read_database() -> sqlite3.Connection:
@@ -36,7 +36,7 @@ def test_sqlite_overview_matches_minute_rows_and_parameter_bounds() -> None:
     with read_database() as database:
         mismatch_count = database.execute("""
             SELECT count(*) FROM trial4_25storm_overview AS overview
-            WHERE valid_phase_minutes <> (
+            WHERE valid_minutes <> (
                 SELECT count(*) FROM trial4_joint_fit_minute AS minute
                 WHERE minute.storm_id=overview.storm_id
             )

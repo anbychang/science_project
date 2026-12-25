@@ -28,7 +28,7 @@ Phase 5、Phase 6 與歷史報告仍用舊符號。讀那些報告時，用下�
 | M1 | Phase 4 A 報告的「模型 A」 | 固定 `R_quiet`、25 場共用一個響應時間的模型。舊報告用 4.65 小時與舊 Phase 3 的增益；2026-12-25 重建後改為自己擬合，選出 4.6 小時。它和 M0 的校準機會不同，兩者的誤差不能用來判定勝負 |
 | D-model、Trial4 D-model | Phase 4 A 報告的「模型 D」 | 逐場擬合 `R_4A[k]` 與 `tau_4A[k]` 的模型。Phase 5 Trial4 是另一個 GPR 試驗 |
 | Phase 4 V1、v1 | Phase 4 A | 逐場自由響應時間的保存研究 |
-| Phase 4 V2、v2、v2 D-model | Phase 4 B | 25 場共用 4.75 小時響應時間的保存研究。Phase 5 V2 是另一個研究，名稱沒有改 |
+| Phase 4 V2、v2、v2 D-model | Phase 4 B | 在格點上選 25 場共用響應時間的保存研究，選出 5.00 小時。Phase 5 V2 是另一個研究，名稱沒有改 |
 
 ## 軌道術語
 

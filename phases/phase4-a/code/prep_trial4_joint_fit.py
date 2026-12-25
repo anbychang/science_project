@@ -1,4 +1,4 @@
-"""Fit the four Phase 4 A models (A to D) to the orbit-phase density of the 25 storms."""
+"""Fit the four Phase 4 A models (A to D) to the minute density of the 25 storms."""
 
 import math
 import os
@@ -22,7 +22,7 @@ from calc_trial4_joint_fit import (
     update_gain_at_fixed_r,
     update_offsets_and_gain,
 )
-from load_orbit_phase_inputs import load_orbit_phase_inputs, phase_response
+from load_storm_minute_inputs import load_storm_minute_inputs, storm_response
 
 
 FIT_OUTPUT = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
@@ -30,13 +30,13 @@ SHARED_TAU_MODELS = ("A_phase3_baseline", "B_free_r")
 
 
 def prepare_events() -> tuple[list, list[EventFitData]]:
-    """Input: Phase 1 and Phase 3 SQLite. Output: [storm phase data], [event data with 0.1-hour H grid]."""
-    sme, storms = load_orbit_phase_inputs()
+    """Input: Phase 1 and Phase 3 SQLite. Output: [storm minute data], [event data with 0.25-hour H grid]."""
+    sme, storms = load_storm_minute_inputs()
     grid = tau_grid_hours()
     response_grids = [np.empty((len(grid), int(storm.valid.sum()))) for storm in storms]
     for tau_index, tau_hours in enumerate(grid):
         for response_grid, response in zip(
-            response_grids, phase_response(sme, storms, float(tau_hours)), strict=True
+            response_grids, storm_response(sme, storms, float(tau_hours)), strict=True
         ):
             response_grid[tau_index] = response
     events = [
@@ -45,7 +45,7 @@ def prepare_events() -> tuple[list, list[EventFitData]]:
         for storm, response_grid in zip(storms, response_grids, strict=True)
     ]
     if not all(np.isfinite(grid_values).all() for grid_values in response_grids):
-        raise ValueError("Every valid phase minute needs a warmed SME response.")
+        raise ValueError("Every valid minute needs a warmed SME response.")
     return storms, events
 
 
@@ -239,11 +239,11 @@ def model_a_curves() -> tuple[list, dict[str, dict]]:
             "SELECT tau_hours FROM trial4_joint_fit_events WHERE model='A_phase3_baseline'")}
     if len(tau_hours) != 1:
         raise ValueError("Model A must use one shared tau.")
-    sme, storms = load_orbit_phase_inputs()
-    responses = phase_response(sme, storms, tau_hours.pop())
+    sme, storms = load_storm_minute_inputs()
+    responses = storm_response(sme, storms, tau_hours.pop())
     return storms, {
-        storm.storm_id: {"h_phase_nt": response,
-                         "rho_model_a_kg_m3": storm.rho_msis_quiet_phase_kg_m3 * storm.r_quiet
+        storm.storm_id: {"h_nt": response,
+                         "rho_model_a_kg_m3": storm.rho_msis_quiet_kg_m3 * storm.r_quiet
                          * np.exp(gain * response)}
         for storm, response in zip(storms, responses, strict=True)
     }
