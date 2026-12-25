@@ -6,7 +6,7 @@
 
 **一句話：輸出與公式、輸入一致；但模型在磁暴最強時偏低，`R_fit` 也不能直接讀成 MSIS 的偏差。**
 
-Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../README.md#正式交付)。公式與變數見[交接規格](../docs/sqlite_handoff.md#變數)。本報告的 R、G、τ、H，都指正式 Phase 4 的 `R_fit`、`G_fit`、`tau_shared`、`H_shared`。
+Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../README.md#正式交付)。公式與變數見[交接規格](../docs/sqlite_handoff.md#變數)。本報告的 R、G、τ、H，沒有另外註明時，都指正式 Phase 4 的 `R_fit`、`G_fit`、`tau_shared`、`H_shared`。保存研究的值寫 `R_4A`、`tau_4A`、`R_4B`、`tau_4B`；重掃時的候選響應時間寫 `tau`。
 
 已核對：
 
@@ -72,18 +72,18 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 
 ### 4. 共同 τ 的證據
 
-τ 固定為 4.75 小時，來自兩份保存研究。兩者都用軌道相位平均密度：
+`tau_shared` 固定為 4.75 小時，來自兩份保存研究。兩者都用軌道相位平均密度：
 
-- [Phase 4 A](../../phase4-a/reports/trial4_joint_fit_tau15_report.md)：只放開每場倍率，RMSE 從 0.207 降到 0.113；只放開每場 τ，幾乎沒變（0.205）；兩者都放開為 0.110。大部分改善來自每場倍率。
-- [Phase 4 B](../../phase4-b/reports/shared_tau_grid_report.md)：掃共同 τ，選出 4.75 小時，RMSE 0.113。沒有留出事件的測試。
+- [Phase 4 A](../../phase4-a/reports/trial4_joint_fit_tau15_report.md)：只放開每場倍率（`R_mB`），RMSE 從 0.207 降到 0.113；只放開每場響應時間（`tau_mC`），幾乎沒變（0.205）；兩者都放開（`R_4A`、`tau_4A`）為 0.110。大部分改善來自每場倍率。
+- [Phase 4 B](../../phase4-b/reports/shared_tau_grid_report.md)：掃共同響應時間，選出 `tau_4B` = 4.75 小時，RMSE 0.113。沒有留出事件的測試。
 
-在正式 Phase 4 的分鐘資料上重掃共同 τ（0.1 至 15 小時，每 0.1 小時）：
+在正式 Phase 4 的分鐘資料上重掃共同 `tau`（0.1 至 15 小時，每 0.1 小時）：
 
 - 最佳值是 4.9 小時，RMSE 0.181868，只比 4.75 小時好 0.015%。3.7 至 6.4 小時都在最佳值 1% 內。
-- 逐場各自擬合 τ，RMSE 只改善 1.07%。
-- 逐場留一：每次拿掉一場，用其他 24 場選共同 τ。25 次結果為 4.8 至 5.4 小時，中位數 4.9，其中 22 次是 4.8 或 4.9。所以共同 τ 不是由某一場決定的。
+- 逐場各自擬合 `tau`，RMSE 只改善 1.07%。
+- 逐場留一：每次拿掉一場，用其他 24 場選共同 `tau`。25 次結果為 4.8 至 5.4 小時，中位數 4.9，其中 22 次是 4.8 或 4.9。所以共同 `tau` 不是由某一場決定的。
 
-這些是同批資料內的檢查，沒有測試新事件的密度預測，也沒有取代 4.75 小時。
+這些是同批資料內的檢查，沒有測試新事件的密度預測，也沒有取代 `tau_shared`。
 
 ### 5. 其他限制
 
@@ -94,16 +94,17 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 
 **沒有程式讀正式 Phase 4 的輸出。** Phase 5 與 Phase 6 讀的是 Phase 4 的保存研究：
 
-| 保存研究 | τ | 讀它的程式 |
+| 保存研究 | 響應時間 | 讀它的程式 |
 | --- | --- | --- |
-| [Phase 4 A](../../phase4-a/README.md) 的 `swarm_a_phase4_a_storm_tau.sqlite` | 每場各自擬合 | Phase 3 Trial、Phase 5、Phase 5 Trial 1/7/8、Phase 5 V2、Phase 6，共 14 支 |
-| [Phase 4 B](../../phase4-b/README.md) | 共同 4.75 小時 | Phase 5 V2 Ridge 的倍率目標 |
+| [Phase 4 A](../../phase4-a/README.md) 的 `swarm_a_phase4_a_storm_tau.sqlite` | `tau_4A`，每場各自擬合 | Phase 3 Trial、Phase 5、Phase 5 Trial 1/7/8、Phase 5 V2、Phase 6，共 14 支 |
+| [Phase 4 B](../../phase4-b/README.md) | `tau_4B`，共同 4.75 小時 | Phase 5 V2 Ridge 的倍率目標 |
 
-Phase 4 B 的 R 來自軌道相位平均密度，正式 Phase 4 用分鐘密度，所以兩者的 R 仍然不同。保存研究維持唯讀；要讓 Phase 5 改讀正式 Phase 4，須由 Anby 決定，並另建輸出。
+`R_4B` 來自軌道相位平均密度，`R_fit` 來自分鐘密度，所以兩者仍然不同。保存研究維持唯讀；要讓 Phase 5 改讀正式 Phase 4，須由 Anby 決定，並另建輸出。
 
-**保存研究無法重跑。** 下列程式的輸入已不在原位：
+**保存研究無法重跑。** 下列程式的輸入或匯入的模組已不在原位：
 
-- Phase 4 A 的 `prep_h_tau_phase.py` 與 `prep_trial4_joint_fit.py` 讀 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite`，這個檔已不存在。輸出快照仍在 `phases/phase4-a/data/sqlite/`，可以讀，但不能重建。
+- Phase 4 A 的 `prep_h_tau_phase.py`、`prep_trial4_joint_fit.py` 與 `prep_trial4_joint_prediction.py` 都要讀 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite`，這個檔已不存在。輸出快照仍在 `phases/phase4-a/data/sqlite/`，可以讀，但不能重建。
+- Phase 4 B 的兩個輸入都不在原位：上述的 `swarm_a_phase2_sme_p2_6_final.sqlite`，以及 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite`。後者有一份快照在 `phases/phase4-a/data/sqlite/`，但 Phase 4 B 的程式不讀那裡。
 - Phase 4 B、Phase 3 Trial 2、Phase 5 Trial 1 仍從 `phases.phase3.code.prep_h_tau_phase` 匯入，這個模組已搬到 `phases/phase4-a/code/`，所以匯入會失敗。
 - Phase 3 Trial 1、Trial 2 與 Phase 5 Trial 10 讀 `phases/phase3/data/sqlite/swarm_a_phase3_h_tau_phase_v1.sqlite`。這個檔現在是 `phases/phase4-a/data/sqlite/swarm_a_phase3_h_tau_phase.sqlite`，舊路徑已不存在。
 

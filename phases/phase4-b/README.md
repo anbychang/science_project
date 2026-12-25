@@ -14,7 +14,7 @@
 
 ## 使用前要知道
 
-**目前無法重跑。** 兩個輸入 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` 與 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite` 都不在原位；現有輸出仍可讀取。
+**目前無法重跑。** 兩個輸入 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` 與 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite` 都不在原位。[load_phase4_v2_inputs.py](code/load_phase4_v2_inputs.py) 匯入的 `phases.phase3.code.prep_h_tau_phase` 也已搬到 `phases/phase4-a/code/`，所以只取回檔案仍不能執行。現有輸出仍可讀取。
 
 Phase 4 B 程式直接讀取凍結的 Phase 2／3 SQLite，擬合與輸出放在本目錄；不依賴 `../phase4-a/` 的程式、快照或參數。Phase 4 A 的模型 D（逐場自由 `tau_4A[k]`，舊稱 D-model）保留在 `../phase4-a/`。Phase 5 的既有輸出仍依 Phase 4 A；其他舊結果須依各自來源辨識，不能直接改標為 Phase 4 B。Phase 4 B 仍使用同場 L2 擬合，不能作無 L2 的預報輸入。
 
