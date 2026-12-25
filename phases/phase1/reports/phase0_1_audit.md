@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | `phase2/code/prep_storm_windows.py` | `minute_time_us`, `sym_h_nt`, `usable`, `u_rad` | 方法字串、分鐘數、SHA-256 |
 | `phase3/code/prep_storm_minute_density.py` | `minute_time_us`, `sme_nt`, `pod_frame`, `x_m`, `y_m`, `z_m`, `f107_sfu`, `f107a_sfu`, `rho_l2_kg_m3`, `rho_msis_kg_m3`, `paired_sample_count` | 方法字串、Phase 2 記錄的 Phase 1 SHA-256 |
-| `phase4/code/prep_minute_density.py` | `minute_time_us`, `sme_nt` | 方法字串、Phase 3 記錄的 Phase 1 SHA-256 |
+| `phase4/code/prep_storm_fit.py` | `minute_time_us`, `sme_nt` | 方法字串、Phase 3 記錄的 Phase 1 SHA-256 |
 
 其他事實：
 

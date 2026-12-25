@@ -1,4 +1,4 @@
-"""Fit a shared SME gain at a fixed response time to the Phase 3 minute densities."""
+"""Fit one gain and one multiplier per storm to the Phase 3 minute densities."""
 
 import argparse
 import math
@@ -16,8 +16,8 @@ from phases.phase1.code.minute_limits import check_minute_use
 from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
-OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_phase4_minute_density_2023_2026.sqlite")
-METHOD = "phase4_fixed_tau_minute"
+OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite")
+METHOD = "phase4_storm_fit_3y"
 # Expected Phase 1 and Phase 3 contracts; build checks them against the SQLite inputs.
 PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
 PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
@@ -76,7 +76,7 @@ def collect_minutes(db, segments):
     for start, stop in segments:
         ready |= (clock >= start + WARMUP_MINUTES) & (clock < stop)
     eligible = ready & np.isfinite(observed) & np.isfinite(quiet)
-    return rows, storm_names, storm_index, clock, observed, quiet, eligible
+    return storm_names, storm_index, clock, observed, quiet, eligible
 
 
 def response_at_tau(sme, segments, clock, tau_hours):
@@ -131,49 +131,34 @@ def fit_shared_gain(response, storm_index, observed, quiet, storm_count):
     return gain, offsets, rmse, event_mse, counts
 
 
-def write_fit(db, rows, storm_names, storm_index, observed, quiet, eligible, response, fit):
-    """Save one minute result and one set of event factors in the same SQLite."""
+def write_storm_fit(db, storm_names, storm_index, observed, quiet, eligible, response, fit):
+    """Check the fit on every minute, then save one row per storm."""
     gain, offsets, rmse, event_mse, counts = fit
     predicted = quiet * np.exp(offsets[storm_index] + gain * response)
-    residual = np.full(len(rows), np.nan)
-    residual[eligible] = np.log(observed[eligible] / predicted[eligible])
-    measured_mse = np.bincount(storm_index[eligible], weights=residual[eligible] ** 2) / counts
+    residual = np.log(observed[eligible] / predicted[eligible])
+    measured_mse = np.bincount(storm_index[eligible], weights=residual ** 2) / counts
     if not np.allclose(measured_mse, event_mse, rtol=1e-12, atol=1e-15):
         raise ValueError("Minute residuals do not reproduce the event fit scores.")
     if np.any(~np.isnan(predicted) & (~np.isfinite(predicted) | (predicted <= 0))):
         raise ValueError("Invalid fitted density.")
     db.executescript("""
-        CREATE TABLE phase4_event_fit (
+        CREATE TABLE storm_fit (
             storm_id TEXT PRIMARY KEY NOT NULL,
             density_multiplier REAL NOT NULL CHECK(density_multiplier > 0 AND density_multiplier < 2),
             fit_minute_count INTEGER NOT NULL CHECK(fit_minute_count > 0),
             rmse_log_density REAL NOT NULL
         ) WITHOUT ROWID;
-        CREATE TABLE phase4_minute_density (
-            storm_id TEXT NOT NULL REFERENCES phase4_event_fit(storm_id),
-            minute_time_us INTEGER NOT NULL,
-            sme_response_nt REAL,
-            rho_phase4_kg_m3 REAL,
-            residual_log_density REAL,
-            PRIMARY KEY(storm_id,minute_time_us)
-        ) WITHOUT ROWID;
-        CREATE TABLE phase4_metadata (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE analysis_metadata (name TEXT PRIMARY KEY, value TEXT NOT NULL);
     """)
-    db.executemany("INSERT INTO phase4_event_fit VALUES (?,?,?,?)", (
+    db.executemany("INSERT INTO storm_fit VALUES (?,?,?,?)", (
         (str(storm), math.exp(offset), int(count), math.sqrt(mse))
         for storm, offset, count, mse in zip(storm_names, offsets, counts, event_mse, strict=True)
     ))
-    db.executemany("INSERT INTO phase4_minute_density VALUES (?,?,?,?,?)", (
-        (storm, minute, float(h), float(density), float(error))
-        for (storm, minute, _, _), h, density, error in zip(
-            rows, response, predicted, residual, strict=True,
-        )
-    ))
     return {
-        "method": METHOD, "tau_hours": TAU_HOURS, "gain_per_nt": gain,
+        "method_version": METHOD, "tau_hours": TAU_HOURS, "gain_per_nt": gain,
         "event_equal_rmse_log_density": rmse,
         "sme_reference_nt": SME_REFERENCE_NT, "sme_warmup_minutes": WARMUP_MINUTES,
-        "fit_minutes": int(eligible.sum()), "predicted_minutes": int(np.isfinite(predicted).sum()),
+        "fit_minutes": int(eligible.sum()),
     }
 
 
@@ -189,7 +174,6 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
     temporary = Path(name)
     try:
         with closing(sqlite3.connect(temporary, uri=True)) as db:
-            db.execute("PRAGMA foreign_keys=ON")
             for alias, path in (("p1", sources["phase1"]), ("p3", sources["phase3"])):
                 db.execute(f"ATTACH DATABASE ? AS {alias}", (path.resolve().as_uri() + "?mode=ro",))
             p1 = dict(db.execute("SELECT name,value FROM p1.feature_metadata"))
@@ -198,22 +182,21 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
                     or p3.get("phase1_sha256") != hashes["phase1"]):
                 raise ValueError("Phase 3 and the Phase 1 minute source do not match.")
             sme, segments = minute_sme(db)
-            rows, storms, indices, clock, observed, quiet, eligible = collect_minutes(db, segments)
+            storms, indices, clock, observed, quiet, eligible = collect_minutes(db, segments)
             response = response_at_tau(sme, segments, clock, TAU_HOURS)
             fit = fit_shared_gain(response[eligible], indices[eligible],
                                   observed[eligible], quiet[eligible], len(storms))
-            metadata = write_fit(db, rows, storms, indices, observed, quiet, eligible, response, fit)
+            metadata = write_storm_fit(db, storms, indices, observed, quiet, eligible, response, fit)
             metadata.update({name + "_sha256": digest for name, digest in hashes.items()})
-            db.executemany("INSERT INTO phase4_metadata VALUES (?,?)", (
+            db.executemany("INSERT INTO analysis_metadata VALUES (?,?)", (
                 (key, str(value)) for key, value in metadata.items()
             ))
-            source_keys = "SELECT storm_id,minute_time_us FROM p3.phase3_minute_density"
-            result_keys = "SELECT storm_id,minute_time_us FROM phase4_minute_density"
-            for left, right in ((source_keys, result_keys), (result_keys, source_keys)):
+            source_storms = "SELECT DISTINCT storm_id FROM p3.phase3_minute_density"
+            for left, right in ((source_storms, "SELECT storm_id FROM storm_fit"),
+                                ("SELECT storm_id FROM storm_fit", source_storms)):
                 if db.execute(f"{left} EXCEPT {right} LIMIT 1").fetchone():
-                    raise ValueError("Phase 4 minute keys differ from Phase 3.")
-            if (db.execute("PRAGMA main.foreign_key_check").fetchone()
-                    or db.execute("PRAGMA main.integrity_check").fetchone()[0] != "ok"):
+                    raise ValueError("Phase 4 storms differ from Phase 3.")
+            if db.execute("PRAGMA main.integrity_check").fetchone()[0] != "ok":
                 raise ValueError("Phase 4 SQLite integrity check failed.")
             db.commit()
         if any(sha256_file(path) != hashes[name] for name, path in sources.items()):

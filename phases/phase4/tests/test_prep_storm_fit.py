@@ -1,10 +1,14 @@
-"""Check the minute fit against known response and event parameters."""
+"""Check the storm fit against known response and event parameters."""
+
+import sqlite3
+from contextlib import closing
 
 import numpy as np
 import pytest
 
-from phases.phase4.code.prep_minute_density import (
+from phases.phase4.code.prep_storm_fit import (
     TAU_HOURS, WARMUP_MINUTES, build, fit_gain, fit_shared_gain, response_at_tau,
+    write_storm_fit,
 )
 
 
@@ -50,3 +54,22 @@ def test_output_cannot_replace_its_source(tmp_path):
     for source in (phase1, phase3):
         with pytest.raises(ValueError, match="replace its source"):
             build(source, phase1, phase3)
+
+
+def test_output_keeps_one_row_per_storm():
+    with closing(sqlite3.connect(":memory:")) as db:
+        storm_index = np.array([0, 0, 1])
+        response = np.array([10.0, 20.0, 30.0])
+        quiet = np.full(3, 1e-12)
+        observed = quiet * np.exp(0.001 * response) * np.array([0.9, 0.9, 1.1])
+        fit = fit_shared_gain(response, storm_index, observed, quiet, 2)
+        metadata = write_storm_fit(db, np.array(["A", "B"]), storm_index, observed, quiet,
+                                   np.ones(3, dtype=bool), response, fit)
+
+        tables = [name for name, in db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+        rows = db.execute("SELECT storm_id,fit_minute_count FROM storm_fit ORDER BY storm_id").fetchall()
+
+    assert tables == ["analysis_metadata", "storm_fit"]
+    assert rows == [("A", 2), ("B", 1)]
+    assert metadata["tau_hours"] == TAU_HOURS
