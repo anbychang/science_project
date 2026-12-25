@@ -40,7 +40,7 @@
 
 ## 決定與版本邊界
 
-Phase 4 B 直接讀凍結的 Phase 2／3 SQLite，程式與衍生 SQLite 都放在本目錄。它與 Phase 4 A 平行保存，不讀 Phase 4 A 的程式、快照、參數或模型 D（舊稱 D-model）輸出。Phase 4 A 每場有自己的響應時間，是獨立的歷史版本；不能把它的參數填進 Phase 4 B。
+Phase 4 B 直接讀凍結的 Phase 2／3 SQLite，程式與衍生 SQLite 都放在本目錄。它與 Phase 4 A 平行保存，不讀 Phase 4 A 的程式、快照、參數或模型 D 輸出。Phase 4 A 每場有自己的響應時間，是獨立的歷史版本；不能把它的參數填進 Phase 4 B。
 
 ```text
 Phase 2 SME、相位與配對樣本 + Phase 3 L2／quiet 密度

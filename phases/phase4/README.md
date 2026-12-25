@@ -72,8 +72,8 @@ rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
 
 既有 Phase 5／6 沿用各自的研究來源。兩個保存研究各有自己的資料夾，不由本 Phase 重建：
 
-- [Phase 4 A](../phase4-a/README.md)：每場各自擬合倍率與響應時間（舊稱 V1）。
-- [Phase 4 B](../phase4-b/README.md)：25 場共用 4.75 小時響應時間（舊稱 V2）。
+- [Phase 4 A](../phase4-a/README.md)：每場各自擬合倍率與響應時間。
+- [Phase 4 B](../phase4-b/README.md)：25 場共用 4.75 小時響應時間。
 
 報告索引見[保存報告索引](../../docs/reports.md#phase-4-保存研究)。
 

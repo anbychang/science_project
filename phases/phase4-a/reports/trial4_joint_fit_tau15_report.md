@@ -74,8 +74,6 @@ RMSE              = sqrt(L_4A)
 | `G_{P4A}` | `G_4A` |
 | `tau_k^{P4A}` | `tau_4A[k]` |
 | `R_{P3,k}`、`R_{k,RQ}`、`r_rq`、`r_candidate` | `R_quiet_old[k]` |
-| Phase 3 M1 | 模型 A |
-| D-model | 模型 D |
 
 ## 3. 四個模型
 
@@ -198,8 +196,8 @@ RMSE              = sqrt(L_4A)
 | --- | --- | --- |
 | Swarm-A L2 | 本比較的「正確答案」：觀測參考 | 用來計算各模型的差異 |
 | M0 | 使用實際 `ap` 的 full-MSIS 回溯參考 | 完整 MSIS 在這批資料上的表現；不是預測 |
-| 模型 A（舊稱 Phase 3 M1） | 固定 `R_quiet_old[k]`／共同 tau = 4.65 h | 修正前的密度模型 |
-| 模型 D（舊稱 D-model） | 每場自由 `R_4A[k]`、`tau_4A[k]`；25 場共用正的 `G_4A` | 修正後的密度模型 |
+| 模型 A（圖例寫 Phase 3 M1） | 固定 `R_quiet_old[k]`／共同 tau = 4.65 h | 修正前的密度模型 |
+| 模型 D（圖例寫 Phase 4 D-model） | 每場自由 `R_4A[k]`、`tau_4A[k]`；25 場共用正的 `G_4A` | 修正後的密度模型 |
 
 先看黑線 L2，它是比較目標。再看橘線（模型 A）和藍線（模型 D），它們的距離就是修正有沒有進步。灰線 M0 是另一個完整 MSIS 參考，不是答案，也不是預報。
 
