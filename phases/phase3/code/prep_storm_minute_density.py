@@ -16,7 +16,6 @@ from astropy.coordinates import EarthLocation
 from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase1.code.minute_limits import check_minute_use
-from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
 OUTPUT = Path("phases/phase3/data/sqlite/swarm_a_phase3_minute_density_2023_2026.sqlite")
@@ -30,9 +29,6 @@ START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
 MINUTE_US = 60_000_000
 EVENT_COUNT = 25
 QUIET_AP = 4.0
-TAU_HOURS = 4.65
-SME_REFERENCE_NT = 65.0
-WARMUP_MINUTES = 3 * 1440
 
 
 def quiet_density_by_minute(db):
@@ -78,39 +74,13 @@ def quiet_density_by_minute(db):
             for sample, density in zip(samples, densities, strict=True)}
 
 
-def load_sme_response(db):
-    """Filter the full clock and keep gaps and each segment's warm-up invalid."""
-    # The SME filter only runs forward, and every storm window ends before 2026-04-30,
-    # so the few-station SME at the end never reaches a storm minute.
-    check_minute_use(("minute_time_us", "sme_nt"), START_US, STOP_US, allowed=("sme_few_stations",))
-    rows = db.execute("""
-        SELECT minute_time_us,sme_nt FROM p1.swarm_a_minute_features ORDER BY minute_time_us
-    """)
-    sme = np.empty((STOP_US - START_US) // MINUTE_US)
-    count = 0
-    for time_us, value in rows:
-        if count >= len(sme) or time_us != START_US + count * MINUTE_US:
-            raise ValueError("Phase 1 minute clock is incomplete.")
-        sme[count] = np.nan if value is None else value
-        count += 1
-    if count != len(sme):
-        raise ValueError("Phase 1 minute clock is incomplete.")
-    response = np.full_like(sme, np.nan)
-    edges = np.flatnonzero(np.diff(np.r_[False, np.isfinite(sme), False]))
-    for start, stop in zip(edges[::2], edges[1::2], strict=True):
-        if stop - start > WARMUP_MINUTES:
-            filtered = filtered_sme(sme[start:stop], TAU_HOURS) - SME_REFERENCE_NT
-            response[start + WARMUP_MINUTES:stop] = filtered[WARMUP_MINUTES:]
-    return response
-
-
-def insert_minutes(db, quiet_by_minute, response):
+def insert_minutes(db, quiet_by_minute):
     """Write Phase 1 densities and quiet values inside Phase 2 windows."""
     check_minute_use(("minute_time_us", "rho_l2_kg_m3", "rho_msis_kg_m3", "paired_sample_count"),
                      START_US, STOP_US)
     db.execute("""CREATE TABLE phase3_minute_density (
         storm_id TEXT NOT NULL, minute_time_us INTEGER NOT NULL,
-        sme_response_nt REAL, rho_l2_kg_m3 REAL, rho_msis_kg_m3 REAL,
+        rho_l2_kg_m3 REAL, rho_msis_kg_m3 REAL,
         rho_msis_quiet_kg_m3 REAL, paired_sample_count INTEGER NOT NULL,
         PRIMARY KEY(storm_id,minute_time_us)
     ) WITHOUT ROWID""")
@@ -129,11 +99,9 @@ def insert_minutes(db, quiet_by_minute, response):
                     raise ValueError(f"Invalid paired density at {storm}:{time_us}.")
             elif l2 is not None or full is not None:
                 raise ValueError(f"Unexpected unpaired density at {storm}:{time_us}.")
-            h = response[(time_us - START_US) // MINUTE_US]
-            yield (storm, time_us, float(h) if np.isfinite(h) else None, l2, full,
-                   quiet_by_minute.get(time_us), count)
+            yield storm, time_us, l2, full, quiet_by_minute.get(time_us), count
 
-    db.executemany("INSERT INTO phase3_minute_density VALUES (?,?,?,?,?,?,?)", output_rows())
+    db.executemany("INSERT INTO phase3_minute_density VALUES (?,?,?,?,?,?)", output_rows())
 
 
 def validate_output(db):
@@ -158,8 +126,7 @@ def validate_output(db):
     if db.execute("PRAGMA main.integrity_check").fetchone()[0] != "ok":
         raise ValueError("Phase 3 SQLite failed integrity check.")
     return db.execute("""
-        SELECT count(*),count(rho_msis_quiet_kg_m3),count(sme_response_nt)
-        FROM phase3_minute_density
+        SELECT count(*),count(rho_msis_quiet_kg_m3) FROM phase3_minute_density
     """).fetchone()
 
 
@@ -184,9 +151,8 @@ def build(output, phase1=PHASE1, phase2=PHASE2):
                     p2.get("phase1_minute_sha256") != hashes["phase1"]):
                 raise ValueError("Input release or source fingerprint differs from the Phase 1/2 contract.")
             create_event_minutes_view(db)
-            response = load_sme_response(db)
             quiet = quiet_density_by_minute(db)
-            insert_minutes(db, quiet, response)
+            insert_minutes(db, quiet)
             db.execute("CREATE TABLE phase3_metadata (name TEXT PRIMARY KEY,value TEXT NOT NULL)")
             metadata = {
                 "method_version": METHOD, "quiet_ap": str(QUIET_AP), "msis_version": "2.0",
@@ -194,8 +160,6 @@ def build(output, phase1=PHASE1, phase2=PHASE2):
                 "density_support": "L2/full: Phase 1 minute pairs; quiet: one model value per UTC minute",
                 "quiet_position": "Phase 1 representative ITRF POD position converted to WGS84",
                 "quiet_solar": "Phase 1 f107_sfu and f107a_sfu at the minute label",
-                "sme_tau_hours": str(TAU_HOURS), "sme_reference_nt": str(SME_REFERENCE_NT),
-                "sme_warmup_minutes_per_segment": str(WARMUP_MINUTES),
                 **{name + "_sha256": digest for name, digest in hashes.items()},
             }
             db.executemany("INSERT INTO phase3_metadata VALUES (?,?)", metadata.items())
@@ -225,8 +189,8 @@ def main():
     parser.add_argument("--phase1", type=Path, default=PHASE1)
     parser.add_argument("--phase2", type=Path, default=PHASE2)
     args = parser.parse_args()
-    minutes, quiet, response = build(args.output, args.phase1, args.phase2)
-    print(f"{args.output}: {minutes} rows, {quiet} quiet densities, {response} SME responses")
+    minutes, quiet = build(args.output, args.phase1, args.phase2)
+    print(f"{args.output}: {minutes} rows, {quiet} quiet densities")
 
 
 if __name__ == "__main__":

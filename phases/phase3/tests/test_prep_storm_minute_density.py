@@ -3,7 +3,6 @@
 import sqlite3
 from contextlib import closing
 
-import numpy as np
 import pytest
 
 from phases.phase3.code.prep_storm_minute_density import (
@@ -34,7 +33,7 @@ def test_window_edges_and_overlaps_preserve_phase1_minute_values():
             ("B", minutes[1], minutes[3]),
         ))
         create_event_minutes_view(db)
-        insert_minutes(db, {minutes[1]: 8e-13}, np.zeros(4))
+        insert_minutes(db, {minutes[1]: 8e-13})
 
         assert db.execute("""
             SELECT storm_id,minute_time_us,rho_l2_kg_m3,rho_msis_kg_m3,

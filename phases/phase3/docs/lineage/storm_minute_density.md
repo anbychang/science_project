@@ -8,8 +8,8 @@
 ```text
 prep_storm_minute_density.py -> build()
 
-Phase 2 磁暴起訖、Phase 1 的分鐘密度、位置、太陽資料與 SME 時序
--> 一分鐘觀測密度、完整模型密度、平靜模型密度及地磁響應
+Phase 2 磁暴起訖、Phase 1 的分鐘密度、位置與太陽資料
+-> 一分鐘觀測密度、完整模型密度及平靜模型密度
 ```
 
 ```text
@@ -29,7 +29,6 @@ swarm_a_minute_features（Phase 1 三年合併分鐘庫；欄位節錄）
   z_m: 6.824e+6 (m)
   f107_sfu: 1.729e+2 (sfu)
   f107a_sfu: 1.624e+2 (sfu)
-  sme_nt: 2.200e+2 (nT)
   rho_l2_kg_m3: 1.011e-12 (kg/m^3)
   rho_msis_kg_m3: 8.967e-13 (kg/m^3)
   paired_sample_count: 2
@@ -41,7 +40,6 @@ phase3_minute_density（欄位節錄）
 {
   storm_id: S20230805T0546
   minute_time_us: 1691038920000000 (us)
-  sme_response_nt: 1.330e+2 (nT)
   rho_l2_kg_m3: 1.011e-12 (kg/m^3)
   rho_msis_kg_m3: 8.967e-13 (kg/m^3)
   rho_msis_quiet_kg_m3: 8.396e-13 (kg/m^3)

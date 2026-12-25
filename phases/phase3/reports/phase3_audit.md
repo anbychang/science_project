@@ -22,11 +22,17 @@ Phase 3 的正式表與現行輸入一致：
 
 ## 2. SME 響應的時間常數
 
-`sme_response_nt` 是 `SME − 65 nT` 經一階濾波的結果，時間常數固定為 4.65 小時。這個值沿用 Phase 3 Trial 1 的 M1 格點。
+審查時，`sme_response_nt` 是 `SME − 65 nT` 經一階濾波的結果，時間常數固定為 4.65 小時。這個值沿用 Phase 3 Trial 1 的 M1 格點。
 
 審查時，正式 Phase 4 曾自行掃描 0 至 15 小時，選出 4.91 小時，與 Phase 3 不同。保存研究 Phase 4 V2 的細掃得到 4.75 小時。
 
-**決定（Anby，2026-12-25）：時間常數一律用 4.65 小時。** [done] Phase 4 已改為固定 4.65 小時，只擬合共同增益與逐場倍率，並核對 Phase 3 metadata 的 `sme_tau_hours`。重建後 Phase 4 的 `sme_response_nt` 與 Phase 3 同名欄逐分鐘相同（217,912 分鐘，最大差 0）。共同增益為 0.000733789 /nT，25 場等權 RMSE 由 0.181868 變為 0.181939。
+**決定（Anby，2026-12-25）：正式鏈的時間常數統一用 4.75 小時。** 同日先決定統一用 4.65 小時，之後改成 4.75 小時，與 Phase 4 V2 的細掃結果相同。[done] Phase 3 與 Phase 4 都改為固定 4.75 小時並重建。Phase 4 只擬合共同增益與逐場倍率，並核對 Phase 3 metadata 的 `sme_tau_hours`。
+
+- Phase 3 重建前後逐欄比對：217,912 分鐘中，觀測密度、完整模型密度、平靜密度與配對數 0 列不同。只有 `sme_response_nt` 改變，最大差 16.1 nT；metadata 只有 `sme_tau_hours` 改變。
+- Phase 4 的 `sme_response_nt` 與 Phase 3 同名欄逐分鐘相同（最大差 0）。共同增益為 0.000736704 /nT。25 場等權 RMSE：擬合 4.91 小時為 0.181868，固定 4.65 小時為 0.181939，固定 4.75 小時為 0.181895。
+- Phase 3 Trial、Phase 4 V1 與 Phase 5 Trial 是凍結成果，保留各自原本的時間常數。
+
+**決定（Anby，2026-12-25）：Phase 3 不再計算 SME 響應。** [done] 移除 `sme_response_nt` 欄，以及 metadata 的 `sme_tau_hours`、`sme_reference_nt`、`sme_warmup_minutes_per_segment`。理由：Phase 3 的密度都與 τ 無關，而 Phase 4 自己計算同一個響應，兩邊逐分鐘相同，所以這一欄重複。之後改 τ 只須重建 Phase 4。三個參數的理由移到 [Phase 4 執行規格](../../phase4/docs/plans/phase_4_execution_plan.md)。重建後逐欄比對：Phase 3 的 217,912 分鐘，四個密度與配對數欄 0 列不同；Phase 4 的分鐘表與事件表 0 列不同，metadata 只有 `phase3_sha256` 改變。
 
 `rho_msis_kg_m3` 目前沒有下游在用。
 
@@ -99,7 +105,7 @@ Anby 於 2026-12-25 說明：65 nT 是取多篇論文中 SME 平靜值的平均�
 
 - SME 濾波是線性的，參考值在濾波後才扣除。參考值改變 Δ nT，每一分鐘的 H 都平移 −Δ nT，形狀不變。
 - Phase 4 每場先扣除自己的平均，再擬合共同增益 G，每場倍率 R 自由擬合。平移會在扣除平均時消失，所以 τ、G、擬合誤差與每分鐘的預測密度都不變，只有每場的 R 乘上 exp(G·Δ)。
-- 以 Phase 4 的 G = 0.000733789 /nT 計算：
+- 以 Phase 4 的 G = 0.000736704 /nT 計算：
 
 | 參考值改變 Δ（nT） | R 乘上 |
 | ---: | ---: |
@@ -110,7 +116,7 @@ Anby 於 2026-12-25 說明：65 nT 是取多篇論文中 SME 平靜值的平均�
 參考值不影響擬合，但有三個限制：
 
 1. R 是 H = 0、也就是 SME 長時間停在參考值時，觀測密度對平靜 MSIS 的倍率。參考值選在平靜 SME 附近，R 才能讀成平靜倍率。65 或 70 nT 都符合，0 或數百 nT 不符合。
-2. 程式限制 R < 2。現有最大的 R 是 1.438，改幾 nT 沒有影響，改數百 nT 可能超過上限。
+2. 程式限制 R < 2。現有最大的 R 是 1.437，改幾 nT 沒有影響，改數百 nT 可能超過上限。
 3. R 不是擬合出來時，參考值會影響結果。舊版 Phase 3 用 |H| ≤ 25 nT 選暴前平靜段，參考值改變會選到不同段落。Phase 5 預測新磁暴的 R，訓練與使用時必須用同一個參考值。
 
 所以整個專案從頭到尾須用同一個參考值 65 nT。目前 Phase 3、Phase 4 與 Phase 5 V2 的程式都用 65.0 nT。Phase 4 建置時會核對 Phase 3 metadata 的 `sme_reference_nt`，不同就停止。

@@ -28,7 +28,7 @@ MINUTE_US = 60_000_000
 EVENT_COUNT = 25
 SME_REFERENCE_NT = 65.0
 WARMUP_MINUTES = 3 * 1440
-TAU_HOURS = 4.65
+TAU_HOURS = 4.75
 MAX_LOG_MULTIPLIER = math.log(np.nextafter(2.0, 0.0))
 
 
@@ -197,10 +197,6 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
             if (p1.get("method_version") != PHASE1_METHOD or p3.get("method_version") != PHASE3_METHOD
                     or p3.get("phase1_sha256") != hashes["phase1"]):
                 raise ValueError("Phase 3 and the Phase 1 minute source do not match.")
-            if (p3.get("sme_reference_nt") != str(SME_REFERENCE_NT)
-                    or p3.get("sme_tau_hours") != str(TAU_HOURS)
-                    or p3.get("sme_warmup_minutes_per_segment") != str(WARMUP_MINUTES)):
-                raise ValueError("Phase 3 SME response parameters differ from Phase 4.")
             sme, segments = minute_sme(db)
             rows, storms, indices, clock, observed, quiet, eligible = collect_minutes(db, segments)
             response = response_at_tau(sme, segments, clock, TAU_HOURS)
