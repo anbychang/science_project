@@ -32,28 +32,28 @@ phase4_minute_density
 {
   storm_id: S20230805T0546
   minute_time_us: 1691041800000000 (us)
-  sme_response_nt: 1.354e+2 (nT)
-  rho_phase4_kg_m3: 3.751e-13 (kg/m^3)
-  residual_log_density: -3.686e-2
+  sme_response_nt: 1.298e+2 (nT)
+  rho_phase4_kg_m3: 3.738e-13 (kg/m^3)
+  residual_log_density: -3.354e-2
 }
 
 phase4_event_fit
 {
   storm_id: S20230805T0546
-  density_multiplier: 9.257e-1
+  density_multiplier: 9.273e-1
   fit_minute_count: 8773
-  rmse_log_density: 1.392e-1
+  rmse_log_density: 1.401e-1
 }
 
 phase4_metadata（欄位節錄，value 為文字）
 [
   {
     name: tau_hours
-    value: "4.91"
+    value: "4.65"
   },
   {
     name: gain_per_nt
-    value: "0.0007412038830553244"
+    value: "0.0007337886402458606"
   }
 ]
 ```

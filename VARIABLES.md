@@ -24,7 +24,7 @@ Phase 3–5 的 $R$ 只用下列名稱跨報告傳遞；舊報告的裸 $R_k$ �
 | Phase 3 最終報告（凍結） | $R_k$、$G$、共同 $\tau$、M1 | $R_{\mathrm{P3},k}$ 是暴前 quiet-run 倍率；全 25 場擬合的 $G_{\mathrm{P3}}^{\mathrm{pooled}}$ 產生 pooled M1；排除當場重估的 $G_{\mathrm{P3},-k}$ 產生 held-out M1。兩者共用 $\tau_{\mathrm{P3}}=4.65\ \mathrm h$ 與同場 $R_{\mathrm{P3},k}$。 |
 | Phase 4 V1 D-model | A／C 的 $R_k$；B／D 的 $R_k$、$G$、$\tau_k$ | A／C 固定 $R_{\mathrm{P3},k}$；D-model 為 $R_{\mathrm{P41},k}$、$G_{\mathrm{V1}}$、$\tau_k^{\mathrm{V1}}$。B 的自由 $R_k$ 是 B 模型估計值，不能當 D-model 結果。 |
 | Phase 4 V2 | $R_k$、$G$、共同 $\tau$、$\rho_{\mathrm{quiet}}$ | $R_{\mathrm{P4},k}$、$G_{\mathrm{V2}}$、$\tau_{\mathrm{V2}}=4.75\ \mathrm h$、$\rho_{\mathrm{MSIS,q}}$；與 V1 參數分開。 |
-| [Phase 4 三年分鐘擬合](phases/phase4/README.md#模型與變數) | 逐場倍率、共同增益、共同響應時間 | $R_{\mathrm{min},k}$、$G_{\mathrm{min}}$、$\tau_{\mathrm{min}}=4.91\ \mathrm h$。以 Phase 3 的分鐘密度擬合，供正式 Phase 4 結果使用。 |
+| [Phase 4 三年分鐘擬合](phases/phase4/README.md#模型與變數) | 逐場倍率、共同增益、共同響應時間 | $R_{\mathrm{min},k}$、$G_{\mathrm{min}}$、$\tau_{\mathrm{min}}=4.65\ \mathrm h$（固定）。以 Phase 3 的分鐘密度擬合，供正式 Phase 4 結果使用。 |
 | Phase 5 舊 GPR 終版 | M1、D-model、對數殘差 | Trial10–12 的訓練基底是 Phase 3 pooled $\rho_{\mathrm{M1}}$；舊 Trial1–5 的 D-model 殘差基底是 Phase 4 V1 $\rho_{\mathrm D}^{\mathrm{V1}}$。兩者與 Phase 4 V2 的 $R_{\mathrm{P4},k}$ 無直接替換關係。 |
 | Phase 5 V2 Ridge | 原本 $R_k$、目標 $R_k$、預測 $\widehat R_k$ | 依序為 $R_{\mathrm{P3},k}$、$R_{\mathrm{P4},k}$、留場 $\widehat R_k^{\mathrm{LOO}}$；保存的全 25 場係數產生新事件 $\widehat R_k^{\mathrm{full25}}$。 |
 | Phase 6 最終報告 | `rho`、`K_n`、`B_eff`、`Delta a` | $\rho$ 須依 P6.1／P6.2／P6.3 註明 L2／M0／Ridge 留場來源；$K_n$ 與 $\Delta a_n$ 使用同一密度序列，$B_{\mathrm{eff}}$ 固定。 |

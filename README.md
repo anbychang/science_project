@@ -40,7 +40,7 @@ Phase 4–6 的既有報告保留研究結果。引用已退役 Phase 0–3 資�
 | [Phase 1](phases/phase1/README.md) | 三年正式交付為一張合併分鐘表，1,578,240 列、51 欄。十秒 mean 供重建。 | 資料／工程驗收完成，物理衰減率未校準。 |
 | [Phase 2](phases/phase2/README.md) | 只讀 Phase 1 合併分鐘表，交付 25 場磁暴的起訖。 | [SQLite 交接規格](phases/phase2/docs/sqlite_handoff.md) |
 | [Phase 3](phases/phase3/README.md) | 三年 25 場的觀測、完整模型和平靜模型分鐘密度。 | 使用 Phase 2 的事件分鐘與 Phase 1 的完整 SME 時序。 |
-| [Phase 4](phases/phase4/README.md) | Phase 1 地磁與 Phase 3 分鐘密度的 25 場共同響應擬合。 | 共同響應時間 4.91 小時，使用同場觀測。 |
+| [Phase 4](phases/phase4/README.md) | Phase 1 地磁與 Phase 3 分鐘密度的 25 場共同響應擬合。 | 共同響應時間固定為 4.65 小時，使用同場觀測。 |
 | [Phase 5](phases/phase5/reports/phase_5_report.md) | Trial1–13 的 GPR 試驗及統一核對。 | 整場沒有目標 L2 時，已測修正未勝過 M1，沒有可採用的無 L2 終版。Trial9 需要上一圈 L2，保留為不同條件的歷史結果。 |
 | [Phase 5 V2](phases/phase5-v2/README.md) | 固定三因素 Ridge 估計事件密度倍率，產出留場密度候選。 | 探索性結果；同批事件參與特徵選擇，尚未支持正式採用。 |
 | [Phase 6](phases/phase6/reports/phase_6_final_report.md) | 固定 `B_eff`，比較 25 場 M0、Ridge 與 POD 的逐圈下降。 | 每場等權平均誤差只差 0.035 m/orbit，沒有明顯優勢。 |

@@ -1,4 +1,4 @@
-"""Fit one shared SME response time to the current Phase 3 minute densities."""
+"""Fit a shared SME gain at a fixed response time to the Phase 3 minute densities."""
 
 import argparse
 import math
@@ -17,7 +17,7 @@ from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
 OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_phase4_minute_density_2023_2026.sqlite")
-METHOD = "phase4_shared_tau_minute"
+METHOD = "phase4_fixed_tau_minute"
 # Expected Phase 1 and Phase 3 contracts; build checks them against the SQLite inputs.
 PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
 PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
@@ -28,7 +28,7 @@ MINUTE_US = 60_000_000
 EVENT_COUNT = 25
 SME_REFERENCE_NT = 65.0
 WARMUP_MINUTES = 3 * 1440
-MAX_TAU_HOURS = 15
+TAU_HOURS = 4.65
 MAX_LOG_MULTIPLIER = math.log(np.nextafter(2.0, 0.0))
 
 
@@ -108,43 +108,32 @@ def fit_gain(x_mean, y_mean, x_var, xy_cov):
     return gain, offset
 
 
-def fit_tau_grid(sme, segments, clock, storm_index, observed, quiet, storm_count):
-    """Search coarse and fine tau values with equal weight for each event."""
+def fit_shared_gain(response, storm_index, observed, quiet, storm_count):
+    """Fit one gain and one multiplier per storm, with equal weight for each storm."""
     counts = np.bincount(storm_index, minlength=storm_count)
     if not np.all(counts):
         raise ValueError("Each storm needs at least one fit minute.")
-    y = np.log(observed / quiet)
+    if not np.all(np.isfinite(response)):
+        raise ValueError("Every fit minute needs a warmed SME response.")
+    y, x = np.log(observed / quiet), response
     y_mean = np.bincount(storm_index, weights=y, minlength=storm_count) / counts
-    y_centered = y - y_mean[storm_index]
-    scores = {}
-
-    def score(tau):
-        x = response_at_tau(sme, segments, clock, tau)
-        x_mean = np.bincount(storm_index, weights=x, minlength=storm_count) / counts
-        x_centered = x - x_mean[storm_index]
-        x_var = np.bincount(storm_index, weights=x_centered ** 2, minlength=storm_count) / counts
-        xy_cov = np.bincount(storm_index, weights=x_centered * y_centered, minlength=storm_count) / counts
-        gain, offsets = fit_gain(x_mean, y_mean, x_var, xy_cov)
-        residual = y - offsets[storm_index] - gain * x
-        event_mse = np.bincount(storm_index, weights=residual ** 2, minlength=storm_count) / counts
-        return float(np.sqrt(event_mse.mean())), gain, offsets, event_mse
-
-    for hundredths in range(0, MAX_TAU_HOURS * 100 + 1, 10):
-        scores[hundredths] = score(hundredths / 100)
-    coarse = min(scores, key=lambda key: (scores[key][0], key))
-    for hundredths in range(max(0, coarse - 10), min(MAX_TAU_HOURS * 100, coarse + 10) + 1):
-        if hundredths not in scores:
-            scores[hundredths] = score(hundredths / 100)
-    best = min(scores, key=lambda key: (scores[key][0], key))
-    rmse, gain, offsets, event_mse = scores[best]
+    x_mean = np.bincount(storm_index, weights=x, minlength=storm_count) / counts
+    x_centered = x - x_mean[storm_index]
+    x_var = np.bincount(storm_index, weights=x_centered ** 2, minlength=storm_count) / counts
+    xy_cov = np.bincount(storm_index, weights=x_centered * (y - y_mean[storm_index]),
+                         minlength=storm_count) / counts
+    gain, offsets = fit_gain(x_mean, y_mean, x_var, xy_cov)
+    residual = y - offsets[storm_index] - gain * x
+    event_mse = np.bincount(storm_index, weights=residual ** 2, minlength=storm_count) / counts
+    rmse = float(np.sqrt(event_mse.mean()))
     if not math.isfinite(rmse) or gain <= 0:
-        raise ValueError("The selected fit has an invalid score or nonpositive common gain.")
-    return best / 100, gain, offsets, rmse, event_mse, counts, len(scores)
+        raise ValueError("The fit has an invalid score or nonpositive common gain.")
+    return gain, offsets, rmse, event_mse, counts
 
 
 def write_fit(db, rows, storm_names, storm_index, observed, quiet, eligible, response, fit):
     """Save one minute result and one set of event factors in the same SQLite."""
-    tau, gain, offsets, rmse, event_mse, counts, candidates = fit
+    gain, offsets, rmse, event_mse, counts = fit
     predicted = quiet * np.exp(offsets[storm_index] + gain * response)
     residual = np.full(len(rows), np.nan)
     residual[eligible] = np.log(observed[eligible] / predicted[eligible])
@@ -181,18 +170,18 @@ def write_fit(db, rows, storm_names, storm_index, observed, quiet, eligible, res
         )
     ))
     return {
-        "method": METHOD, "tau_hours": tau, "gain_per_nt": gain,
-        "event_equal_rmse_log_density": rmse, "tau_candidates": candidates,
+        "method": METHOD, "tau_hours": TAU_HOURS, "gain_per_nt": gain,
+        "event_equal_rmse_log_density": rmse,
         "sme_reference_nt": SME_REFERENCE_NT, "sme_warmup_minutes": WARMUP_MINUTES,
         "fit_minutes": int(eligible.sum()), "predicted_minutes": int(np.isfinite(predicted).sum()),
     }
 
 
 def build(output, phase1=PHASE1, phase3=PHASE3):
-    """Publish a verified result without changing either minute input."""
-    if output.exists():
-        raise FileExistsError(output)
+    """Replace the output with a verified result without changing either minute input."""
     sources = {"phase1": Path(phase1), "phase3": Path(phase3)}
+    if any(Path(output).resolve() == path.resolve() for path in sources.values()):
+        raise ValueError("Output would replace its source.")
     hashes = {name: sha256_file(path) for name, path in sources.items()}
     output.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=output.stem + ".", suffix=".building", dir=output.parent)
@@ -209,13 +198,14 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
                     or p3.get("phase1_sha256") != hashes["phase1"]):
                 raise ValueError("Phase 3 and the Phase 1 minute source do not match.")
             if (p3.get("sme_reference_nt") != str(SME_REFERENCE_NT)
+                    or p3.get("sme_tau_hours") != str(TAU_HOURS)
                     or p3.get("sme_warmup_minutes_per_segment") != str(WARMUP_MINUTES)):
                 raise ValueError("Phase 3 SME response parameters differ from Phase 4.")
             sme, segments = minute_sme(db)
             rows, storms, indices, clock, observed, quiet, eligible = collect_minutes(db, segments)
-            fit = fit_tau_grid(sme, segments, clock[eligible], indices[eligible],
-                               observed[eligible], quiet[eligible], len(storms))
-            response = response_at_tau(sme, segments, clock, fit[0])
+            response = response_at_tau(sme, segments, clock, TAU_HOURS)
+            fit = fit_shared_gain(response[eligible], indices[eligible],
+                                  observed[eligible], quiet[eligible], len(storms))
             metadata = write_fit(db, rows, storms, indices, observed, quiet, eligible, response, fit)
             metadata.update({name + "_sha256": digest for name, digest in hashes.items()})
             db.executemany("INSERT INTO phase4_metadata VALUES (?,?)", (
@@ -232,10 +222,7 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
             db.commit()
         if any(sha256_file(path) != hashes[name] for name, path in sources.items()):
             raise ValueError("An input changed during the fit.")
-        if os.name == "nt":
-            temporary.rename(output)
-        else:
-            os.link(temporary, output)
+        os.replace(temporary, output)
     finally:
         temporary.unlink(missing_ok=True)
     return metadata
