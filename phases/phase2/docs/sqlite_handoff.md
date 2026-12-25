@@ -1,19 +1,30 @@
 # Phase 2 三年 SQLite 交接規格
 
+狀態：[done]。檔案有兩張表：`storm_window` 記錄每場磁暴的起訖，`analysis_metadata` 記錄方法與來源。
+
 檔案為 `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`，範圍為 UTC `[2023-07-01, 2026-07-01)`。
 
 ## storm_window
 
 一場一列，共 25 列。
 
-| 欄位 | 型別與定義 |
-| --- | --- |
-| `storm_id` | TEXT，場次唯一鍵 |
-| `start_time_us` | INTEGER，UTC Unix 微秒，包含起始分鐘 |
-| `end_time_us` | INTEGER，UTC Unix 微秒，排除結束邊界 |
+| 欄位 | 型別 | 定義 |
+| --- | --- | --- |
+| `storm_id` | TEXT | 場次唯一鍵 |
+| `start_time_us` | INTEGER | 起始分鐘，UTC Unix 微秒，包含 |
+| `end_time_us` | INTEGER | 結束邊界，UTC Unix 微秒，不包含 |
 
-兩個時間都對齊 UTC 分鐘。Phase 3 讀取 Phase 1 中 `start_time_us <= minute_time_us < end_time_us` 的列。若窗口重疊，同一分鐘可屬於多場，輸出時用場次與分鐘共同識別。
+使用規則：
+
+- 兩個時間都對齊 UTC 分鐘。
+- Phase 3 讀取 Phase 1 中 `start_time_us <= minute_time_us < end_time_us` 的列。
+- 若窗口重疊，同一分鐘可屬於多場。所以輸出時，用場次與分鐘共同識別一列。現有 25 場的窗口沒有重疊。
 
 ## analysis_metadata
 
-`method_version` 指定窗口交付方法，`phase1_minute_sha256` 指定建立窗口時使用的 Phase 1 分鐘庫。下游以相同的 Phase 1 分鐘庫取資料。
+| 名稱 | 內容 |
+| --- | --- |
+| `method_version` | 產生窗口的方法 |
+| `phase1_minute_sha256` | 建立窗口時使用的 Phase 1 分鐘庫指紋 |
+
+下游必須用同一份 Phase 1 分鐘庫取資料。

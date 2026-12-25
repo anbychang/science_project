@@ -1,0 +1,41 @@
+# Phase 0 SQLite 交接規格
+
+狀態：[done]。本頁說明兩個 SQLite 每張表的欄位、單位、取樣時間與缺值規則。要寫程式讀這些表時，看這頁。檔案、範圍與使用限制見 [Phase 0 首頁](../README.md)。
+
+## 各表內容
+
+所有資料表都以 `time_us` 為主鍵，意思是 UTC Unix 微秒。完整欄位、型別與 NULL 規則以 [prep_raw_database_schema.py](../code/data/database/prep_raw_database_schema.py) 為準。每張表的實際範例見[資料血緣](lineage/raw_sources_to_sqlite.md)。
+
+| table | 取樣與值 | 缺值規則 |
+| --- | --- | --- |
+| `swarm_a_states` | 原始 POD 時刻，約 10 s；ITRF `x_m, y_m, z_m` 為 m，`vx_m_s, vy_m_s, vz_m_s` 為 m/s | 七欄皆非 NULL；未提供觀測時不產生 row |
+| `space_weather` | UTC 00／03／06／09／12／15／18／21 時；F10.7 三欄為 sfu；Ap 七欄為來源指數 | 只有 `f107a_last81_sfu` 可為 NULL；缺 driver 不補值 |
+| `geomagnetic` | UTC 分鐘起點；`sym_h_nt, ae_nt` 為 nT；兩個 `*_version` 保留來源版本 | 各指數可獨立為 NULL；99999 不作觀測值 |
+| `swarm_a_density` | 原始 DNSAPOD 時刻，約 30 s；經緯度為 deg，高度為 m，兩種密度為 kg/m^3 | 兩種密度可各自為 NULL，但至少一種有效 |
+| `supermag_sme` | UTC 分鐘起點；`sme_nt` 為 nT；`sme_station_count` 為該分鐘的測站數 | 來源填值（999999 且 0 站）的 `sme_nt` 存 NULL |
+| `gfz_ap` | GFZ definitive ap 的 3 小時格起點；`ap` 為來源指數 | 只收 `def` 狀態；非 `def` 時建庫失敗 |
+| `solar_daily` | UTC 日起點；`f107_obs_sfu` 為當日 `F10.7_OBS`，`f107_obs_center81_sfu` 為當日 `F10.7_OBS_CENTER81` | 只收 `OBS`、`INT`；其他類型不產生 row |
+
+`driver_metadata` 記錄方法版本 `phase0_model_drivers_v1`、時間範圍，以及三個來源檔的 SHA-256（檔案指紋）。
+
+## 天氣欄位取哪一天的值
+
+`space_weather` 每 3 小時一列。各欄取值的時間不同：
+
+| 欄位 | 取哪個值 |
+| --- | --- |
+| `f107_sfu` | 前一日的 `F10.7_OBS` |
+| `f107_data_type` | 前一日的來源標記，包含 `OBS` 與 `INT`（內插值） |
+| `f107a_sfu` | 當日的 `F10.7_OBS_CENTER81`，以當天為中心的 81 天平均 |
+| `f107a_last81_sfu` | 當日的 `F10.7_OBS_LAST81`，往前的 81 天平均 |
+| `ap_daily` | 當日的來源平均 |
+| `ap_now` | 目前所在的 3 小時格 |
+| `ap_3h`, `ap_6h`, `ap_9h` | 往前 3、6、9 小時的格 |
+| `ap_12_to_33h_avg`, `ap_36_to_57h_avg` | 往前 12 至 33 小時、36 至 57 小時的平均 |
+
+## 共用計算
+
+- **座標轉換**：`itrf_states_to_gcrf([state, ...])` 把隨地球轉動的座標（ITRF）換成不隨地球轉動的座標。`state` 的格式是 `{time, frame, position_m, velocity_m_s}`，輸入須為 `frame=ITRF`，時間為 UTC datetime。
+- **座標標籤**：實際轉換由 Astropy 做 ITRS→GCRS。輸出沿用 `GCRF` 標籤給 Orekit 使用，不表示兩個座標系完全相同。
+- **角度單位**：DNSAPOD 的經緯度保留 deg。新的物理計算在呼叫邊界轉成 rad。
+- **模型密度**：Phase 1 與 Phase 3 都用 `calc_msis_density.py`。

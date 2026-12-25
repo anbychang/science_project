@@ -1,6 +1,10 @@
 # Phase 0：原始來源到 SQLite
 
-狀態：[done]。本頁記錄三年原始來源、四張原始表與三張驅動表。對接規格見 [README](../../README.md)。
+狀態：[done]。本頁列出每個原始檔變成哪張表，各附一筆實際資料。欄位意義見[交接規格](../sqlite_handoff.md)，使用限制見 [Phase 0 首頁](../../README.md)。
+
+讀法：每一節有三個區塊，依序是「來源 -> 表」、原始檔的樣子、SQLite 裡的樣子。
+
+## 原始庫
 
 SQLite 位於 `phases/phase0/data/sqlite/`，Phase 1 直接唯讀使用，沒有另一份 checkpoint copy：
 
@@ -15,7 +19,7 @@ SQLite 位於 `phases/phase0/data/sqlite/`，Phase 1 直接唯讀使用，沒有
 | `geomagnetic` | 1,578,240 |
 | `swarm_a_density` | 3,151,490 |
 
-以下以三年庫的首筆有效觀測展示共用結構；Output 完整列出欄位。範例已對回原始檔與 SQLite，浮點數僅縮短顯示。`time_us` 是 UTC 觀測時刻的 Unix 微秒；缺口不補值。
+範例取三年庫的第一筆有效觀測，已對回原始檔與 SQLite。Output 列出全部欄位，浮點數只縮短顯示。`time_us` 是 UTC 觀測時刻的 Unix 微秒。缺口不補值。
 
 #### [P0.A1] POD SP3 ZIP -> `swarm_a_states` [done]
 
@@ -151,12 +155,14 @@ swarm_a_density (raw；完整欄位)
 
 ## 驅動庫
 
-驅動庫位於 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite`。Phase 1 直接唯讀使用，沒有 checkpoint copy。`gfz_ap` 與 `solar_daily` 從範圍前 3 天起收，供 Ap 歷史與前一日 F10.7 使用；GFZ 來源檔從 2023-07-01 起，所以 `gfz_ap` 沒有更早的格。
+驅動庫位於 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite`，Phase 1 直接唯讀使用，沒有 checkpoint copy。
+
+`gfz_ap` 與 `solar_daily` 從範圍前 3 天（2023-06-28）開始。MSIS 需要前幾天的 ap，也需要前一日的 F10.7。
 
 | 最終表 | 三年筆數 |
 | --- | ---: |
 | `supermag_sme` | 1,578,240（`sme_nt` 非 NULL 1,499,195） |
-| `gfz_ap` | 8,768 |
+| `gfz_ap` | 8,792（範圍內 8,768，加上前 3 天的 24 格） |
 | `solar_daily` | 1,099（`OBS` 1,095，`INT` 4） |
 
 #### [P0.B1] SME 日檔 -> `supermag_sme` [done]
@@ -182,7 +188,8 @@ supermag_sme (raw；完整欄位)
 [
   {
     time_us: 1688169600000000 (us),
-    sme_nt: 7.471e1 (nT)
+    sme_nt: 7.471e1 (nT),
+    sme_station_count: 121
   },
   ...
 ]
@@ -193,21 +200,24 @@ supermag_sme (raw；完整欄位)
 #### [P0.B2] GFZ ap JSON -> `gfz_ap` [done]
 
 ```text
-gfz_ap_2023-07-01_2026-06-30.json -> gfz_ap
+gfz_ap_2023-06-28_2026-06-30.json -> gfz_ap
 ```
 
 ```text
-gfz_ap_2023-07-01_2026-06-30.json (raw；UTC；欄位節錄)
+gfz_ap_2023-06-28_2026-06-30.json (raw；UTC；欄位節錄)
 {
   datetime: [
+    ...,
     "2023-07-01T00:00:00Z",
     ...
   ],
   ap: [
+    ...,
     7.000e0,
     ...
   ],
   status: [
+    ...,
     "def",
     ...
   ]
@@ -217,6 +227,7 @@ gfz_ap_2023-07-01_2026-06-30.json (raw；UTC；欄位節錄)
 ```text
 gfz_ap (raw；完整欄位)
 [
+  ...,
   {
     time_us: 1688169600000000 (us),
     ap: 7.000e0

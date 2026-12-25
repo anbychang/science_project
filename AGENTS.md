@@ -8,6 +8,7 @@
 
 - 回覆與所有專案 Markdown 依[寫作規則](docs/writing_style.md)，包含 ASD-STE100 原則。
 - 文件依 [README 分工表](README.md#文件分工)維護。同一資訊只在負責文件保存完整內容，其他文件用摘要與連結；任務結束時，將有效決策與證據放回所屬文件，不把進度、規格或歷史紀錄累積到本檔。
+- 新增或改寫文件前，先用 [`docs/` 與 `reports/` 的分界](docs/writing_style.md#docs-與-reports-的分界)決定位置。`docs/` 寫現況，`reports/` 寫有日期的證據。
 - 接續工作先讀[專案記憶](docs/project_memory.md)與[工作狀態](docs/work_state.md)，再核對即時來源。
 - 修改 Phase 前，先讀其 README、計畫與血緣，沿用有效先例；執行與驗證使用該 Phase 的入口。文件與實作不一致時，先指出差異，不自行改寫研究契約。
 - 查跨檔關係時，從 [README 關係圖入口](README.md#關係圖入口)選擇 Graphify 圖，再回來源核對；圖不取代契約、即時狀態或研究證據。

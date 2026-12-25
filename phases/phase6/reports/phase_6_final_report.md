@@ -128,7 +128,7 @@ $$
 | P6.2 | Phase 3 M0：NRLMSIS 2.0 full density | 外部經驗大氣模型基準 |
 | P6.3 | Phase 5 V2 held-out Ridge density | 本研究的探索性修正結果 |
 
-M0 指 Phase 2／3 保存的完整 MSIS 計算，不是重新用 pymsis 標準 `ap` 時序產生的另一版。其 `ap` driver 用上一個已完成 3 h 格和前一日 daily ap；pymsis 七欄定義則是當前格與當日 daily ap。這項來源時序差異見[公式稽核 P0-A](../../../docs/formula_audit.md)，本報告所有 M0 分數只適用於已保存版本。
+M0 指 Phase 2／3 保存的完整 MSIS 計算，不是重新用 pymsis 標準 `ap` 時序產生的另一版。其 `ap` driver 用上一個已完成 3 h 格和前一日 daily ap；pymsis 七欄定義則是當前格與當日 daily ap。這項來源時序差異見[公式稽核 P0-A](../../../reports/formula_audit.md)，本報告所有 M0 分數只適用於已保存版本。
 
 兩者都使用：
 
@@ -168,7 +168,7 @@ $$
 
 只有 POD orbit 連續、`chunk_id` 相同、兩個 model endpoint 存在且位於同一 density block 時才計分。跨 POD 缺口、chunk 或 density 缺口的 orbit 不計分，也不插值。
 
-保存的 2,262 個有效圈間區間中，模型錨點與 POD 終點最大差 28 秒，兩錨點跨度與 POD 終點跨度最多差 50 秒；上式比較的是近分鐘對齊的變化，並非 UTC 端點完全一致。[時間鍵稽核](../../../docs/formula_audit.md)另列 Phase 7 的同規則結果。
+保存的 2,262 個有效圈間區間中，模型錨點與 POD 終點最大差 28 秒，兩錨點跨度與 POD 終點跨度最多差 50 秒；上式比較的是近分鐘對齊的變化，並非 UTC 端點完全一致。[時間鍵稽核](../../../reports/formula_audit.md)另列 Phase 7 的同規則結果。
 
 逐圈 POD 下降有 545 圈為正、1,717 圈為負，因此單圈 observed change 可能接近零。每場 orbit MAE 不使用 MAPE，避免分母接近零時產生無意義的極大百分比。
 

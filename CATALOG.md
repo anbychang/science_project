@@ -9,8 +9,8 @@
 | 原始來源檔 | `phases/phase0/data/raw/` | [Phase 0](phases/phase0/README.md) |
 | 三年 SME 日檔清單 | `phases/phase0/data/raw/sme/manifest_sme.json` | [Phase 0 來源](phases/phase0/README.md#程式與維護) |
 | 三年 POD、地磁、DNSAPOD 檔案清單 | `phases/phase0/data/raw/swarm_a_pod/manifest_swarm_a_pod.json`、`phases/phase0/data/raw/geomagnetic/manifest_geomagnetic.json`、`phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json` | [Phase 0 來源](phases/phase0/README.md#程式與維護) |
-| 三年 raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` | [Phase 0 契約](phases/phase0/README.md#phase-1-對接契約) |
-| 三年驅動 SQLite（SME、GFZ ap、F10.7） | `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` | [Phase 0 契約](phases/phase0/README.md#phase-1-對接契約) |
+| 三年 raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` | [Phase 0 交接規格](phases/phase0/docs/sqlite_handoff.md) |
+| 三年驅動 SQLite（SME、GFZ ap、F10.7） | `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` | [Phase 0 交接規格](phases/phase0/docs/sqlite_handoff.md) |
 | Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](phases/phase1/docs/lineage/orbit_mean_10s.md) |
 | Phase 1 三年正式一分鐘表 | `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` | [Phase 1](phases/phase1/README.md#三年正式交付) |
 | 三年磁暴窗口 | `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite` | [Phase 2](phases/phase2/README.md) |

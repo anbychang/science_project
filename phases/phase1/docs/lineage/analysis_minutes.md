@@ -1,10 +1,11 @@
 # Phase 1 三年合併分鐘血緣
 
-狀態：[done]。三年只有一張正式分鐘特徵表。原始 POD 時刻的 mean 供 Phase 1 重建使用。
+狀態：[done]。本頁用一筆實際資料，示範 Phase 0 的七張表怎麼變成一列分鐘資料。欄位意義見[交接規格](../sqlite_handoff.md)，方法見[執行計畫](../plans/phase_1_execution_plan.md)，驗收見[報告](../../reports/analysis_minutes_validation.md)。
 
-最原始輸入為 `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 四表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。Phase 1 不直接讀 Phase 0 原始檔。來源路徑及模型慣例見[執行計畫](../plans/phase_1_execution_plan.md)，Phase 0 保持封存。
+- **輸入**：`phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 的四張表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。
+- **輸出**：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`。`swarm_a_minute_features` 共 1,578,240 列、51 欄，另有 `feature_metadata`。
 
-唯一輸出為 `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`，`swarm_a_minute_features` 共 1,578,240 列、51 欄，另有 `feature_metadata`。既有十秒 mean 提供軌道輸入。欄位見[規格](../sqlite_handoff.md)，驗收見[報告](../../reports/analysis_minutes_validation.md)。
+正式表建立時直接讀 SME、GFZ ap 與太陽資料的原始檔。現行程式改讀驅動庫；兩者的輸入已核對相同。 [整理與複查紀錄](../../../../reports/three_year_chain_check.md#sqlite-交接整理2026-12-24)
 
 #### [Phase 1 三年] 原始軌道與環境 -> 單一分鐘特徵 [done]
 
@@ -58,7 +59,7 @@ swarm_a_density (Phase 0 raw；UTC；欄位節錄)
   ...
 ]
 
-supermag_sme（Phase 0 raw；UTC；完整欄位）
+supermag_sme（Phase 0 raw；UTC；欄位節錄）
 [
   {
     time_us: 1691038920000000 (us),
@@ -119,4 +120,8 @@ feature_metadata（derived；欄位節錄）
 ]
 ```
 
-分鐘範例為 2024-05-11 00:00 UTC，POD 原時刻是 00:00:02。分鐘標籤不是觀測 epoch；密度先在各自原生時刻跑 MSIS，再以 `[t−30秒,t+30秒)` 成功配對平均。原單筆與 orbitmean 密度、該單筆的經緯高不再輸出，缺配對也不退回單筆補值。其他來源範例以各自日期／時間鍵查回。
+怎麼讀這個範例：
+
+- 輸出的分鐘是 2024-05-11 00:00 UTC，實際採用的 POD 時刻是 00:00:02。分鐘標籤不是觀測時刻。
+- 輸入的密度是 00:00:00 的單筆觀測，輸出的密度是 `[t−30秒,t+30秒)` 內配對樣本的平均，所以兩個值不同。
+- `supermag_sme`、`gfz_ap`、`solar_daily` 的範例取自其他時間，只用來展示格式。各筆可用自己的時間鍵查回。

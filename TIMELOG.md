@@ -1,8 +1,18 @@
 # Swarm-A 軌道衰減研究時間紀錄
 
-最後更新：2026-12-24
+最後更新：2026-12-25
 
 本檔依日期保留當時的決定與證據。舊段落中的路徑、檔名與待辦是當時狀態，不作現行操作指引；目前入口見 [README.md](README.md) 與 [CATALOG.md](CATALOG.md)。
+
+## 2026-12-25：定義 `docs/` 與 `reports/`，改寫 Phase 0–3 文件
+
+Anby 要求把 Phase 0–3 的文件改得更好懂，並定清楚 `docs/` 與 `reports/` 的分界。規則寫在[寫作規則](docs/writing_style.md#docs-與-reports-的分界)：`docs/` 寫現況，`reports/` 寫有日期的證據。
+
+- Phase 0 的資料契約從首頁移到 [`docs/sqlite_handoff.md`](phases/phase0/docs/sqlite_handoff.md)，和 Phase 1、2 一致。
+- 公式稽核從 `docs/` 移到 [`reports/`](reports/formula_audit.md)。工作狀態中的驗證紀錄移到[整理與複查紀錄](reports/three_year_chain_check.md)。
+- 修正過時內容：驅動庫的 `gfz_ap` 為 8,792 列、`supermag_sme` 有測站數欄；建庫程式會取代同名舊檔。
+
+只改 Markdown，沒有改程式或資料。
 
 ## 2026-12-24：Phase 0–1 完整審查
 

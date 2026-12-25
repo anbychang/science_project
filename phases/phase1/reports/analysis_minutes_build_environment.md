@@ -1,6 +1,14 @@
 # Phase 1 驗收環境證據
 
-日期：2026-12-20。狀態：[done] 本次驗收實測基線。未改動環境、依賴或封存 Phase 0。以下版本與指紋不證明歷史 cache 曾使用相同檔案。
+日期：2026-12-20。狀態：[done]。
+
+本頁記錄驗收時實際使用的軟體版本和檔案指紋。以後重建結果不同時，可以先查是不是環境改變。平常使用資料時不需要看這頁。
+
+- 驗收沒有改動環境、依賴或 Phase 0。
+- 這些版本與指紋不證明更早的 cache 也使用相同檔案。
+- 用原始資料抽查 478 筆，結果與正式 mean 一致，見[最後一節](#三年無快取抽查)。
+
+## 執行環境
 
 唯一 Python 入口：`D:\coding_project\science_project\.orekitvenv\Scripts\python.exe -B`。Python 3.10.2，64-bit。`pyvenv.cfg` 的 `include-system-site-packages=false`。
 
@@ -25,7 +33,7 @@ java.home = D:\coding_project\science_project\.orekitvenv\Lib\site-packages\jdk4
 
 ## 檔案指紋
 
-SHA256 直接讀取下列實際檔案；路徑相對 repository 根目錄。`METADATA` 與 `RECORD` 的指紋只固定安裝描述與清單，不代表已逐一核對該套件所有安裝檔案。
+SHA256 是檔案內容的指紋，內容一變就會不同。下表直接讀取實際檔案計算，路徑相對 repository 根目錄。`METADATA` 與 `RECORD` 的指紋只固定安裝描述與清單，不代表已逐一核對該套件所有安裝檔案。
 
 | 檔案 | SHA256 |
 | --- | --- |
@@ -67,7 +75,7 @@ SHA256 直接讀取下列實際檔案；路徑相對 repository 根目錄。`MET
 
 ## 三年無快取抽查
 
-保留既有驗證中的三年窗口。8 窗共 478 筆，三年 mean 的 34 欄均與無快取計算一致。來源 SQLite 唯讀，結果在記憶體比對。
+從三年中取 8 段時間，共 478 筆，不用快取重新計算。結果與三年 mean 的 34 欄均一致。來源 SQLite 唯讀，結果在記憶體比對。
 
 | 樣本 | 起始 UTC 微秒 | 結束 UTC 微秒 |
 | --- | ---: | ---: |

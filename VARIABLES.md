@@ -1,6 +1,6 @@
 # Phase 0--7 共用變數定義
 
-狀態：[working]。本頁涵蓋 Phase 0–7 已識別的公式輸入、輸出、索引與保存欄位；`[verified]` 表示列明的核對範圍成立，`[issue]` 與 `[partial]` 表示仍有契約或證據缺口。術語與產品狀態見 [GLOSSARY.md](GLOSSARY.md)，逐式證據見 [公式稽核](docs/formula_audit.md)。同一字母在不同模型不得省略版本或下標而混用。
+狀態：[working]。本頁涵蓋 Phase 0–7 已識別的公式輸入、輸出、索引與保存欄位；`[verified]` 表示列明的核對範圍成立，`[issue]` 與 `[partial]` 表示仍有契約或證據缺口。術語與產品狀態見 [GLOSSARY.md](GLOSSARY.md)，逐式證據見 [公式稽核](reports/formula_audit.md)。同一字母在不同模型不得省略版本或下標而混用。
 
 ## 各 Phase 的量與傳遞
 
@@ -84,7 +84,7 @@ L2 或 M0 或 Ridge density + POD a -> K -> -B_eff K -> Phase 6/7 誤差
 | Trial1 retained $\rho_{\mathrm{phys},-k}$ 與 Phase 3 $\rho_{\mathrm{M1}}$ | retained 舊 LOSO：$\bar\rho_{\mathrm{MSIS,q},k}R_{\mathrm{P3},k}\exp(G_{-k}H_{\tau_{-k},k})$；Phase 3 M1 另用固定 $\tau=4.65$ h 及 Phase 3 pooled／held-out $G$ | retained 的 $G_{-k}$、$\tau_{-k}$ 在其他 24 場上擬合，但 $R_{\mathrm{P3},k}$ 仍讀該場 L2 暴前校準；同鍵不代表同模型或全鏈外測 |
 | $G_{\mathrm{P3}}^{\mathrm{pooled}}$／$G_{\mathrm{P3},-k}$、$G_{\mathrm{P4A}}$、$G_{\mathrm{P4B}}$ 與對應 $H_\tau$ | 各模型的 gain 與其響應 | P3 兩種 $G$ 都配 $H_{4.65}$；V1 配逐場 $H_{\tau_k^{\mathrm{P4A}}}$，V2 配共同 $H_{\tau_{\mathrm{P4B}}}$。$G$ 的單位為 nT⁻¹，$H$ 為 nT |
 | $\mu_{\mathrm{P1/P6}}$、$\mu_{\mathrm{BL}}$ 與 Ridge $\mu_j$ | 前兩者為地球重力參數（m³/s²）；後者是第 $j$ 個訓練因素的平均，單位隨因素 | 重力常數已有兩個不同數值，Ridge 的 $\mu_j$ 又不是重力參數；代入 $\sqrt{\mu a}$ 時只能使用前者指定的版本 |
-| Phase 3 pooled $G$ 與 Phase 4 各版 $G$ | $G_{\mathrm{P3}}^{\mathrm{pooled}}$ 固定暴前 $R_{\mathrm{P3},k}$，把所有有效分鐘合併估計；$G_{\mathrm{P4A}}$、$G_{\mathrm{P4B}}$ 則與各版同場 $R_{\mathrm{fit},k}$ 聯合估計，對事件等權 | 三者使用的 $R$ 來源、$H$ 版本與事件權重不同；不能因同為 nT⁻¹ 就跨版代入。完整估計式見[公式稽核](docs/formula_audit.md) |
+| Phase 3 pooled $G$ 與 Phase 4 各版 $G$ | $G_{\mathrm{P3}}^{\mathrm{pooled}}$ 固定暴前 $R_{\mathrm{P3},k}$，把所有有效分鐘合併估計；$G_{\mathrm{P4A}}$、$G_{\mathrm{P4B}}$ 則與各版同場 $R_{\mathrm{fit},k}$ 聯合估計，對事件等權 | 三者使用的 $R$ 來源、$H$ 版本與事件權重不同；不能因同為 nT⁻¹ 就跨版代入。完整估計式見[公式稽核](reports/formula_audit.md) |
 | $\alpha_\tau$、`RIDGE_ALPHA` | Phase 3／4 指數濾波權重；Phase 5 V2 Ridge 正則化強度 | 兩者恰好都常寫成 alpha，完全不是同一參數；$\alpha_\tau$ 由 $\tau$ 和 60 s 算出，`RIDGE_ALPHA=1.0` 是固定模型設定 |
 | $\rho_{\mathrm{L2}}$、$\rho_{\mathrm{M0}}$、$\rho_{\mathrm{MSIS,q}}$、$\rho_{\mathrm{M1}}$、$\rho_{\mathrm{P4A/P4B}}$、$\rho_{\mathrm{Ridge}}$ | 觀測、完整 MSIS、quiet MSIS、歷史回溯、兩版 D-model、留場或外測模型（須註明參數版） | 密度皆為 kg/m³，但不能只憑單位或分鐘鍵判定可互換 |
 | $K_n$、$N_{\mathrm{orbit},k}$、$N_{\mathrm{event}}$ | 分鐘累積積分核、事件 $k$ 的有效圈間區間數、事件數 | Phase 4 的 $N_k$ 是有效相位分鐘數；Phase 6／7 逐圈分母統一寫 $N_{\mathrm{orbit},k}$，不能互代。$K_n$ 不是事件數 |
@@ -187,7 +187,7 @@ L2 或 M0 或 Ridge density + POD a -> K -> -B_eff K -> Phase 6/7 誤差
 | `phase_left_time_us`、`phase_right_time_us`、`phase_status` | P2.3／P2R.3 每分鐘相位內插的左／右 Phase 1 mean-element 錨點 UTC（us）及 `exact`／`interpolated` 狀態 | 相位 $u(t)$ 在 10 s 兩錨點間線性內插；`u_rad=u(t)\bmod2\pi`、`u_rel_rad=u(t)-u(t_0)`。若分鐘恰在來源 epoch，左右錨點相同且狀態為 `exact`；不可跨 10 s 來源缺口 | [verified: all 618,608 saved minute rows] |
 | `storm_minute_feature_v5.mean_semi_major_axis_m` | P2.3／P2R.3 分鐘列攜帶的 Phase 1 mean $a$，m | 程式取**左錨點**的 `mean_semi_major_axis_m`，即使相位 $u(t)$ 已線性內插，也不對 $a$ 內插；與 Phase 6 分鐘 mean $a_n$ 的來源和取樣法須分開。P2／P2R 共 618,608 分鐘從來源逐列重算，全同 | [verified: code and all saved minute rows] |
 | $q_{\mathrm{obs}}$／`log_ratio_obs` | $\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{MSIS}})$，無單位 | P2.6／P2R.6 對此對數比作 centered one-orbit mean；與 Phase 3「兩個相位平均密度之比」不同 | [verified] |
-| $P_{k,m}$、`paired_sample_count` | 事件 $k$、分鐘 $m$ 中同時有有效 L2 與可算 MSIS 的原生約 30 s 樣本集合；$p_{k,m}=\lvert P_{k,m}\rvert $，保存資料中為 0、1、2 | P2.4／P2R.4 的 `rho_l2_kg_m3` 與 `rho_msis_kg_m3` 各只在此**同一集合**上平均；$q_{\mathrm{obs},k,m}=\ln[(\sum_{s\in P}\rho_{\mathrm{L2},s}/p)/(\sum_{s\in P}\rho_{\mathrm{MSIS},s}/p)]$，$p=0$ 則三欄空。`rho_l2_orbitmean_kg_m3` 另按原生 orbitmean 平均，不進 $q$；凍結 P2／2R 該診斷欄有 564／1,283 分鐘誤收 CDF 填充值，見[稽核 P2-N](docs/formula_audit.md) | [verified: all native L2/MSIS pairs; orbitmean issue] |
+| $P_{k,m}$、`paired_sample_count` | 事件 $k$、分鐘 $m$ 中同時有有效 L2 與可算 MSIS 的原生約 30 s 樣本集合；$p_{k,m}=\lvert P_{k,m}\rvert $，保存資料中為 0、1、2 | P2.4／P2R.4 的 `rho_l2_kg_m3` 與 `rho_msis_kg_m3` 各只在此**同一集合**上平均；$q_{\mathrm{obs},k,m}=\ln[(\sum_{s\in P}\rho_{\mathrm{L2},s}/p)/(\sum_{s\in P}\rho_{\mathrm{MSIS},s}/p)]$，$p=0$ 則三欄空。`rho_l2_orbitmean_kg_m3` 另按原生 orbitmean 平均，不進 $q$；凍結 P2／2R 該診斷欄有 564／1,283 分鐘誤收 CDF 填充值，見[稽核 P2-N](reports/formula_audit.md) | [verified: all native L2/MSIS pairs; orbitmean issue] |
 | `expected_30s_sample_count`、`l2_coverage`、`paired_coverage` | 事件分鐘數 $M_k$ 的預期原生筆數 $2M_k$；分別為有效 L2 總筆數／$2M_k$、有效配對總筆數／$2M_k$ | P2.4／P2R.4 只有兩個 coverage 都 $\ge0.80$ 才標 `used`；與 P2.6 平滑窗有效**分鐘**比例及 Phase 3 相位窗配對比例是三種不同分母 | [verified: code and saved event rows] |
 | `sme_smooth_nt` | SME 在閉區間 $[t-7.5,t+7.5]$ min 內有效分鐘的算術平均，nT | 完整 1 min 格時窗口含 15 筆，至少 12 筆非空且有限才達 80%；含錨點後觀測。窗口必須整段落在該事件來源列的起訖內 | [verified: code, boundary check and independent full saved smoothing] |
 | `log_ratio_smooth` | $q_{\mathrm{obs}}$ 在閉區間 $[u-\pi,u+\pi]$ 內有效分鐘的算術平均，無單位 | 完整窗口且有效分鐘數／窗口分鐘列數 $\ge0.80$；相位窗口列數可變，並非固定 15 筆，也不是 Phase 3 以 30 s L2 配對數加權的 $\bar H_\tau$ | [verified: code, endpoint check and independent full saved smoothing] |

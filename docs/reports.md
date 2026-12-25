@@ -13,7 +13,10 @@ GitHub 可直接閱讀的成果捷徑見 [OUTPUT.md](../OUTPUT.md)；本機 SQLi
 
 - [Phase 1 分鐘表驗證](../phases/phase1/reports/analysis_minutes_validation.md)
 - [Phase 2 磁暴窗口](../phases/phase2/README.md)與 [Phase 3 分鐘密度](../phases/phase3/README.md)
-- [Phase 0–3 唯讀複查](work_state.md#三年-phase-03-唯讀複查)
+- [Phase 0–1 完整審查](../phases/phase1/reports/phase0_1_audit.md)、[分鐘表與理想狀態的差距](../phases/phase1/reports/minute_table_against_ideal.md)
+- [Phase 2 審查](../phases/phase2/reports/phase2_audit.md)、[Phase 3 審查](../phases/phase3/reports/phase3_audit.md)
+- [Phase 0–3 整理與複查紀錄](../reports/three_year_chain_check.md)
+- [Phase 0–7 公式稽核](../reports/formula_audit.md)
 
 ## 工作報告
 

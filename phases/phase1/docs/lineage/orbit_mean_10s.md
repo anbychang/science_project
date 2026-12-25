@@ -1,8 +1,10 @@
-# Phase 1 mean features 血緣
+# Phase 1 十秒平均軌道血緣
 
-狀態：[done]。此表供重建與查核，主交付見[分鐘血緣](analysis_minutes.md)。三年輸出是 `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite`，內有一張 `swarm_a_mean_features` 表，共 9,469,438 列、34 欄。時間鍵沿用原始 POD 時刻。
+狀態：[done]。這張表只供 Phase 1 重建與查核，下游不讀。正式交付見[分鐘血緣](analysis_minutes.md)。
 
-輸入為同期間 Phase 0 raw SQLite 的 `swarm_a_states`，路徑見[固定對接契約](../../../phase0/README.md)。原始庫唯讀。計算環境與驗證樣本見[驗收環境](../../reports/analysis_minutes_build_environment.md)。
+- **輸入**：Phase 0 原始庫的 `swarm_a_states`，唯讀，見 [Phase 0 交接規格](../../../phase0/docs/sqlite_handoff.md)。
+- **輸出**：`phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` 的 `swarm_a_mean_features`，共 9,469,438 列、34 欄。時間鍵沿用原始 POD 時刻。
+- **計算環境**：見[驗收環境](../../reports/analysis_minutes_build_environment.md)。
 
 #### [Phase 1.1] 10 秒 POD -> mean 查核資料 [done]
 
@@ -47,4 +49,4 @@ swarm_a_mean_features (derived；欄位節錄)
 ]
 ```
 
-範例 `time_us` 是 2024-05-11 00:00:02 UTC 的原始 POD 觀測時刻。輸出沿用此 key。分鐘資料見[分鐘血緣](analysis_minutes.md)；座標假設、失敗列與有效性定義見[執行計畫](../plans/phase_1_execution_plan.md)。
+範例 `time_us` 是 2024-05-11 00:00:02 UTC 的原始 POD 觀測時刻，輸出沿用同一個鍵。平均根數的意義與限制見[執行計畫](../plans/phase_1_execution_plan.md#方法選擇)。

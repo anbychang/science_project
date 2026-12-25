@@ -1,8 +1,13 @@
 # Phase 2 三年磁暴窗口血緣
 
-來源是 Phase 1 的三年一分鐘 SQLite。輸出是 `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`。
+狀態：[done]。本頁用第一場磁暴 `S20230805T0546`，示範輸入與輸出各長什麼樣子。
 
-#### Phase 1 一分鐘資料 → 磁暴窗口
+- 輸入：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`。
+- 輸出：`phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`。
+
+欄位見[交接規格](../sqlite_handoff.md)，方法見[執行規格](../plans/phase_2_execution_plan.md)。
+
+#### Phase 1 一分鐘資料 → 磁暴窗口 [done]
 
 ```text
 prep_storm_windows.py -> build_storm_windows()
@@ -28,3 +33,5 @@ storm_window
   end_time_us: 1691565300000000 (us)
 }
 ```
+
+輸入範例是這場窗口的第一分鐘，所以 `minute_time_us` 等於輸出的 `start_time_us`。兩者都是 UTC 分鐘標籤。`end_time_us` 不包含在窗口內。

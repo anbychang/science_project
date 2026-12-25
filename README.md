@@ -63,7 +63,7 @@ Phase 6 先算每場的逐圈平均絕對誤差（MAE），再讓 25 場磁暴�
 | 修正密度能否穩定改善新事件的下降估計？ | Phase 6 的 M0 與 Ridge 差距極小，三年結果不足以支持採用 Ridge。 |
 | 能否在事件發生前預報？ | 現有流程仍含回溯選段、L2 校準與使用未來觀測的環境量，且尚未建立資料發布時間規則。外部事件比較不等於事前預報。 |
 
-這些是目前證據的缺口，不是已核准的新工作包。既有細節與暫緩條件見 [ISSUE.md](ISSUE.md)；方法差異見[公式稽核](docs/formula_audit.md)。
+這些是目前證據的缺口，不是已核准的新工作包。既有細節與暫緩條件見 [ISSUE.md](ISSUE.md)；方法差異見[公式稽核](reports/formula_audit.md)。
 
 ## 文件分工
 
@@ -76,13 +76,14 @@ Phase 6 先算每場的逐圈平均絕對誤差（MAE），再讓 25 場磁暴�
 | [專案記憶](docs/project_memory.md) | 三年範圍、仍有效的跨任務決策與暫緩工作。 | 決策確認、取代或失效時。 |
 | [工作狀態](docs/work_state.md) | 目前任務、已做事項、驗證證據、阻礙與下一步。 | 任務進展或交接時；取代過期狀態，不累積所有舊任務。 |
 | 各 Phase README | 該階段目前交付、使用方式與詳細文件入口。 | 該階段入口或交付改變時。 |
-| 各 Phase 計畫、規格與血緣 | 計畫管執行順序與方法；規格管欄位契約；血緣管原始輸入與最終輸出，見[血緣索引](docs/data_lineage/README.md)。 | 方法或資料契約經授權變更時。 |
-| 各 Phase 報告與 Trial 報告 | 方法、數值、驗證與限制的完整證據；見[報告索引](docs/reports.md)及[Trial 索引](docs/trial_index.md)。 | 研究完成或核對結果時；凍結內容不回寫。 |
+| 各 Phase `docs/` | 現在怎麼做、怎麼用：計畫管方法與步驟，規格管欄位契約，血緣管原始輸入與最終輸出，見[血緣索引](docs/data_lineage/README.md)。 | 方法或資料契約經授權變更時。 |
+| 各 Phase `reports/` | 某一天查到什麼：數值、驗證與限制的完整證據；見[報告索引](docs/reports.md)及[Trial 索引](docs/trial_index.md)。 | 研究完成或核對結果時；凍結內容不回寫。 |
+| 根目錄 `docs/`、`reports/` | 跨 Phase 的文件，分界與各 Phase 相同，見[分界規則](docs/writing_style.md#docs-與-reports-的分界)。 | 同上。 |
 | [CATALOG.md](CATALOG.md) | 本機資料庫、程式與文件位置。 | 檔案位置或現行交付改變時。 |
 | [OUTPUT.md](OUTPUT.md) | 已發布成果捷徑；不另存完整結果。 | 可公開閱讀的成果改變時。 |
 | [ISSUE.md](ISSUE.md) | 已確認但暫不處理的問題及解除條件。 | 問題確認、排程或解決時。 |
 | [TIMELOG.md](TIMELOG.md) | 按日期保存當時的決策與執行紀錄。 | 重要變更完成時；舊紀錄不當作現行狀態。 |
-| [GLOSSARY.md](GLOSSARY.md)、[VARIABLES.md](VARIABLES.md)、[公式稽核](docs/formula_audit.md) | 術語、符號與單位，以及公式核對證據。 | 定義或稽核結果改變時。 |
+| [GLOSSARY.md](GLOSSARY.md)、[VARIABLES.md](VARIABLES.md)、[公式稽核](reports/formula_audit.md) | 術語、符號與單位，以及公式核對證據。 | 定義或稽核結果改變時。 |
 | [寫作規則](docs/writing_style.md)、[血緣規則](docs/data_lineage/RULES.md) | 表達與排版，以及血緣專用格式；不另存 Phase 現況或欄位規格。 | 寫作要求變更時。 |
 | [跨 Phase 方法比較](docs/method_comparison.md) | 不同版本的比較前提與限制；不另列進度或分數。 | 比較條件改變時。 |
 
@@ -111,7 +112,7 @@ Graphify 只用來找來源與關係。它不讀取原始觀測或 SQLite 數值
 
 正式程式和 SQLite 的完整位置見[本機檔案目錄](CATALOG.md)。
 
-從專案根目錄、使用固定環境執行。以下輸出檔須尚不存在；先依所屬首頁確認輸入與設定。
+從專案根目錄、使用固定環境執行。先依所屬首頁確認輸入與設定。建庫程式會取代同名的舊檔；沒有加 `--output` 時，會直接取代正式庫。
 
 ```powershell
 # Phase 1: publish the unified three-year minute product

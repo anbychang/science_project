@@ -1,9 +1,13 @@
 # Phase 3 三年平靜基準血緣
 
-輸出為 `phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite`。
-欄位及重跑方式見 [Phase 3 首頁](../../README.md#現行交付)。
+狀態：[done]。本頁用第一場磁暴 `S20230805T0546`，示範兩項輸出各從什麼資料算出。
 
-#### Phase 1 三年 SME、ap、SYM-H 與觀測密度 → 平靜期與平靜期 R
+- 輸入：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` 與 `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`。
+- 輸出：`phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite`。
+
+欄位及重跑方式見 [Phase 3 首頁](../../README.md#現行交付)，方法見[執行規格](../plans/phase_3_execution_plan.md)。
+
+#### Phase 1 三年 SME、ap、SYM-H 與觀測密度 → 平靜期與平靜期 R [done]
 
 ```text
 prep_quiet_baseline.py -> quiet_period_by_storm(), insert_quiet_r()
@@ -33,7 +37,9 @@ quiet_r
 }
 ```
 
-#### Phase 2 磁暴窗口與 Phase 1 分鐘資料 → 平靜密度
+`density_multiplier` 就是平靜期 R。輸入範例是平靜期的第一分鐘，所以 `minute_time_us` 等於 `quiet_start_time_us`。`quiet_end_time_us` 不包含在平靜期內。
+
+#### Phase 2 磁暴窗口與 Phase 1 分鐘資料 → 平靜密度 [done]
 
 ```text
 prep_quiet_baseline.py -> quiet_density_by_minute(), insert_quiet_density()
@@ -68,3 +74,5 @@ quiet_density
   rho_msis_quiet_kg_m3: 8.396e-13 (kg/m^3)
 }
 ```
+
+範例是這場窗口的第一分鐘。輸出沿用 Phase 1 的 UTC 分鐘標籤，再加上 `storm_id` 作為鍵。平靜期分鐘的平靜密度只用來算 R，不寫入 `quiet_density`。
