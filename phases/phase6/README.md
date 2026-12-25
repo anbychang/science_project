@@ -1,6 +1,6 @@
 # Phase 6：density-to-decay prediction
 
-共用符號與單位：[VARIABLES.md](../../VARIABLES.md)。
+共用術語與符號：[GLOSSARY.md](../../GLOSSARY.md)。
 
 狀態：[done: descriptive]。P6.1 至 P6.4 已完成：
 

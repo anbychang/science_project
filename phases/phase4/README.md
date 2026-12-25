@@ -1,10 +1,19 @@
 # Phase 4 三年磁暴密度擬合
 
-Phase 4 用衛星觀測調整大氣密度模型，交付 25 場磁暴的逐場倍率與共用參數。輸入取自 [Phase 1 的一分鐘地磁資料](../phase1/docs/sqlite_handoff.md)和 [Phase 3 的觀測與平靜密度](../phase3/README.md#現行交付)。
+狀態：[done]。
 
-[執行規格](docs/plans/phase_4_execution_plan.md) · [Lineage](docs/lineage/storm_fit.md) · [Graphify](graphify-out/graph.html) · [圖報告](graphify-out/GRAPH_REPORT.md)
+## 這個階段做什麼
 
-疑點審查見 [Phase 4 審查](reports/phase4_audit.md)。
+Phase 4 回答一個問題：地磁活動增強時，大氣密度會增加多少？
+
+它以 [Phase 3 的平靜密度](../phase3/README.md#現行交付)為起點，用 [Phase 1 的 SME](../phase1/docs/sqlite_handoff.md) 表示地磁活動，再調整模型，讓結果接近衛星觀測密度。
+
+```text
+Phase 1 的 SME 與觀測密度 + Phase 3 的平靜密度
+  -> 把 SME 換成帶有先前影響的 SME 響應
+  -> 擬合 25 場共用的增益，以及每場各自的密度倍率
+  -> storm_fit：25 場的倍率與誤差
+```
 
 ## 正式交付
 
@@ -15,32 +24,41 @@ Phase 4 用衛星觀測調整大氣密度模型，交付 25 場磁暴的逐場�
 | `storm_fit` | 每場的密度倍率、擬合分鐘數及對數密度 RMSE，以 `storm_id` 識別 | 25 |
 | `analysis_metadata` | 方法、共用參數、總誤差、來源指紋 | 9 |
 
-Phase 4 不存分鐘表。需要擬合密度時，用下式從 Phase 3 的平靜密度 `quiet_density`、Phase 1 的 SME 與本檔的參數重算。SME 響應可用 [prep_storm_fit.py](code/prep_storm_fit.py) 的 `response_at_tau` 計算。
+Phase 4 不存分鐘表。需要擬合密度時，用下面的公式重算。
 
 ## 模型與變數
 
-下標 $k$ 表示磁暴場次，$t$ 表示分鐘。模型先用逐場倍率調整平靜密度，再加入地磁活動的影響。
+```text
+rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
+擬合密度     = 平靜密度       * 該場倍率 * 地磁活動造成的增加
+```
 
-$$
-\rho_{\mathrm{fit},k}(t)
-= \rho_{\mathrm{quiet},k}(t)\, R_{\mathrm{min},k}
-  \exp\!\bigl(G_{\mathrm{min}} H_{\tau_{\mathrm{min}}}(t)\bigr).
-$$
+`k` 是磁暴場次，`t` 是分鐘。
 
-| 符號 | 意思與欄名 |
-| --- | --- |
-| $R_{\mathrm{min},k}$ | 每場的密度倍率，無單位，$0<R_{\mathrm{min},k}<2$。保存為 `storm_fit.density_multiplier`。 |
-| $\tau_{\mathrm{min}}$ | 25 場共用的地磁響應時間，固定為 4.75 小時。保存為 `analysis_metadata` 的 `tau_hours`。 |
-| $G_{\mathrm{min}}$ | 25 場共用的地磁增益，單位為 1/nT。保存為 `analysis_metadata` 的 `gain_per_nt`。 |
-| $H_{\tau_{\mathrm{min}}}(t)$ | 取 Phase 1 的 SME，帶入前幾小時的地磁影響後扣除 65 nT，單位為 nT。不保存，由參數重算。 |
-| $\rho_{\mathrm{quiet},k}(t)$、$\rho_{\mathrm{fit},k}(t)$ | 平靜密度取自 Phase 3 `quiet_density.rho_msis_quiet_kg_m3`，觀測密度取自 Phase 1 `rho_l2_kg_m3`。擬合密度不保存，由上式重算。 |
+| 名稱 | 一句話的意思 | 值 |
+| --- | --- | --- |
+| `R_fit[k]` | 該場的基準密度是平靜密度的幾倍 | 每場擬合一個，0.614 至 1.437 |
+| `G_fit` | 地磁活動每增加 1 nT，密度的自然對數增加多少 | 25 場共用，0.000736704 /nT |
+| `tau_shared` | 先前的地磁活動影響多久才消退 | 25 場共用，固定 4.75 小時 |
+| `H_shared[t]` | 把先前的影響也算進去後，SME 比 65 nT 高多少 | 每分鐘重算，不保存 |
 
-SME 每段連續有效資料預留 3 天暖機，缺口後重新開始。響應時間不擬合，固定用 4.75 小時（來自 [Phase 4 B](../phase4-b/README.md) 的細掃）。SME 響應只在 Phase 4 計算。擬合以每場同等權重的對數密度誤差，選出共同增益與逐場倍率。每場各自擬合 τ 的比較只寫在[審查](reports/phase4_audit.md#7-固定-τ-的驗證)，不存入 SQLite。跨研究的記法見 [VARIABLES.md](../../VARIABLES.md#主線報告的局部符號對照)。
+每個變數的完整定義、單位、欄位與算法見 [SQLite 交接規格](docs/sqlite_handoff.md#變數)。
+
+`tau_shared` 不在這裡擬合，來自 [Phase 4 B](../phase4-b/README.md) 的細掃。擬合時每場的權重相同。
 
 ## 結果與驗證
 
-- 以 217,613 個有觀測的分鐘擬合，響應時間固定為 **4.75 小時**，擬合出共同增益 **0.000736704 /nT**。逐場倍率為 0.614 至 1.437。217,912 個分鐘都能算出擬合密度；299 個無觀測的分鐘不參與擬合。
-- 建置時以每分鐘殘差重算各場誤差，並確認擬合密度都是正值、場次與 Phase 3 相同。25 場等權對數密度 RMSE 為 0.181895。這是同批資料的回溯擬合誤差。
+- 擬合用了 217,613 個有觀測的分鐘。另有 299 分鐘沒有觀測，只能算出擬合密度，不參與擬合。兩者合計 217,912 分鐘。
+- 25 場的整體誤差為 0.181895。它是自然對數密度的 RMSE，每場權重相同。
+- 建置時會用每分鐘殘差重算各場誤差，並確認擬合密度都是正值、場次與 Phase 3 相同。
+
+## 使用前要知道
+
+- **這不是預報能力。** 擬合和計算誤差用同一批資料。
+- **模型在磁暴最強時偏低。** `t0` 後 12 小時內，平均低估約 9%。[詳細](reports/phase4_audit.md#2-殘差有固定的時間形狀)
+- **`R_fit` 混合了多種來源。** 不能把它當成 MSIS 的偏差。[詳細](reports/phase4_audit.md#4-r-混合了多種來源)
+- **`R_fit` 不等於 Phase 3 的 `R_quiet`。** 兩個檔的欄名都是 `density_multiplier`，要用表名分辨。
+- **目前沒有下游讀這個正式檔。** Phase 5 與 Phase 6 仍用下方的保存研究。[詳細](reports/phase4_audit.md#1-正式表沒有下游使用)
 
 ## 重跑
 
@@ -58,3 +76,13 @@ SME 每段連續有效資料預留 3 天暖機，缺口後重新開始。響應�
 - [Phase 4 B](../phase4-b/README.md)：25 場共用 4.75 小時響應時間（舊稱 V2）。
 
 報告索引見[保存報告索引](../../docs/reports.md#phase-4-保存研究)。
+
+## 要看細節
+
+| 想知道什麼 | 看哪份 |
+| --- | --- |
+| 每個欄位與變數的定義 | [SQLite 交接規格](docs/sqlite_handoff.md) |
+| 擬合步驟與參數理由 | [執行規格](docs/plans/phase_4_execution_plan.md) |
+| 輸入與輸出的實際資料範例 | [資料血緣](docs/lineage/storm_fit.md) |
+| 疑點、限制，以及每場各自擬合 τ 的比較 | [Phase 4 審查](reports/phase4_audit.md) |
+| 程式與文件的關係 | [Graphify](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |

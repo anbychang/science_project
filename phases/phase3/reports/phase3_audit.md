@@ -14,6 +14,8 @@ Phase 3 輸出 `quiet_r`、`quiet_density` 與 `analysis_metadata`，見 [Phase 
 - `quiet_r` 25 列，與 Phase 2 場次相同。
 - 記錄的 Phase 1 與 Phase 2 指紋與現在的檔案相同。
 
+本報告的「平靜期 R」是 `R_quiet`，「擬合 R」是正式 Phase 4 的 `R_fit`。定義見[Phase 3](../docs/sqlite_handoff.md#變數)與 [Phase 4](../../phase4/docs/sqlite_handoff.md#變數)交接規格。
+
 ## 平靜期與平靜期 R
 
 結果（25 場）：

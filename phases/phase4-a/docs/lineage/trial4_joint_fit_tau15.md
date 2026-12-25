@@ -1,6 +1,6 @@
-# Phase 4 三年 25 場自由 $R_k$／$\tau_k$ 資料血緣
+# Phase 4 A 三年 25 場自由 R／tau 資料血緣
 
-符號對照：模型 A、C 固定舊 Phase 3 的 $R_{\mathrm{P3},k}$；模型 D（舊稱 D-model）的擬合倍率是 $R_{\mathrm{P41},k}$；模型 B 的自由 $R_k$ 屬於 B，不等於模型 D。四個模型的定義見[報告第 3 節](../../reports/trial4_joint_fit_tau15_report.md#3-四個模型)。
+變數定義見[報告的變數表](../../reports/trial4_joint_fit_tau15_report.md#變數)，四個模型見[報告第 3 節](../../reports/trial4_joint_fit_tau15_report.md#3-四個模型)。模型 A、C 固定 `R_quiet_old[k]`；模型 B 擬合 `R_B[k]`；模型 D（舊稱 D-model）擬合 `R_4A[k]`。SQLite 欄名 `r_rq`、`r_candidate` 都是 `R_quiet_old[k]`。
 
 ## 狀態與資料邊界
 
@@ -10,7 +10,7 @@
 - `phases/phase4-a/data/sqlite/swarm_a_phase4_a_snapshot_audit.sqlite`
 - `phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite`
 
-此庫的 `trial4_joint_fit_minute` 以 `{storm_id, time_us}` 為 key，`trial4_25storm_overview` 以 `storm_id` 為 key；兩表都保存 `algorithm_version`。`time_us` 是 UTC 分鐘錨點；密度與 $H_\tau$ 都是以該分鐘為中心的 $u\pm\pi$ 相位平均，不是獨立原生觀測或即時 Forecast。
+此庫的 `trial4_joint_fit_minute` 以 `{storm_id, time_us}` 為 key，`trial4_25storm_overview` 以 `storm_id` 為 key；兩表都保存 `algorithm_version`。`time_us` 是 UTC 分鐘錨點；密度與 SME 響應都是以該分鐘為中心的 `u ± π` 相位平均，不是獨立原生觀測或即時 Forecast。
 
 ```text
 Phase 4-held Phase 3 phase-density snapshot + Phase 2 SME/event metadata
@@ -26,10 +26,10 @@ Phase 4-held Phase 3 phase-density snapshot + Phase 2 SME/event metadata
 ```text
 prep_trial4_joint_fit.py -> main()
 
-讀取 Phase 4 保存的 Phase 3 L2／quiet MSIS／full MSIS 相位密度、R_RQ 與 4.65 h gain。
-由連續 SME 重新計算 tau=0.0..15.0 h、每 0.1 h 的 H_tau，再作同一 u±pi 相位平均。
-目標為 25 場等權的對數密度 MSE。每輪固定 tau 更新 25 個 0<R_k<2 與共同 G>0，
-再固定 R_k,G 掃每場 tau；平手保留原 tau，最多 20 輪。
+讀取 Phase 4 保存的 Phase 3 L2／quiet MSIS／full MSIS 相位密度、R_quiet_old 與 4.65 h gain。
+由連續 SME 重新計算 tau=0.0..15.0 h、每 0.1 h 的 SME 響應，再作同一 u±pi 相位平均。
+目標為 25 場等權的對數密度 MSE。每輪固定 tau 更新 25 個 0<R[k]<2 與共同 G>0，
+再固定 R[k]、G 掃每場 tau；平手保留原 tau，最多 20 輪。
 ```
 
 ```text
@@ -83,16 +83,16 @@ trial4_joint_fit_events (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位�
 ]
 ```
 
-`1715393640000000` 是 2024-05-11T02:14:00Z 的事件 $t_0$ 分鐘。所有對數使用自然對數；SQLite 的 `log()` 不參與此擬合。A 使用凍結 Phase 3 參數，B 只自由 $R_k$，C 只自由 $\tau_k$，D 同時自由 $R_k,\tau_k$。D 的 25 場 $\tau_k$ 都在 3.0–10.1 h，沒有到 15 h 搜尋上界。
+`1715393640000000` 是 2024-05-11T02:14:00Z 的事件起點 `t0` 分鐘。所有對數使用自然對數；SQLite 的 `log()` 不參與此擬合。A 使用凍結 Phase 3 參數，B 只自由 `R_B[k]`，C 只自由 `tau_C[k]`，D 同時自由 `R_4A[k]`、`tau_4A[k]`。D 的 25 場 `tau_4A[k]` 都在 3.0–10.1 h，沒有到 15 h 搜尋上界。
 
 #### [P4.2] D-model 參數 + Phase 4 保存的 Phase 3 密度快照 -> Phase 4 SQLite [done]
 
 ```text
 prep_trial4_joint_prediction.py -> main()
 
-讀取 P4.1 的 D-model parameter tables；每場按保存的 R_fit、tau_hours 與共同 G 重建
-rho_trial4_joint = rho_MSIS,q,phase * R_fit * exp(G * H_tau)。
-寫入新 SQLite 前檢查 25 場、214907 個分鐘、0<R_fit<2、0<=tau<=15、G>0；
+讀取 P4.1 的 D-model parameter tables；每場按保存的 r_fit、tau_hours 與 gain_per_nt 重建
+rho_4A_phase = rho_quiet_phase * R_4A[k] * exp(G_4A * H_4A)。
+寫入新 SQLite 前檢查 25 場、214907 個分鐘、0<R_4A[k]<2、0<=tau_4A[k]<=15、G_4A>0；
 寫後檢查每場分鐘數、table key 與 PRAGMA integrity_check。來源 SQLite 全以 ro URI 開啟。
 ```
 
@@ -153,7 +153,7 @@ trial4_25storm_overview (derived；欄位節錄)
 ]
 ```
 
-分鐘列的 `time_us` 延續 Phase 3 相位密度 key。`residual_log_density=ln(rho_l2_phase/rho_trial4_joint_phase)`；它是回溯模型殘差，不是獨立測試誤差。庫內另有 `trial4_joint_fit_metadata` 保存共同 $G$、tau 格點與唯讀來源界線。
+分鐘列的 `time_us` 延續 Phase 3 相位密度 key。`residual_log_density = ln(rho_l2_phase / rho_4A_phase)`；它是回溯模型殘差，不是獨立測試誤差。庫內另有 `trial4_joint_fit_metadata` 保存共同 `G_4A`、tau 格點與唯讀來源界線。
 
 #### [P4.3] Phase 4 SQLite -> 分析總覽與圖 [done]
 

@@ -1,6 +1,6 @@
 # Phase 5 V2：估計 Phase 4 B 事件 R
 
-共用符號與單位：[VARIABLES.md](../../VARIABLES.md)。
+共用術語與符號：[GLOSSARY.md](../../GLOSSARY.md)。
 
 狀態：[done: exploratory]。以 Phase 4 B 事件倍率為回溯目標，搜尋特徵並建立 Ridge 候選。開發事件同時參與選模與評分，不能當獨立外測或正式採用依據。因素、分數、密度圖定義與限制見 [Ridge 報告](reports/storm_r_ridge_report.md)。
 

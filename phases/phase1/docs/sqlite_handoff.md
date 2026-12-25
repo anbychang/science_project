@@ -26,15 +26,15 @@
 | `mean_semi_major_axis_m` | mean 半長軸，m |
 | `mean_eccentricity` | mean 離心率 |
 | `mean_inclination_rad` | mean 傾角，rad |
-| `mean_longitude_rad`, `mean_eccentric_longitude_rad`, `mean_true_longitude_rad` | 三種軌道經度，rad |
-| `mean_equinoctial_ex`, `mean_equinoctial_ey`, `mean_equinoctial_hx`, `mean_equinoctial_hy` | equinoctial 元素 |
+| `mean_longitude_rad`, `mean_eccentric_longitude_rad`, `mean_true_longitude_rad` | 三種軌道經度，rad。算法是升交點赤經＋近地點幅角，再分別加平近點角、偏近點角、真近點角 |
+| `mean_equinoctial_ex`, `mean_equinoctial_ey`, `mean_equinoctial_hx`, `mean_equinoctial_hy` | 用來代替離心率與傾角的 4 個無單位元素，在近圓軌道較穩定，見下方公式 |
 | `mean_keplerian_period_s` | 軌道週期，s |
 | `mean_keplerian_mean_motion_rad_s` | 平均角速度，rad/s |
 | `mean_argument_of_perigee_rad`, `mean_raan_rad` | 近地點幅角、升交點赤經，rad |
 | `mean_anomaly_rad`, `mean_eccentric_anomaly_rad`, `mean_true_anomaly_rad` | 三種近點角，rad |
 | `mean_x_m`, `mean_y_m`, `mean_z_m` | mean 位置，m |
 | `mean_vx_m_s`, `mean_vy_m_s`, `mean_vz_m_s` | mean 速度，m/s |
-| `u_rad` | 軌道相位，衛星在一圈中的位置，0 至 2π，rad |
+| `u_rad` | 軌道相位，衛星在一圈中的位置，0 至 2π，rad。`u_rad = (mean_argument_of_perigee_rad + mean_anomaly_rad) mod 2π` |
 | `usable` | mean 計算有效標記，0／1 |
 | `sym_h_nt`, `ae_nt`, `sme_nt` | 三種分鐘地磁指標，nT |
 | `f107_sfu`, `f107a_sfu`, `f107a_last81_sfu` | 太陽活動指標 F10.7 與其 81 天平均，sfu |
@@ -43,6 +43,25 @@
 | `rho_msis_kg_m3` | 同組配對的模型分鐘平均，kg/m^3 |
 | `l2_sample_count` | 有效原生觀測數，0 至 2 |
 | `paired_sample_count` | 有效模型配對數，0 至觀測數 |
+
+### 容易混淆的名稱
+
+欄名的組成方式見[命名規則](../../../docs/writing_style.md#變數怎麼命名怎麼定義)。
+
+- **`x_m` 與 `mean_x_m`**：`x_m` 是衛星實際位置，座標系是 ITRF。`mean_x_m` 是平均軌道上的位置，座標系是 GCRF。兩者不可相減。
+- **`mean_` 不是時間平均**：它是用 Brouwer-Lyddane 方法，從單一時刻的狀態換算出的平均軌道。
+- **`mean_longitude_rad` 不是地理經度**：它是軌道上的角度。
+- **`rho_l2_kg_m3` 與 `rho_msis_kg_m3`**：前者是觀測，後者是 MSIS 模型用實際 ap 算出的密度。後者不是平靜密度；平靜密度是 [Phase 3 的 `rho_msis_quiet_kg_m3`](../../phase3/docs/sqlite_handoff.md)。
+- **`l2_sample_count` 與 `paired_sample_count`**：前者只數觀測，後者只數觀測和模型都有值的樣本。
+
+4 個 equinoctial 元素的公式如下。`e` 是離心率，`i` 是傾角，`w` 是近地點幅角，`W` 是升交點赤經：
+
+```text
+mean_equinoctial_ex = e * cos(w + W)
+mean_equinoctial_ey = e * sin(w + W)
+mean_equinoctial_hx = tan(i / 2) * cos(W)
+mean_equinoctial_hy = tan(i / 2) * sin(W)
+```
 
 ### 7 個 Ap 欄的問題
 

@@ -1,6 +1,6 @@
 # Phase 4 三年磁暴密度擬合血緣
 
-輸出為 `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite`。數學符號與欄名見 [模型與變數](../../README.md#模型與變數)。
+輸出為 `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite`。變數與欄位的定義見 [SQLite 交接規格](../sqlite_handoff.md)。
 
 #### Phase 1 SME 與觀測密度、Phase 3 平靜密度 → Phase 4 逐場擬合
 

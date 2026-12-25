@@ -1,6 +1,6 @@
 # Phase 6 最終報告：密度轉換為半長軸下降
 
-共用變數與單位：[VARIABLES.md](../../../VARIABLES.md)。
+共用變數與單位：[VARIABLES.md](https://github.com/anbychang/science_project/blob/59b4f5e/VARIABLES.md)。
 
 ## 結論
 
@@ -48,7 +48,7 @@ P6.4  POD + M0 + Ridge
 
 ## 符號與物理關係
 
-同一積分式中的 `rho` 依實驗指定來源：P6.1 是 L2 密度，P6.2 是 M0 密度，P6.3 是使用 Phase 5 V2 留場 $\widehat R_k^{\mathrm{LOO}}$ 的 Ridge 密度。下式的 $n$ 是 block 內分鐘索引、$j$ 是求和索引；$k$ 留作磁暴事件索引。`K_n` 與 `Delta a` 必須沿用同一條密度序列；跨 Phase 記法見[共用變數表](../../../VARIABLES.md)。
+同一積分式中的 `rho` 依實驗指定來源：P6.1 是 L2 密度，P6.2 是 M0 密度，P6.3 是使用 Phase 5 V2 留場 $\widehat R_k^{\mathrm{LOO}}$ 的 Ridge 密度。下式的 $n$ 是 block 內分鐘索引、$j$ 是求和索引；$k$ 留作磁暴事件索引。`K_n` 與 `Delta a` 必須沿用同一條密度序列；跨 Phase 記法見[共用變數表](https://github.com/anbychang/science_project/blob/59b4f5e/VARIABLES.md)。
 
 | 符號 | 定義 | 單位 |
 | --- | --- | --- |

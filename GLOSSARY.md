@@ -1,6 +1,31 @@
 # 研究術語
 
-本頁區分各 Phase 的資料產品。Phase 1 的逐 10 秒候選與舊 10 分鐘分支不是同一種衰減率；Phase 2／2R／3 的結案結果也不是已校準的軌道衰減率。
+本頁只解釋跨 Phase 的一般術語。變數與欄位不在這裡定義，請看算出它的那個 Phase：
+
+| 變數 | 定義在哪裡 |
+| --- | --- |
+| 軌道、天氣、地磁與密度的原始欄位 | [Phase 0 交接規格](phases/phase0/docs/sqlite_handoff.md) |
+| 分鐘表欄位、平均軌道、軌道相位 | [Phase 1 交接規格](phases/phase1/docs/sqlite_handoff.md) |
+| 磁暴場次、窗口起訖、`t0` | [Phase 2 交接規格](phases/phase2/docs/sqlite_handoff.md) |
+| 平靜密度、平靜期倍率 `R_quiet` | [Phase 3 交接規格](phases/phase3/docs/sqlite_handoff.md) |
+| 擬合倍率 `R_fit`、增益 `G_fit`、響應時間 `tau_shared`、SME 響應 `H_shared` | [Phase 4 交接規格](phases/phase4/docs/sqlite_handoff.md) |
+| `R_4A`、`tau_4A` 等 | [Phase 4 A 報告](phases/phase4-a/reports/trial4_joint_fit_tau15_report.md) |
+| `R_4B`、`tau_4B` 等 | [Phase 4 B 報告](phases/phase4-b/reports/shared_tau_grid_report.md) |
+
+命名方法見[寫作規則](docs/writing_style.md#變數怎麼命名怎麼定義)。
+
+## 舊報告的符號
+
+Phase 5、Phase 6 與歷史報告仍用舊符號。讀那些報告時，用下表換成現在的名稱：
+
+| 舊符號 | 現在的名稱 | 意思 |
+| --- | --- | --- |
+| `R_P3,k`、`R_k,RQ` | `R_quiet_old[k]` | 舊 Phase 3 的平靜期倍率；與現行 `R_quiet` 相差在 1.5% 以內，但不是同一份資料 |
+| `R_P41,k`、`R_fit,k^P4A` | `R_4A[k]` | Phase 4 A 的擬合倍率 |
+| `R_P4,k`、`R_fit,k^P4B` | `R_4B[k]` | Phase 4 B 的擬合倍率，不是正式 Phase 4 的 `R_fit` |
+| `rho_MSIS,q` | `rho_quiet` | 平靜密度；舊報告多為軌道相位平均 |
+| M0 | 沒有新名稱 | 用實際 ap 算出的完整 MSIS |
+| M1 | Phase 4 A 報告的「模型 A」 | 用 `R_quiet_old` 與共同 4.65 小時響應時間的舊模型。它和 M0 的校準機會不同，兩者的誤差不能用來判定勝負 |
 
 ## 原始資料與 Phase 1
 
@@ -12,43 +37,23 @@
 
 **Mean element**：從慣性座標的 osculating state 轉換所得的 Brouwer-Lyddane 平均軌道根數；不代表所有週期擾動都已消除。
 
-**Phase orbit**：以連續展開的 `u = omega + M` 每增加 `2*pi` 定義的一個完整軌道，不是固定分鐘數。
+**Phase orbit**：軌道相位每增加 `2*pi` 就是一圈，不是固定分鐘數。
 
-**Local decay candidate**：在每個可用 10 秒時刻，回看完整 3 或 5 個 phase orbit，對 mean semi-major axis 求得的局部斜率。它是描述性估計，尚未校準成磁暴造成的阻力衰減。
+## 已移除的舊流程
+
+現行 Phase 1 不再計算以下項目。只有歷史報告會用到。
+
+**Local decay candidate**：在每個可用 10 秒時刻，回看完整 3 或 5 圈，對平均半長軸求得的局部斜率。它是描述性估計，沒有校準成磁暴造成的阻力衰減。
+
+**10-minute orbit bin**：同一 chunk 內，UTC `[end - 600 s, end)` 的平均列。
+
+**Backward rate**：在 10 分鐘列上計算的 3、6、12 小時差分率。它不等於上述的 3／5 圈斜率。
 
 **Causal feature**：對同一 `time_us` 對齊的 SYM-H、Ap、F10.7 與 F10.7A；來源時間須遵守各自的因果邊界。
 
-**Working audit**：檢查兩張局部斜率表與一張 feature 表的 key、有效性、來源時間及 SQLite 完整性。`pass` 不代表物理結果已校準或資料庫已成正式 release。
+**Working audit**：檢查兩張局部斜率表與一張 feature 表的 key、有效性、來源時間及 SQLite 完整性。`pass` 不代表物理結果已校準。
 
-## 保留的舊分支
-
-**10-minute orbit bin**：舊流程中，同一 chunk 內的 UTC `[end - 600 s, end)` 平均列；不是現行局部斜率的輸入。
-
-**Backward rate**：舊流程在 10 分鐘列上計算的 3、6、12 小時差分率；不等同於現行 3／5 圈 OLS slope。
-
-## Phase 2／2R 磁暴資料
-
-**t0**：每場事件選定的 SYM-H 最低點時間；不是磁暴開始時刻。
-
-**Peak QC**：在指定事件窗口內，比較平滑後的 SME 與密度殘差峰值時間。它是描述性檢查；兩個峰可能來自不同 pulse，不等於因果延遲。
-
-## Phase 3 密度響應
-
-**$R_{\mathrm{P3},k}$**：第 $k$ 場事件依低活動段規則算出的 L2／平靜 MSIS 密度倍率。它是唯讀歷史 M1 的參數，也是 Phase 5 V2 Ridge 的輸入；Phase 4 B 會重新擬合事件倍率，兩者不可混用。
-
-**$R_{\mathrm{P41},k}$**：Phase 4 A D-model 用同場 L2 與逐場 $\tau_k$ 擬合的密度倍率。舊報告記為 $R_{\mathrm{fit},k}^{\mathrm{P4A}}$。
-
-**$R_{\mathrm{P4},k}$**：Phase 4 B 對第 $k$ 場事件用同場 L2 回溯擬合的密度倍率；它是 Phase 5 V2 Ridge 的訓練目標。舊報告記為 $R_{\mathrm{fit},k}^{\mathrm{P4B}}$，與 $R_{\mathrm{P41},k}$ 分開。
-
-**$H_\tau$**：以 `SME - 65 nT` 為輸入的一階記憶濾波；單位為 nT，不是實測熱通量。
-
-**M0／M1**：M0 是使用實際 `ap` 歷史的完整 MSIS；舊 M1 是以平靜 MSIS、$R_{\mathrm{P3},k}$、共同 $\tau=4.65$ h 與 $H_\tau$ 建立的離線響應曲線。它是 Phase 4 的歷史比較基線；M0／M1 校準機會不同，誤差不能作公平勝負判定。
-
-## Phase 4
-
-**Phase 4 A joint fit**：在同一批 25 場 L2 上擬合每場 $R_{\mathrm{fit},k}$、每場 $\tau_k$ 與共同 $G$ 的歷史描述性模型。舊 Phase 5 的 D-model 殘差試驗仍依此版本。
-
-**Phase 4 B shared-tau fit**：在同一批 25 場 L2 上選共同 $\tau=4.75$ h，重新擬合每場 $R_{\mathrm{fit},k}$ 與共同 $G$ 的現行描述性密度基線。它的資料內參數不是物理量或 forecast input。
+**Peak QC**：舊 Phase 2／2R 在事件窗口內，比較平滑後的 SME 與密度殘差的峰值時間。兩個峰可能來自不同 pulse，不等於因果延遲。
 
 ## Phase5 Trial1--Trial5
 

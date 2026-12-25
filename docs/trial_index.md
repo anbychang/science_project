@@ -19,7 +19,7 @@
 
 | 位置 | 狀態 | 問題與結果 | 報告 |
 | --- | --- | --- | --- |
-| `phase4-a/` | [retained: descriptive] | Phase 4 A：每場自由 $R_{\mathrm{P41},k},\tau_k$ 的 D-model，RMSE 0.109953；既有 Phase 5 仍讀 Phase 4 A | [joint-fit 報告](../phases/phase4-a/reports/trial4_joint_fit_tau15_report.md)、[資料血緣](../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md) |
+| `phase4-a/` | [retained: descriptive] | Phase 4 A：每場自由擬合 `R_4A[k]` 與 `tau_4A[k]` 的模型 D，RMSE 0.109953；既有 Phase 5 仍讀 Phase 4 A | [joint-fit 報告](../phases/phase4-a/reports/trial4_joint_fit_tau15_report.md)、[資料血緣](../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md) |
 | `phase4-b/` | [retained] | Phase 4 B：4.75 小時共同響應的軌道相位平均研究；25 場、214,907 筆結果 | [保存報告](../phases/phase4-b/reports/shared_tau_grid_report.md)、[資料血緣](../phases/phase4-b/docs/lineage/shared_tau.md) |
 
 ## Phase 5 V2

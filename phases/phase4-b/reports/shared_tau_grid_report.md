@@ -1,18 +1,52 @@
 # Phase 4 B：固定共同 tau 的密度基線報告
 
-符號對照：本報告的 $R_k,G,\tau,\rho_{\mathrm{quiet}}$ 在[共用變數表](../../../VARIABLES.md)分別記為 $R_{\mathrm{P4},k},G_{\mathrm{P4B}},\tau_{\mathrm{P4B}},\rho_{\mathrm{MSIS,q}}$；$\tau_{\mathrm{P4B}}=4.75\ \mathrm h$。Phase 4 A 的逐場 $\tau_k$、$R_{\mathrm{P41},k}$、$G$ 不代入本版。三庫的 `h_phase_nt` 同名，但 Phase 3、Phase 4 A、Phase 4 B 各自使用 4.65 h、逐場 $\tau_k^{\mathrm{P4A}}$、共同 4.75 h 響應。
+狀態：[done: descriptive]。
 
-狀態：[done: descriptive]。25 場事件共用固定 $\tau=4.75$ h；每場重新擬合一個 $R_k$，全體共用 $G=0.0006898286354\ \mathrm{nT}^{-1}$。事件等權對數密度 RMSE 為 0.113058769603，輸出 214,907 筆分鐘資料。這是同一批資料上的選模與回溯擬合，尚無留出事件的測試結果。
+**結論。** 25 場事件共用 `tau_4B` = 4.75 h 時，資料內誤差最小。每場重新擬合一個 `R_4B[k]`，全體共用 `G_4B` = 0.0006898286354 /nT。事件等權對數密度 RMSE 為 0.113058769603，輸出 214,907 筆分鐘資料。
+
+這是同一批資料上的選模與回溯擬合，尚無留出事件的測試結果。
+
+## 變數
+
+`k` 是第幾場磁暴，`i` 是該場第幾個有效的 UTC 分鐘。沒有另外註明時，表都在 `swarm_a_phase4_b_shared_tau.sqlite`。
+
+| 名稱 | 意思 | 怎麼得到 | 單位 | 存在哪裡 |
+| --- | --- | --- | --- | --- |
+| `rho_l2_phase[k,i]` | 衛星觀測密度的軌道相位平均，也是擬合目標 | Swarm-A L2 觀測，再做相位平均；讀自 Phase 3 保存資料 | kg/m^3 | `phase4_v2_minute.rho_l2_phase_kg_m3` |
+| `rho_quiet_phase[k,i]` | 平靜密度的軌道相位平均 | 平靜條件的 NRLMSIS，再做相位平均；讀自 Phase 3 保存資料 | kg/m^3 | `phase4_v2_minute.rho_msis_quiet_phase_kg_m3` |
+| `rho_4B_phase[k,i]` | Phase 4 B 算出的密度 | 由[模型公式](#模型與估計量)計算 | kg/m^3 | `phase4_v2_minute.rho_phase4_v2_phase_kg_m3` |
+| `R_4B[k]` | 第 `k` 場的密度倍率，調整該場的平靜密度基準 | 每場擬合一個，限制 `0 < R_4B[k] < 2` | 無 | `phase4_v2_tau_fixed_r_v1.r_k_tau_fixed`；相同的值也在 `phase4_v2_events.r_fit` |
+| `G_4B` | 增益：SME 響應每增加 1 nT，密度對數增加多少 | 25 場共同擬合一個，限制大於 0 | 1/nT | `phase4_v2_events.gain_per_nt` |
+| `tau_4B` | 響應時間：過去的 SME 影響多久才消退 | 從候選格點選出一個，25 場共用 4.75 h | 小時 | `phase4_v2_metadata` 中 `name='tau_fixed_hours'` 的 `value` |
+| `H_4B[k,i]` | SME 響應的軌道相位平均 | SME 用 `tau_4B` 平滑並扣 65 nT，再做相位平均 | nT | `phase4_v2_minute.h_phase_nt` |
+
+- `R_4B[k]` 用同場的觀測密度擬合，不是事前已知的物理量，也不能當預報參數。
+- `tau_4B` 是格點搜尋的結果，不是測得的物理時間常數。
+- `H_4B[k,i]` 是由資料算出的中間結果，不是待擬合參數。
+- 欄名 `h_phase_nt` 在三個保存庫都有，但響應時間不同：舊 Phase 3 用 4.65 h，Phase 4 A 用逐場的 `tau_4A[k]`，本版用共同的 4.75 h。不可互相代入。
+- Phase 4 A 的 `R_4A[k]`、`G_4A`、`tau_4A[k]` 也不代入本版。
+
+### 舊寫法對照
+
+舊文件與 Phase 5、Phase 6 的報告可能使用左欄的寫法。
+
+| 舊寫法 | 本報告 |
+| --- | --- |
+| `R_{P4,k}`、`R_fit^{P4B}` | `R_4B[k]` |
+| `G_{P4B}` | `G_4B` |
+| `tau_{P4B}` | `tau_4B` |
+| `rho_{MSIS,q}`、`rho_quiet` 加上橫線 | `rho_quiet_phase[k,i]` |
+| `R_{P3,k}`、`R_{k,RQ}`、`r_rq`、`r_candidate` | `R_quiet_old[k]`，舊 Phase 3 的暴前倍率；不進本版公式 |
 
 ## 決定與版本邊界
 
-Phase 4 B 直接讀凍結的 Phase 2／3 SQLite，使用本目錄的程式與衍生 SQLite。Phase 4 A 與 Phase 4 B 平行保存；Phase 4 B 不讀 Phase 4 A 的程式、快照、$R_k$、逐場 $\tau_k$ 或 D-model 輸出。Phase 4 A 的自由 $\tau_k$ 結果是獨立的歷史版本，不能把它的參數填進 Phase 4 B。
+Phase 4 B 直接讀凍結的 Phase 2／3 SQLite，程式與衍生 SQLite 都放在本目錄。它與 Phase 4 A 平行保存，不讀 Phase 4 A 的程式、快照、參數或模型 D（舊稱 D-model）輸出。Phase 4 A 每場有自己的響應時間，是獨立的歷史版本；不能把它的參數填進 Phase 4 B。
 
 ```text
 Phase 2 SME、相位與配對樣本 + Phase 3 L2／quiet 密度
   -> Phase 4 B 逐候選 tau 計算 SME 響應與相位平均
-  -> 每個 tau 重新擬合 25 個 R_k 和共同 G
-  -> 粗掃、細掃選定共同 tau
+  -> 每個 tau 重新擬合 25 個 R 和共同 G
+  -> 粗掃、細掃選定共同 tau_4B
   -> Phase 4 B 逐分鐘密度、事件統計、固定 tau 的 R 表
 ```
 
@@ -21,43 +55,54 @@ Phase 2 SME、相位與配對樣本 + Phase 3 L2／quiet 密度
 | 來源 | 讀取內容 | 用途 |
 | --- | --- | --- |
 | `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` | `geomag_1min_v2.sme_nt`、`storm_minute_feature_v5.u_rel_rad`、`storm_density_1min_v5.paired_sample_count` | 連續 1 分鐘 SME、中心軌道相位窗口、30 秒原生配對權重 |
-| `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite` | `phase3_prediction_minute` 的 L2 與 quiet NRLMSIS 相位平均密度、`phase3_25storm_overview` 的事件順序與候選 $R$ | 25 場的同分鐘密度目標與正值檢查；候選 $R$ 不進 Phase 4 B 擬合公式 |
+| `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite` | `phase3_prediction_minute` 的 L2 與 quiet NRLMSIS 相位平均密度、`phase3_25storm_overview` 的事件順序與 `r_candidate`（`R_quiet_old[k]`） | 25 場的同分鐘密度目標與正值檢查；`R_quiet_old[k]` 不進 Phase 4 B 擬合公式 |
 
-Phase 3 SQLite 的檔名帶有 `tau465`，但 Phase 4 B 只讀其中的 L2 密度與 quiet 密度；不讀其 4.65 h 響應、預測值或擬合參數。Phase 4 B 用 Phase 2 的連續 SME 對每個候選 $\tau$ 重新濾波。相位平均由 Phase 2 的 `u_rel_rad` 與 `paired_sample_count` 重新計算，並逐筆核對 Phase 3 的 `{storm_id, time_us}`。
+Phase 3 SQLite 的檔名帶有 `tau465`，但 Phase 4 B 只讀其中的 L2 密度與 quiet 密度；不讀其 4.65 h 響應、預測值或擬合參數。Phase 4 B 用 Phase 2 的連續 SME 對每個候選 tau 重新濾波。相位平均由 Phase 2 的 `u_rel_rad` 與 `paired_sample_count` 重新計算，並逐筆核對 Phase 3 的 `{storm_id, time_us}`。
 
-每個分鐘錨點的相位窗口是中心 $u\pm\pi$。窗口須完整，且原生配對樣本覆蓋率至少 80%；未達門檻的分鐘不參與擬合。事件分鐘鍵須連續；SME 在最後事件之前不得有內部缺口。L2 與 quiet 密度須為有限正值。Phase 4 B 不補值、不跨缺口內插。
+每個分鐘錨點的相位窗口是中心 `u ± π`，也就是前後各半圈軌道。窗口須完整，且原生配對樣本覆蓋率至少 80%；未達門檻的分鐘不參與擬合。事件分鐘鍵須連續；SME 在最後事件之前不得有內部缺口。L2 與 quiet 密度須為有限正值。Phase 4 B 不補值、不跨缺口內插。
 
 最後共有 25 場、214,907 筆有效分鐘錨點，UTC 範圍為 2023-08-03T05:50:00Z 至 2026-04-22T07:12:00Z。這是所有事件的最早與最晚有效分鐘，並非宣稱中間每分鐘都有事件資料。`time_us` 是沿用上游的 UTC 分鐘錨點，例如 `1691041800000000` 對應 2023-08-03T05:50:00Z。
 
 ## 模型與估計量
 
-模型有三種可調量，但實際是 **26 個連續擬合值加 1 個格點選擇**：25 場各一個 $R_k$、全體共用一個 $G$，再從候選格點選一個共同 $\tau$。$R_k$ 調整該場的 quiet 密度基準，$G$ 調整對 SME 響應的敏感度，$\tau$ 決定過去的 SME 影響保留多久。L2 密度是擬合目標，不是模型參數。
-
-每試一個 $\tau$，程式都從 1 分鐘 SME 重新計算「帶有過去記憶的 SME 響應」。$\tau$ 越大，過去的 SME 影響消退越慢；$\tau=0$ 則直接使用原 SME。接著扣除 65 nT 參考值，依 30 秒原生配對樣本數加權，算出每個有效分鐘的中心軌道相位平均響應，記為 $H_{\tau}$，單位為 nT。這是由資料算出的中間結果，不是另一個待擬合參數。
-
 每分鐘的 Phase 4 B 密度只有一條式子：
 
-$$
-\rho_{\mathrm{P4B},k,i}=\bar\rho_{\mathrm{MSIS,q},k,i}\,R_{\mathrm{P4},k}\,
-\exp\!\left(G_{\mathrm{P4B}}\bar H_{\tau_{\mathrm{P4B}},k,i}\right).
-$$
+```text
+rho_4B_phase[k,i] = rho_quiet_phase[k,i] * R_4B[k] * exp(G_4B * H_4B[k,i])
+```
 
-式中的 $k$ 是事件，$i$ 是有效的 UTC 分鐘錨點；上橫線表示中心 $u\pm\pi$ 相位窗口內、依原生配對數加權的平均。窗口包含錨點後的樣本，`time_us` 只標示錨點，不表示該密度在此刻已可取得。$\bar\rho_{\mathrm{MSIS,q}}$ 是 Phase 3 保存的 quiet NRLMSIS 相位平均密度。對每個候選 $\tau$，程式重新擬合 $0<R_k<2$ 與共同 $G>0$，使 Phase 4 B 密度盡量貼近同分鐘的 L2 密度；初始 $G=0.0007\ \mathrm{nT}^{-1}$，不取自 Phase 4 A。計算時交替更新每場 $R_k$ 與共同 $G$，直到收斂。
+**可調的量。** 模型有三種可調量，實際是 **26 個連續擬合值加 1 個格點選擇**：25 個 `R_4B[k]`、1 個 `G_4B`，再從候選格點選 1 個 `tau_4B`。L2 密度是擬合目標，不是模型參數。
 
-圖表中的分數先比較每分鐘的「L2 密度與 Phase 4 B 密度的對數差」，對每場各算均方誤差，再將 25 場的誤差等權平均並開平方。這就是事件等權對數 RMSE。每場權重相同，即使有效分鐘數略有不同；它不是把 214,907 筆分鐘直接混在一起算的 RMSE。25 個逐場 $R_k$ 可以吸收各場的基準差異，因此這個資料內分數不能單獨證明 $G$ 或 $\tau$ 能泛化到新事件。
+**SME 響應怎麼算。** 每試一個 tau，程式都從 1 分鐘 SME 重新計算：
+
+1. 用 tau 平滑 SME。tau 越大，過去的 SME 影響消退越慢；tau = 0 則直接使用原 SME。
+2. 扣除 65 nT 參考值。
+3. 依 30 秒原生配對樣本數加權，算出每個有效分鐘的中心軌道相位平均。
+
+相位窗口包含錨點後的樣本。`time_us` 只標示錨點，不表示該密度在此刻已可取得。
+
+**參數怎麼擬合。** 對每個候選 tau，程式重新擬合 `0 < R[k] < 2` 與共同的 `G > 0`，使模型密度盡量貼近同分鐘的 L2 密度。計算時交替更新每場 R 與共同 G，直到收斂。G 的初始值是 0.0007 /nT，不取自 Phase 4 A。選定 `tau_4B` 後的 R 與 G，就是 `R_4B[k]` 與 `G_4B`。
+
+**怎麼計分。** 圖表中的分數是事件等權對數 RMSE，分三步計算：
+
+1. 每分鐘取 `ln(rho_l2_phase[k,i] / rho_4B_phase[k,i])`。
+2. 每場各算均方誤差。
+3. 將 25 場的均方誤差等權平均，再開平方。
+
+每場權重相同，即使有效分鐘數略有不同；它不是把 214,907 筆分鐘直接混在一起算的 RMSE。25 個 `R_4B[k]` 可以吸收各場的基準差異，因此這個資料內分數不能單獨證明 G 或 tau 能泛化到新事件。
 
 ## tau 搜尋與選擇
 
 | 步驟 | 候選 | 每個候選的處理 | 最低事件等權 RMSE |
 | --- | --- | --- | ---: |
-| 粗掃 | 0–15 h，每 0.1 h，共 151 格 | 重算 SME 響應、25 個 $R_k$ 與 $G$ | 4.8 h：0.113061968254 |
+| 粗掃 | 0–15 h，每 0.1 h，共 151 格 | 重算 SME 響應、25 個 R 與共同 G | 4.8 h：0.113061968254 |
 | 細掃 | 4.6–4.9 h，每 0.01 h，共 31 格 | 從 SME 重算，不內插粗掃結果 | 4.75 h：0.113058769603 |
 
 ![Phase 4 B 共同 tau 粗掃與細掃的事件等權對數密度 RMSE](../figures/shared_tau_rmse.png)
 
-圖中每個點都重新擬合 25 個 $R_k$ 與共同 $G$；橘點是各掃描的最低格點。左右圖的縱軸範圍不同，右圖放大後才能看出 4.75 h 附近的微小差距。這是資料內分數，不能解讀為留出事件的表現。
+圖中每個點都重新擬合 25 個 R 與共同 G；橘點是各掃描的最低格點。左右圖的縱軸範圍不同，右圖放大後才能看出 4.75 h 附近的微小差距。這是資料內分數，不能解讀為留出事件的表現。
 
-| $\tau$ (h) | $G$ (1/nT) | 事件等權對數 RMSE |
+| 候選 tau (h) | 該 tau 的 G (1/nT) | 事件等權對數 RMSE |
 | ---: | ---: | ---: |
 | 4.65 | 0.000687247569 | 0.113074188256 |
 | 4.70 | 0.000688547322 | 0.113062791986 |
@@ -66,13 +111,13 @@ $$
 | 4.76 | 0.000690082712 | 0.113058836521 |
 | 4.80 | 0.000691091811 | 0.113061968254 |
 
-4.7 h 與 4.8 h 的分數和粗掃一致。4.75 h 比 4.65 h 的同一 Phase 4 B 擬合程序低約 0.00001542；比相鄰的 4.76 h 只低約 0.000000067。4.75 h 是此格點、此損失函數與這 25 場資料內的最佳候選；不能把小數第二位解讀為已精確測得的物理記憶時間。
+4.75 h 是此格點、此損失函數與這 25 場資料內的最佳候選，但領先很少。用同一 Phase 4 B 擬合程序，它的 RMSE 比 4.65 h 低約 0.00001542，比相鄰的 4.76 h 只低約 0.000000067。因此不能把小數第二位解讀為已精確測得的物理記憶時間。4.7 h 與 4.8 h 的分數和粗掃一致。
 
 ## 固定 tau 後的每場結果
 
-選定 $\tau=4.75$ h 後再次從上游重算 $H_{k,t}$、$R_k$ 與 $G$，並逐分鐘產生 $\widehat\rho_{k,t}$。`R_k` 欄取自 `phase4_v2_tau_fixed_r_v1.r_k_tau_fixed`；事件 RMSE 取自 `phase4_v2_events.rmse_log_density`。表中顯示值經四捨五入，資料庫保留完整精度。
+選定 `tau_4B` = 4.75 h 後，再次從上游重算 `H_4B[k,i]`、`R_4B[k]` 與 `G_4B`，並逐分鐘產生 `rho_4B_phase[k,i]`。`R_4B` 欄取自 `phase4_v2_tau_fixed_r_v1.r_k_tau_fixed`；事件 RMSE 取自 `phase4_v2_events.rmse_log_density`。表中顯示值經四捨五入，資料庫保留完整精度。
 
-| 事件 `storm_id` | 有效分鐘 | $R_k$ | 事件對數 RMSE |
+| 事件 `storm_id` | 有效分鐘 | `R_4B` | 事件對數 RMSE |
 | --- | ---: | ---: | ---: |
 | S20230805T0546 | 8,677 | 0.934250 | 0.070478 |
 | S20231021T0728 | 8,671 | 1.269720 | 0.070211 |
@@ -100,7 +145,7 @@ $$
 | S20260402T0841 | 8,556 | 1.030987 | 0.063379 |
 | S20260418T0754 | 8,554 | 0.762441 | 0.101289 |
 
-$R_k$ 範圍為 0.626500–1.449175，事件 RMSE 範圍為 0.048292–0.215399。S20260321T0139、S20260120T1152、S20240511T0214 的事件誤差最高；共同 tau 與單一 $G$ 並未消除所有事件差異。$R_k$ 由同場 L2 密度擬合，不能當作事前已知的物理量或預報參數。
+`R_4B[k]` 範圍為 0.626500–1.449175，事件 RMSE 範圍為 0.048292–0.215399。S20260321T0139、S20260120T1152、S20240511T0214 的事件誤差最高；共同的 `tau_4B` 與單一 `G_4B` 並未消除所有事件差異。`R_4B[k]` 由同場 L2 密度擬合，不能當作事前已知的物理量或預報參數。
 
 ## SQLite 輸出與核對
 
@@ -108,19 +153,19 @@ $R_k$ 範圍為 0.626500–1.449175，事件 RMSE 範圍為 0.048292–0.215399�
 
 | SQLite | Table | 主鍵與內容 |
 | --- | --- | --- |
-| `swarm_a_phase4_b_tau_grid.sqlite` | `shared_tau_grid` | `tau_hours`；151 個粗掃候選的 $G$ 與事件等權 RMSE |
-| `swarm_a_phase4_b_tau_fine.sqlite` | `shared_tau_fine` | `tau_hours`；31 個細掃候選的 $G$ 與事件等權 RMSE |
-| `swarm_a_phase4_b_shared_tau.sqlite` | `phase4_v2_minute` | `{storm_id, time_us}`；214,907 筆 $H$、L2／quiet／Phase 4 B 密度、對數殘差、參數 |
-| 同上 | `phase4_v2_events` | `storm_id`；25 場的 $R_k$、有效分鐘數、事件 RMSE |
+| `swarm_a_phase4_b_tau_grid.sqlite` | `shared_tau_grid` | `tau_hours`；151 個粗掃候選的 G 與事件等權 RMSE |
+| `swarm_a_phase4_b_tau_fine.sqlite` | `shared_tau_fine` | `tau_hours`；31 個細掃候選的 G 與事件等權 RMSE |
+| `swarm_a_phase4_b_shared_tau.sqlite` | `phase4_v2_minute` | `{storm_id, time_us}`；214,907 筆 `H_4B[k,i]`、L2／quiet／Phase 4 B 密度、對數殘差、參數 |
+| 同上 | `phase4_v2_events` | `storm_id`；25 場的 `R_4B[k]`、有效分鐘數、事件 RMSE |
 | 同上 | `phase4_v2_tau_fixed_r_v1` | `storm_id`；25 個明確命名的 `r_k_tau_fixed` |
 | 同上 | `phase4_v2_metadata` | 選模方式、來源、回溯狀態及 `tau_fixed_hours=4.75` |
 
-`phase4_v2_minute` 和 `phase4_v2_events` 的 `tau_hours` 都是同一個 Phase 4 B 固定值 4.75 h，供既有 Phase 4 B 讀取端使用；沒有 Phase 4 A 的逐場 $\tau_k$。獨立的 $R_k$ 表不重複儲存 tau。各衍生表保留 `algorithm_version`；原始與凍結上游表保持唯讀。
+`phase4_v2_minute` 和 `phase4_v2_events` 的 `tau_hours` 都是同一個 Phase 4 B 固定值 4.75 h，供既有 Phase 4 B 讀取端使用；沒有 Phase 4 A 的逐場 `tau_4A[k]`。獨立的 `R_4B[k]` 表不重複儲存 tau。各衍生表保留 `algorithm_version`；原始與凍結上游表保持唯讀。
 
-核對結果：粗掃 151 筆、細掃 31 筆、事件 25 筆、固定 tau 的 $R_k$ 25 筆、分鐘 214,907 筆；事件與分鐘參數一致，沒有孤立的分鐘事件鍵。逐分鐘殘差回算的事件等權 RMSE 與細掃最佳分數一致。Phase 4 B SQLite 的 `PRAGMA integrity_check=ok`；分鐘及事件的 tau 最小值、最大值都是 4.75 h。用直接讀 Phase 2／3 的獨立程式重建後，214,907 個分鐘鍵與相位響應一致，重建前後的對數殘差最大絕對差為 $2.6\times10^{-13}$，屬浮點尾數差異。
+核對結果：粗掃 151 筆、細掃 31 筆、事件 25 筆、固定 tau 的 `R_4B[k]` 25 筆、分鐘 214,907 筆；事件與分鐘參數一致，沒有孤立的分鐘事件鍵。逐分鐘殘差回算的事件等權 RMSE 與細掃最佳分數一致。Phase 4 B SQLite 的 `PRAGMA integrity_check=ok`；分鐘及事件的 tau 最小值、最大值都是 4.75 h。用直接讀 Phase 2／3 的獨立程式重建後，214,907 個分鐘鍵與相位響應一致，重建前後的對數殘差最大絕對差為 `2.6e-13`，屬浮點尾數差異。
 
 ## 重算入口與研究界線
 
 依序執行 [粗掃](../code/prep_shared_tau_grid.py)、[細掃](../code/prep_shared_tau_fine.py)、[逐分鐘密度](../code/prep_phase4_v2_density.py)、[固定 tau 的 R 表](../code/prep_tau_fixed_r.py)；[產圖程式](../code/prep_shared_tau_figure.py)讀取粗、細掃 SQLite 重畫上圖。資料流詳見[資料血緣](../docs/lineage/shared_tau.md)。程式遇到既有衍生輸出會拒絕覆寫；重算須先在隔離的工作目錄準備相同的凍結上游資料。SQLite 依專案規則不提交 Git，報告、圖與程式有版本紀錄。
 
-本報告只支持「在既定 25 場、既定密度產品與事件等權損失下，固定共同 tau 的描述性擬合結果」。25 場全部同時用於 tau 選擇、$R_k$ 與 $G$ 擬合，沒有 20/5 留出驗證。模型沒有處理未見事件、因果辨識、物理時間常數校準或無 L2 的預報。Phase 5 等既有下游結果須按其實際來源版本辨識，不能因本報告改標為 Phase 4 B。
+本報告只支持「在既定 25 場、既定密度產品與事件等權損失下，固定共同 tau 的描述性擬合結果」。25 場全部同時用於 tau 選擇、R 與 G 擬合，沒有 20/5 留出驗證。模型沒有處理未見事件、因果辨識、物理時間常數校準或無 L2 的預報。Phase 5 等既有下游結果須按其實際來源版本辨識，不能因本報告改標為 Phase 4 B。

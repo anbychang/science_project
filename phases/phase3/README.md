@@ -51,7 +51,7 @@ Phase 1 分鐘表 + Phase 2 磁暴起訖
 
 - **平靜密度是模型值。** 它只把 ap 固定為 4，不是「沒有這場磁暴時的真實密度」。
 - **平靜期可能離磁暴很遠。** 有 10 場超過 14 天，最遠 74.9 天。幾場磁暴也可能共用同一段平靜期。
-- **平靜期 R 不等於 Phase 4 擬合的 R。** 兩者的相關係數是 0.68。Phase 4 正式結果用每場自由擬合的 R。
+- **平靜期 R（`R_quiet`）不等於 Phase 4 擬合的 R（`R_fit`）。** 兩者的相關係數是 0.68。Phase 4 正式結果用 `R_fit`。兩個檔的欄名都是 `density_multiplier`，要用表名分辨。
 - **全專案的 SME 參考值必須都是 65 nT。** Phase 4 建置時會核對。
 
 以上各項的證據見 [Phase 3 審查](reports/phase3_audit.md)。
@@ -68,6 +68,7 @@ Phase 1 分鐘表 + Phase 2 磁暴起訖
 
 | 想知道什麼 | 看哪份 |
 | --- | --- |
+| 每個欄位與變數的定義 | [SQLite 交接規格](docs/sqlite_handoff.md) |
 | 平靜期的完整演算法、步驟與參數理由 | [執行規格](docs/plans/phase_3_execution_plan.md) |
 | 已知限制，以及 65 nT 與 ap = 4 的出處 | [Phase 3 審查](reports/phase3_audit.md) |
 | 輸入與輸出的實際資料範例 | [資料血緣](docs/lineage/quiet_baseline.md) |

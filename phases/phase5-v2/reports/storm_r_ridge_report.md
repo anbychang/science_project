@@ -1,6 +1,6 @@
 # Phase 5 V2：A* 風格特徵搜尋與 Ridge 估計事件 R
 
-符號對照：$R_{\mathrm{P3},k}$ 是 Phase 3 暴前低活動段算出的原本倍率；$R_{\mathrm{P41},k}$ 是 Phase 4 A D-model 擬合倍率；$R_{\mathrm{P4},k}$ 專指 Phase 4 B 用同場 L2 擬合的目標倍率。三者分別對應舊記號 $R_{k,\mathrm{RQ}}$、$R_{\mathrm{fit},k}^{\mathrm{P4A}}$、$R_{\mathrm{fit},k}^{\mathrm{P4B}}$。20 場訓練／5 場留出的 Ridge 估計是 $\widehat R_k^{\mathrm{LOO}}$；全 25 場重擬合係數只供新事件計算 $\widehat R_k^{\mathrm{full25}}$，不產生本報告的留場密度圖。完整定義見[共用變數表](../../../VARIABLES.md)。
+符號對照：$R_{\mathrm{P3},k}$ 是 Phase 3 暴前低活動段算出的原本倍率；$R_{\mathrm{P41},k}$ 是 Phase 4 A D-model 擬合倍率；$R_{\mathrm{P4},k}$ 專指 Phase 4 B 用同場 L2 擬合的目標倍率。三者分別對應舊記號 $R_{k,\mathrm{RQ}}$、$R_{\mathrm{fit},k}^{\mathrm{P4A}}$、$R_{\mathrm{fit},k}^{\mathrm{P4B}}$。20 場訓練／5 場留出的 Ridge 估計是 $\widehat R_k^{\mathrm{LOO}}$；全 25 場重擬合係數只供新事件計算 $\widehat R_k^{\mathrm{full25}}$，不產生本報告的留場密度圖。完整定義見[共用變數表](https://github.com/anbychang/science_project/blob/59b4f5e/VARIABLES.md)。
 
 狀態：[done: exploratory]。主線固定為 Ridge，不採用 GPR。從 23 個候選因素中搜尋一組固定特徵，估計 Phase 4 B 每場 $R_{\mathrm{P4},k}$ 與 Phase 3 暴前 $R_{\mathrm{P3},k}$ 的差。選出的組合是 `{r_phase3, prequiet_sme_mean_nt, quiet_f107a_last81_sfu}`。五次 20 場訓練／5 場算分的留場 $R$ RMSE 算術平均為訓練 0.100904、算分 0.115458；直接使用 $R_{\mathrm{P3},k}$ 的算分 RMSE 為 0.140640。這批 5 場分數也參與特徵選擇，因此 0.115458 是**搜尋分數，不是獨立外測成績**。代入固定 $\tau_{\mathrm{P4B}}=4.75$ h 的密度式後，Ridge 密度在 25 場的等事件權重 log RMSE 為 0.179233；[5×5 密度圖](../figures/ridge_density_25_storms_5x5_v3.png)只顯示 L2、Ridge 與同場擬合 $\tau_k^{\mathrm{P4A}}$、$R_{\mathrm{P41},k}$ 的 V1。
 

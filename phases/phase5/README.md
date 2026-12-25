@@ -1,6 +1,6 @@
 # Phase 5：無同場 L2 的 GPR 終版判定與實驗紀錄
 
-共用符號與單位：[VARIABLES.md](../../VARIABLES.md)。
+共用術語與符號：[GLOSSARY.md](../../GLOSSARY.md)。
 
 狀態：[done: negative]。Phase 5 終版以「目標磁暴整場沒有可用 L2」為條件。Trial10--Trial13 的留場核對未找到可採用的 GPR 修正；**目前沒有部署用的無 L2 密度終版**。Phase 4 D-model 是已保存的描述性基線，但事件參數曾用同場 L2 擬合，不能直接移用到這個目標條件。各 Trial 的原始數據、程式與圖保留供核對。
 

@@ -14,6 +14,17 @@ Anby 要求把 Phase 0–3 的文件改得更好懂，並定清楚 `docs/` 與 `
 
 只改 Markdown，沒有改程式或資料。
 
+## 2026-12-25：移除共用變數表
+
+Anby 認為 `VARIABLES.md` 內容太雜，決定先移除，也不再建立新的總表。
+
+- 命名與定義方法寫在[寫作規則](docs/writing_style.md#變數怎麼命名怎麼定義)。每個變數由算出它的 Phase 定義。
+- Phase 0–2 的交接規格補上變數定義；Phase 3、Phase 4 新增交接規格 `docs/sqlite_handoff.md`。
+- 倍率改用能看出來源的名稱：平靜期 `R_quiet`、正式擬合 `R_fit`、保存研究 `R_4A` 與 `R_4B`。SQLite 欄名不變。
+- [GLOSSARY](GLOSSARY.md) 只留一般術語，以及舊報告的符號對照。
+
+公式稽核與 Phase 5、Phase 6 報告維持原符號，引用改連到 [GitHub 上的舊版](https://github.com/anbychang/science_project/blob/59b4f5e/VARIABLES.md)。
+
 ## 2026-12-24：Phase 0–1 完整審查
 
 Anby 要求把 Phase 0–1 的疑點全部查清楚，並決定資料只留一版、重建同名覆蓋（已寫入 AGENTS.md）。結果見[審查報告](phases/phase1/reports/phase0_1_audit.md)。

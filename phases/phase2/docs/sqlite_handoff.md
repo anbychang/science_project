@@ -10,9 +10,11 @@
 
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |
-| `storm_id` | TEXT | 場次唯一鍵 |
+| `storm_id` | TEXT | 場次唯一鍵。格式是 `S` 加 `t0` 的 UTC 時間；`S20230805T0546` 表示 `t0` 是 2023-08-05 05:46 |
 | `start_time_us` | INTEGER | 起始分鐘，UTC Unix 微秒，包含 |
 | `end_time_us` | INTEGER | 結束邊界，UTC Unix 微秒，不包含 |
+
+`t0` 是一場磁暴中 SYM-H 最低的分鐘。它只寫在 `storm_id` 裡，沒有自己的欄位。它不是磁暴開始的時刻，也不等於 `start_time_us`。
 
 使用規則：
 

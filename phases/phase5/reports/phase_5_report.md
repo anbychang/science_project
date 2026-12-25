@@ -2,7 +2,7 @@
 
 狀態：[done: negative]，2026-11-01。**Trial 10–12 都未改善 M1；目前不採用 GPR 修正。** 本報告只記終版。[Trial 1–13 整合報告](phase_5_trial1_13_report.md)保留嘗試過程。
 
-符號對照：本報告 Trial10–12 的 $\rho_{\mathrm{M1}}$ 讀 Phase 3 保存的 pooled M1，內含同場暴前校準 $R_{\mathrm{P3},k}$ 與固定 $\tau=4.65$ h。表中的 D-model 只作同圈參考，讀 Phase 4 A 同場擬合 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{P4A}}$ 的密度；不是 Phase 4 B，也不是 GPR 的訓練基底。見[共用變數表](../../../VARIABLES.md)。
+符號對照：本報告 Trial10–12 的 $\rho_{\mathrm{M1}}$ 讀 Phase 3 保存的 pooled M1，內含同場暴前校準 $R_{\mathrm{P3},k}$ 與固定 $\tau=4.65$ h。表中的 D-model 只作同圈參考，讀 Phase 4 A 同場擬合 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{P4A}}$ 的密度；不是 Phase 4 B，也不是 GPR 的訓練基底。見[共用變數表](https://github.com/anbychang/science_project/blob/59b4f5e/VARIABLES.md)。
 
 ## 資料條件與評分
 
