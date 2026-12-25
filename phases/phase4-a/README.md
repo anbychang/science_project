@@ -2,9 +2,9 @@
 
 舊稱 Phase 4 V1。這是保存研究，不是 Phase 4 的正式交付；正式交付見 [Phase 4](../phase4/README.md)。
 
-Phase 4 A 讓 25 場磁暴各自擬合密度倍率 $R_{\mathrm{P41},k}$ 與響應時間 $\tau_k$，共用一個增益 $G_{\mathrm{P4A}}$。輸入是本目錄保存的 Phase 3 快照與 Phase 2 SME，輸出是軌道相位平均密度。D-model 的 25 場等權 RMSE 為 0.109953。這是同場回溯擬合，不是預報能力。
+Phase 4 A 讓 25 場磁暴各自擬合密度倍率 $R_{\mathrm{P41},k}$ 與響應時間 $\tau_k$，共用一個增益 $G_{\mathrm{P4A}}$。輸入是本目錄保存的 Phase 3 快照與 Phase 2 SME，輸出是軌道相位平均密度。模型 D（舊稱 D-model）的 25 場等權 RMSE 為 0.109953。這是同場回溯擬合，不是預報能力。
 
-方法與數值見[結果報告](reports/trial4_joint_fit_tau15_report.md)，資料契約見[血緣](docs/lineage/trial4_joint_fit_tau15.md)，診斷見[診斷紀錄](docs/trial4_joint_fit_tau15_diagnostics.md)。
+報告比較四個模型 A 至 D：每次只放開 $R_k$ 或 $\tau_k$，看誤差從哪裡來。方法與數值見[結果報告](reports/trial4_joint_fit_tau15_report.md)，資料契約見[血緣](docs/lineage/trial4_joint_fit_tau15.md)，診斷見[診斷紀錄](docs/trial4_joint_fit_tau15_diagnostics.md)。
 
 ## 檔案
 

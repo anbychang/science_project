@@ -1,6 +1,6 @@
 # Phase 4 三年 25 場自由 $R_k$／$\tau_k$ 資料血緣
 
-符號對照：A／C 模型固定 Phase 3 的 $R_{\mathrm{P3},k}$；D-model 的擬合倍率是 $R_{\mathrm{P41},k}$；B 模型自由 $R_k$ 另屬 B，不等於 D-model。
+符號對照：模型 A、C 固定舊 Phase 3 的 $R_{\mathrm{P3},k}$；模型 D（舊稱 D-model）的擬合倍率是 $R_{\mathrm{P41},k}$；模型 B 的自由 $R_k$ 屬於 B，不等於模型 D。四個模型的定義見[報告第 3 節](../../reports/trial4_joint_fit_tau15_report.md#3-四個模型)。
 
 ## 狀態與資料邊界
 
