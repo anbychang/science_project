@@ -55,10 +55,10 @@ rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
 ## 使用前要知道
 
 - **這不是預報能力。** 擬合和計算誤差用同一批資料。
-- **模型在磁暴最強時偏低。** `t0` 後 12 小時內，平均低估約 8%。[詳細](reports/phase4_audit.md#2-殘差有固定的時間形狀)
-- **`R_fit` 混合了多種來源。** 不能把它當成 MSIS 的偏差。[詳細](reports/phase4_audit.md#4-r-混合了多種來源)
+- **模型在磁暴最強時偏低。** `t0` 後 12 小時內，平均低估約 8%。[詳細](reports/phase4_audit.md#1-殘差有固定的時間形狀)
+- **`R_fit` 混合了多種來源。** 不能把它當成 MSIS 的偏差。[詳細](reports/phase4_audit.md#3-r-混合了多種來源)
 - **`R_fit` 不等於 Phase 3 的 `R_quiet`。** Phase 3 的欄名是 `quiet_density_multiplier`，本檔是 `density_multiplier`。
-- **目前沒有下游讀這個正式檔。** Phase 5 與 Phase 6 仍用下方的保存研究。[詳細](reports/phase4_audit.md#1-正式表沒有下游使用)
+- **目前沒有下游讀這個正式檔。** Phase 5 與 Phase 6 仍用下方的保存研究。[詳細](reports/phase4_audit.md#下游與保存研究)
 
 ## 重跑
 
