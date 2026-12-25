@@ -7,7 +7,7 @@
 ```text
 prep_storm_windows.py -> build_storm_windows()
 
-Phase 1 分鐘 SYM-H 與軌道相位 -> 25 場磁暴的起訖分鐘
+Phase 1 分鐘 SYM-H 與軌道相位 -> 25 場磁暴的兩種起訖分鐘
 ```
 
 ```text
@@ -27,4 +27,13 @@ storm_window
   start_time_us: 1691038920000000 (us)
   end_time_us: 1691565300000000 (us)
 }
+
+storm_window_onset
+{
+  storm_id: S20230805T0546
+  start_time_us: 1691206920000000 (us)
+  end_time_us: 1691320800000000 (us)
+}
 ```
+
+兩張表的 `start_time_us` 是包含的 UTC 分鐘，`end_time_us` 是排除的分鐘邊界。此例 `storm_window` 為 2023-08-03T05:02Z 至 2023-08-09T07:15Z，`storm_window_onset` 為 2023-08-05T03:42Z 至 2023-08-06T11:20Z。

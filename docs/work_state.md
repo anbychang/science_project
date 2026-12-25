@@ -15,6 +15,7 @@
 - Phase 1 第二輪整理（2026-12-24）：範圍文字與天數由起訖推算；中間表改名 `orbit_weather_minutes`；mean 與分鐘建庫改用唯一暫存檔名；密度樣本加查經度；Orekit 物件改用具名欄位；環境庫可指定時間範圍。新增真實資料回歸測試：重建 4 天並重算 MSIS，51 欄與正式分鐘表相同（每天第一分鐘的配對密度不比對）。
 - Phase 1 差距報告（2026-12-24）：依 Anby 的理想標準逐欄量測正式分鐘表，見[報告](../phases/phase1/reports/minute_table_against_ideal.md)。9 個主要欄位全部有值的分鐘占 94.6%。新發現：SME 的 79,045 個缺值是同一段（2026-05-07 02:35 至三年結束），之前 2026-04-30 起測站逐漸減少；214 個 0 都是只有 1 個測站的分鐘。不影響 25 場磁暴。
 - Phase 0–1 完整審查（2026-12-24）：見[審查報告](../phases/phase1/reports/phase0_1_audit.md)。Ap 7 欄改為 MSIS 輸入、補 GFZ ap 前 3 天、SME 加測站數；資料只留一版，重建同名覆蓋。2026-12-25：SME 不重新下載；驅動庫已重建；Anby 決定不重建分鐘表，正式表維持 2026-12-22 的內容，程式修正只在以後重建時生效。新增 `minute_limits.check_minute_use`：下游讀到 Ap 7 欄、`ae_nt`、2026-04-30 以後的 `sme_nt` 或 `mean_*` 時報錯；Phase 2–4 已呼叫。
+- Phase 2（2026-12-25）：[疑點審查](../phases/phase2/reports/phase2_audit.md)完成。窗口庫加入第二種起訖 `storm_window_onset`（−30 nT 下降到連續 6 小時恢復），重建後 `storm_window` 25 列不變；建庫改為同名覆蓋。
 - 未處理：POD 與 Kyoto 地磁的下載程式不產生清單（`[later]`）。
 
 ## 三年 Phase 0–3 唯讀複查

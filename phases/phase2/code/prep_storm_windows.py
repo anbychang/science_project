@@ -10,7 +10,10 @@ from pathlib import Path
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase1.code.minute_limits import check_minute_use
 from phases.phase2.code.calc_symh_storm_events import find_local_minima, merge_minima
-from phases.phase2.code.calc_storm_window import FETCH_AFTER_US, FETCH_BEFORE_US, storm_window
+from phases.phase2.code.calc_storm_window import (
+    FETCH_AFTER_US, FETCH_BEFORE_US, ONSET_LEVEL_NT, PHASE_ORBITS_AFTER, PHASE_ORBITS_BEFORE,
+    RECOVERY_HOLD_MINUTES, onset_window, storm_window,
+)
 
 
 METHOD = "phase2_storm_windows_3y"
@@ -23,26 +26,33 @@ START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
 MINUTE_US = 60_000_000
 
 
+WINDOW_TABLES = ("storm_window", "storm_window_onset")
+
+
 def create_tables(db):
-    db.executescript(f"""
-        CREATE TABLE storm_window (
-            storm_id TEXT PRIMARY KEY NOT NULL,
-            start_time_us INTEGER NOT NULL CHECK(start_time_us % {MINUTE_US} = 0),
-            end_time_us INTEGER NOT NULL CHECK(end_time_us % {MINUTE_US} = 0),
-            CHECK(start_time_us >= {START_US} AND end_time_us <= {STOP_US}
-                  AND start_time_us < end_time_us)
-        ) WITHOUT ROWID;
-        CREATE TABLE analysis_metadata (name TEXT PRIMARY KEY, value TEXT NOT NULL);
-    """)
+    """Create one window table per method with the same columns, and the metadata table."""
+    for table in WINDOW_TABLES:
+        db.execute(f"""
+            CREATE TABLE {table} (
+                storm_id TEXT PRIMARY KEY NOT NULL,
+                start_time_us INTEGER NOT NULL CHECK(start_time_us % {MINUTE_US} = 0),
+                end_time_us INTEGER NOT NULL CHECK(end_time_us % {MINUTE_US} = 0),
+                CHECK(start_time_us >= {START_US} AND end_time_us <= {STOP_US}
+                      AND start_time_us < end_time_us)
+            ) WITHOUT ROWID""")
+    db.execute("CREATE TABLE analysis_metadata (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
 
 
 def insert_windows(db):
-    """Select magnetic storms and write their complete orbital minute windows."""
+    """Select magnetic storms and write both window methods for each storm."""
     check_minute_use(("minute_time_us", "sym_h_nt", "usable", "u_rad"), START_US, STOP_US)
     rows = db.execute("""
         SELECT minute_time_us,sym_h_nt,NULL,NULL
         FROM minute.swarm_a_minute_features ORDER BY minute_time_us
-    """)
+    """).fetchall()
+    if any(row[1] is None for row in rows):
+        raise ValueError("Phase 1 SYM-H has missing minutes.")
+    times, symh = [row[0] for row in rows], [row[1] for row in rows]
     _, events = merge_minima(find_local_minima(rows))
     if len(events) != EVENT_COUNT:
         raise ValueError(f"Expected {EVENT_COUNT} storms, found {len(events)}.")
@@ -55,15 +65,24 @@ def insert_windows(db):
         window = storm_window(rows, t0)
         if window is None:
             raise ValueError(f"No complete minute window for {event['storm_id']}.")
-        start, stop = window
-        db.execute("INSERT INTO storm_window VALUES (?,?,?)", (event["storm_id"], start, stop))
+        db.execute("INSERT INTO storm_window VALUES (?,?,?)", (event["storm_id"], *window))
+        onset = onset_window(times, symh, t0)
+        if onset is None:
+            raise ValueError(f"No onset or recovery inside the scope for {event['storm_id']}.")
+        unusable = db.execute("""
+            SELECT count(*) FROM minute.swarm_a_minute_features
+            WHERE minute_time_us>=? AND minute_time_us<? AND usable<>1
+        """, onset).fetchone()[0]
+        if unusable:
+            raise ValueError(f"Onset window has unusable minutes for {event['storm_id']}.")
+        db.execute("INSERT INTO storm_window_onset VALUES (?,?,?)", (event["storm_id"], *onset))
 
 
 def build_storm_windows(output=OUTPUT, phase1=PHASE1):
-    """Build the window handoff from the read-only Phase 1 release."""
+    """Build the window handoff from the read-only Phase 1 release and replace the old file."""
     output, phase1 = Path(output), Path(phase1)
-    if output.exists():
-        raise FileExistsError(output)
+    if output.resolve() == phase1.resolve():
+        raise ValueError("Output would replace its source.")
     source_hash = sha256_file(phase1)
     output.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=output.stem + ".", suffix=".building", dir=output.parent)
@@ -85,16 +104,16 @@ def build_storm_windows(output=OUTPUT, phase1=PHASE1):
             db.executemany("INSERT INTO analysis_metadata VALUES (?,?)", (
                 ("method_version", METHOD),
                 ("phase1_minute_sha256", source_hash),
+                ("storm_window_orbits_before_after", f"{PHASE_ORBITS_BEFORE},{PHASE_ORBITS_AFTER}"),
+                ("storm_window_onset_level_nt", str(ONSET_LEVEL_NT)),
+                ("storm_window_onset_recovery_hold_minutes", str(RECOVERY_HOLD_MINUTES)),
             ))
             if db.execute("PRAGMA main.quick_check(1)").fetchone()[0] != "ok":
                 raise ValueError("Phase 2 SQLite integrity check failed.")
             db.commit()
         if sha256_file(phase1) != source_hash:
             raise ValueError("Phase 1 changed during calculation.")
-        if os.name == "nt":
-            temporary.rename(output)
-        else:
-            os.link(temporary, output)
+        os.replace(temporary, output)
     finally:
         temporary.unlink(missing_ok=True)
     return {"events": EVENT_COUNT}
