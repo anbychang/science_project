@@ -25,8 +25,8 @@ class GeomagMinuteTest(unittest.TestCase):
                                      999999 if minute == 1 else 12.5,
                                      0 if minute == 1 else 23))
             rows = list(sme_rows(path, date(2023, 7, 1)))
-        self.assertEqual(rows[1], (1688169660000000, None))
-        self.assertEqual(rows[0], (1688169600000000, 12.5))
+        self.assertEqual(rows[1], (1688169660000000, None, 0))
+        self.assertEqual(rows[0], (1688169600000000, 12.5, 23))
 
     def test_sme_rejects_incomplete_day(self):
         """Input: one-minute SME file. Output: explicit incomplete-day error."""

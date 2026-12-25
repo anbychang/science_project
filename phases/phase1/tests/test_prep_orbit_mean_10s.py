@@ -89,8 +89,8 @@ class MeanFeaturesTest(unittest.TestCase):
             self.assertFalse(target.exists())
             self.assertFalse(list(Path(folder).glob("*.building")))
 
-    def test_build_refuses_existing_output_and_counts_failures(self):
-        """Input: existing target, then one failed conversion. Output: FileExistsError, then failure count."""
+    def test_build_replaces_old_output_and_counts_failures(self):
+        """Input: old target and one failed conversion. Output: target replaced, failure counted."""
         with tempfile.TemporaryDirectory() as folder:
             raw, target = (Path(folder) / name for name in ("raw.sqlite", "mean.sqlite"))
             with closing(sqlite3.connect(raw)) as db:
@@ -100,10 +100,8 @@ class MeanFeaturesTest(unittest.TestCase):
                 db.execute("INSERT INTO swarm_a_states VALUES (10000000, 1, 2, 3, 4, 5, 6)")
                 db.commit()
             target.write_bytes(b"old mean")
-            with self.assertRaises(FileExistsError):
-                build_mean_features(raw, target, (0, 60_000_000))
-            self.assertEqual(target.read_bytes(), b"old mean")
-            target.unlink()
+            with self.assertRaisesRegex(ValueError, "replace its source"):
+                build_mean_features(raw, raw, (0, 60_000_000))
             with patch("phases.phase1.code.prep_orbit_mean_10s.itrf_states_to_gcrf",
                        side_effect=lambda states: states), patch(
                 "phases.phase1.code.prep_orbit_mean_10s.calculate_mean_orbital_elements",
@@ -111,16 +109,7 @@ class MeanFeaturesTest(unittest.TestCase):
             ):
                 counts = build_mean_features(raw, target, (0, 60_000_000))
             self.assertEqual(counts, {"mean_rows": 1, "unusable_rows": 1})
-
-    def test_mean_command_refuses_existing_output(self):
-        """Input: existing output path. Output: FileExistsError and unchanged file."""
-        from phases.phase1.code.prep_orbit_mean_10s import main
-        with tempfile.TemporaryDirectory() as folder:
-            target = Path(folder) / "mean.sqlite"
-            target.write_bytes(b"old mean")
-            with patch("sys.argv", ["prep", "--output", str(target)]), self.assertRaises(FileExistsError):
-                main()
-            self.assertEqual(target.read_bytes(), b"old mean")
+            self.assertNotEqual(target.read_bytes(), b"old mean")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,56 @@
+{
+  "code/calc_storm_window.py": {
+    "mtime": 1798113118.6483798,
+    "seen": 1798113330.2219064,
+    "ast_hash": "515ce1f34905c9e99c172a70a1b189ef",
+    "semantic_hash": "515ce1f34905c9e99c172a70a1b189ef"
+  },
+  "code/calc_symh_storm_events.py": {
+    "mtime": 1798039678.6040828,
+    "seen": 1798113330.2219064,
+    "ast_hash": "7ded6513c5f0f93a409ee948d842b5a9",
+    "semantic_hash": "7ded6513c5f0f93a409ee948d842b5a9"
+  },
+  "code/prep_storm_windows.py": {
+    "mtime": 1798113118.6483798,
+    "seen": 1798113330.2219064,
+    "ast_hash": "f9cbce3bca16961adf86ef3b14c186d8",
+    "semantic_hash": "f9cbce3bca16961adf86ef3b14c186d8"
+  },
+  "tests/test_calc_symh_storm_events.py": {
+    "mtime": 1798113118.6493812,
+    "seen": 1798113330.2219064,
+    "ast_hash": "ab800f27a905be62f1c84b7b48c5c9fc",
+    "semantic_hash": "ab800f27a905be62f1c84b7b48c5c9fc"
+  },
+  "tests/test_prep_storm_windows.py": {
+    "mtime": 1798041679.4357665,
+    "seen": 1798113330.2219064,
+    "ast_hash": "2afb44677204baf0618a65875664da4f",
+    "semantic_hash": "2afb44677204baf0618a65875664da4f"
+  },
+  "docs/lineage/storm_windows.md": {
+    "mtime": 1798041679.704118,
+    "seen": 1798113330.2219064,
+    "ast_hash": "81940693a332161e37daf8c8c72abe97",
+    "semantic_hash": "81940693a332161e37daf8c8c72abe97"
+  },
+  "docs/plans/phase_2_execution_plan.md": {
+    "mtime": 1797951427.9915624,
+    "seen": 1798113330.2219064,
+    "ast_hash": "2e2751691bc03b3f0f1678470036dcf7",
+    "semantic_hash": "2e2751691bc03b3f0f1678470036dcf7"
+  },
+  "docs/sqlite_handoff.md": {
+    "mtime": 1797951427.9905636,
+    "seen": 1798113330.2219064,
+    "ast_hash": "a08ab6c4556c48ad361a008651bbef3b",
+    "semantic_hash": "a08ab6c4556c48ad361a008651bbef3b"
+  },
+  "README.md": {
+    "mtime": 1798113118.6483798,
+    "seen": 1798113330.2219064,
+    "ast_hash": "59272bfc706a6a277d4d02ec94c358c3",
+    "semantic_hash": "59272bfc706a6a277d4d02ec94c358c3"
+  }
+}

@@ -12,7 +12,7 @@
 | Ridge 研究輸出 | `phases/phase5-v2/data/sqlite/storm_r_ridge_v21.sqlite` |
 | 密度比較輸出 | `phases/phase5-v2/data/sqlite/storm_r_ridge_density_v1.sqlite` |
 
-磁場分鐘值另讀 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_2_v2.sqlite`；太陽活動讀 `phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite`；`ap` 原始輸入讀 `phases/phase0/data/raw/geomagnetic/gfz_ap_2023-07-01_2026-06-30.json`。這些來源均不寫入。
+磁場分鐘值另讀 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_2_v2.sqlite`；太陽活動讀 `phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite`；`ap` 原始輸入讀 `phases/phase0/data/raw/geomagnetic/gfz_ap_2023-06-28_2026-06-30.json`，只取 2023-07-01 至 2026-06-30；這段與原先的 `gfz_ap_2023-07-01_2026-06-30.json` 逐格相同（2026-12-24 核對）。這些來源均不寫入。
 
 #### [P5V2.1] Phase 4 V2 事件 R -> 目標快照 [done]
 

@@ -1,0 +1,18 @@
+{
+  "source_sha256": {
+    "code/calc_storm_window.py": "4410bd3882ceffd47ff4e690ee5c7cbb8f0195150a0a487cff608318160a0c36",
+    "code/calc_symh_storm_events.py": "20bf7c7a8281ca61dbe2e2ed070ec122b658d84506051564642276530867d7cb",
+    "code/prep_storm_windows.py": "ac0de8caa89f22ae2b4dd358a34d12f3b8153da925c78d19d8630a2cc2dfc9c5",
+    "docs/lineage/storm_windows.md": "0dfd7a23e71334ae3ed9d6093c4442c8d5ae90d8c5e45c2ece3760d2b274d455",
+    "docs/plans/phase_2_execution_plan.md": "9bb031ce6893639a2018213f471530e69de7dcacc080fedfd188b6c1465d1fbf",
+    "docs/sqlite_handoff.md": "717f935ab0e2cb7aa52ed028c09719a5ac3bb855c0a035cac93f8a96c3c67129",
+    "README.md": "c629585515037dcb09d509761180dd91908a65cec0c247f695697fc227a929aa",
+    "tests/test_calc_symh_storm_events.py": "0a7745c0b23d384243d1fbb7cceac5ab4a6366c0ec1f3a781758b53a77f8e3a1",
+    "tests/test_prep_storm_windows.py": "2cc30e5cd55bd48d64b778cb021a6e14e1665101cab5eca75e63e356224d8e18"
+  },
+  "node_count": 71,
+  "edge_count": 139,
+  "zero_dangling_endpoints": true,
+  "html_json_match": true,
+  "javascript_checked": true
+}

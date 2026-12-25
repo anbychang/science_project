@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def sme_rows(path: Path, day: date):
-    """Input: one raw SME CSV and UTC day. Output: (UTC Unix microseconds, SME nT or None) for each minute."""
+    """Input: one raw SME CSV and UTC day. Output: (UTC Unix microseconds, SME nT or None, station count) per minute."""
     day_start = int(datetime.combine(day, time.min, timezone.utc).timestamp())
     with path.open(newline="", encoding="utf-8") as source:
         reader = csv.DictReader(source)
@@ -27,6 +27,6 @@ def sme_rows(path: Path, day: date):
             if (value == 999999.0) != (stations == 0):
                 raise ValueError(f"Ambiguous SME fill: {path.name}:{minute}")
             time_us = second * 1_000_000
-            yield time_us, None if missing else value
+            yield time_us, None if missing else value, stations
         if row_count != 1440:
             raise ValueError(f"Incomplete SME day: {path.name}")

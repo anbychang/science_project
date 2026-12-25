@@ -29,15 +29,6 @@ class RequiredDaysTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             required_days(date(2024, 3, 1), date(2024, 2, 28))
 
-    def test_existing_manifest_is_not_overwritten(self) -> None:
-        """Input: existing range manifest. Output: refusal before any request."""
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "manifest_dnsapod_20240228_20240301.json"
-            path.write_text("retained", encoding="utf-8")
-            with self.assertRaises(FileExistsError):
-                download_three_year(date(2024, 2, 28), date(2024, 3, 1), Path(folder))
-            self.assertEqual(path.read_text(encoding="utf-8"), "retained")
-
     def test_manifest_records_the_selected_archive(self) -> None:
         """Input: one downloaded day. Output: date range, filename, and checksum."""
         with TemporaryDirectory() as folder:

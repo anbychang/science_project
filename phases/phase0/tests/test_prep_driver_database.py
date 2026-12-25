@@ -51,7 +51,7 @@ def test_build_stores_drivers_with_history(tmp_path):
 
     assert result == {"supermag_sme": 1440, "gfz_ap": 32, "solar_daily": 4}
     with closing(sqlite3.connect(database)) as connection:
-        assert connection.execute("SELECT sme_nt FROM supermag_sme ORDER BY time_us LIMIT 1 OFFSET 5").fetchone() == (None,)
+        assert connection.execute("SELECT sme_nt, sme_station_count FROM supermag_sme ORDER BY time_us LIMIT 2 OFFSET 4").fetchall() == [(104.0, 90), (None, 0)]
         assert connection.execute("SELECT min(time_us) FROM gfz_ap").fetchone()[0] == DAY_START_US - 3 * DAY_US
         kinds = [row[0] for row in connection.execute("SELECT f107_data_type FROM solar_daily ORDER BY time_us")]
         assert kinds == ["OBS", "INT", "OBS", "OBS"]

@@ -1,0 +1,41 @@
+{
+  "ast_tokens": 0,
+  "semantic_tokens": null,
+  "note": "\u8a9e\u610f\u7531\u5c0d\u8a71\u6a21\u578b\u5b8c\u6210\uff0c\u5de5\u5177\u672a\u63d0\u4f9b\u7368\u7acb token \u8a08\u91cf\uff1b\u672a\u547c\u53eb\u984d\u5916\u6a21\u578b API\u3002",
+  "runs": [
+    {
+      "scope": "three-year Graphify refresh",
+      "input_tokens": null,
+      "output_tokens": null,
+      "metering": "host semantic extraction unavailable; AST 0",
+      "files": 27
+    },
+    {
+      "scope": "three-year complete consistency audit documents",
+      "input_tokens": null,
+      "output_tokens": null,
+      "metering": "host semantics unmetered; AST 0",
+      "files": 30
+    },
+    {
+      "scope": "three-year minute environment handoff",
+      "files": 29,
+      "input_tokens": null,
+      "output_tokens": null,
+      "metering": "host semantics unknown; AST 0"
+    },
+    {
+      "scope": "unified minute features",
+      "files": 28,
+      "input_tokens": null,
+      "output_tokens": null,
+      "metering": "AST 0; host semantics unknown"
+    },
+    {
+      "scope": "minute-grid Phase 2 window",
+      "files": 29,
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  ]
+}

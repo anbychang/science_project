@@ -1,0 +1,24 @@
+{
+  "source_sha256": {
+    "code/calc_mean_orbit.py": "b75231b75edf82c46da61b6837f8852cfcc7db43de9c0ae193ecf86e59af10a7",
+    "code/prep_analysis_minutes.py": "62ccf6d653d2a83bb0015efdb9a08d0aacfa8a672e4ef3a58b7f4a30d97f56fc",
+    "code/prep_orbit_mean_10s.py": "850d7dc5a37d380ccc88b51b4ac6d7ea9ded8c26280a562a27302adad30bd29a",
+    "code/prep_orbit_weather_minutes.py": "60de1f77ac504c98bcdbca17fee56a66da1a72f74e8e33fc642851e27b3d9a87",
+    "docs/lineage/analysis_minutes.md": "7e824573c5288968d636400046e107857e661286ed875707855b802c4f0f009b",
+    "docs/lineage/orbit_mean_10s.md": "1b8778409ab013129daedeb2da5f46c7bfd7317623b76ab1e9f0b2e2dfde400a",
+    "docs/plans/phase_1_execution_plan.md": "e9f2af515e7740dfdbd31df0b5a675c7e76e547ffd783e9267252b9fa8b97289",
+    "docs/sqlite_handoff.md": "b8ca2ab18a5b419c37a522ba751e96e40b58a1d8ac0ca8e650ffd9a0776ed012",
+    "README.md": "4847fe13dcb5613f6183510a7b2fd15232a978f9f8d432fc2fe954bc952f5bf5",
+    "reports/analysis_minutes_build_environment.md": "bc2e5a7e099b6f6852c524538b0c36c3b5c8cd367170f3189a705e1a908af744",
+    "reports/analysis_minutes_validation.md": "051249078f475cf6f733f6d55440a0a7e01dfc888cc1df95ce1b016a15cc1e7c",
+    "tests/test_calc_mean_orbit.py": "08bd7790f2e637a16b08c0562f741df79217cee981e51f84f1caa70ad0d75418",
+    "tests/test_prep_analysis_minutes.py": "f44c9ed5ae6ada8084f32007a2befd1b198715298ec456b22d369fc8eea8012d",
+    "tests/test_prep_orbit_mean_10s.py": "618dc51174c3fc2c05c9bd6925fd7c2e045101129948db3aba73654c48cea2a9",
+    "tests/test_prep_orbit_weather_minutes.py": "9606891b6d517db10ca82924e7598420f41a87f0aafe233d81a8a5362561db9a"
+  },
+  "node_count": 199,
+  "edge_count": 461,
+  "zero_dangling_endpoints": true,
+  "html_json_match": true,
+  "javascript_checked": true
+}

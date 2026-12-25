@@ -9,7 +9,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density, sample_drivers
+from phases.phase0.code.calculation.density.calc_msis_density import ap_drivers, calculate_msis_density, sample_drivers
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import msis_weather
 from phases.phase1.code.prep_orbit_mean_10s import RAW, START_US, STOP_US
@@ -21,10 +21,12 @@ DRIVERS = Path("phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite")
 DRIVER_METHOD = "phase0_model_drivers_v1"
 MEAN = Path("phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite")
 OUTPUT = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
-UNIFIED_METHOD = "phase1_unified_paired_minutes_3y_v2"
-PAIRED_FIELDS = ("sme_nt","rho_l2_kg_m3","rho_msis_kg_m3","l2_sample_count","paired_sample_count")
+UNIFIED_METHOD = "phase1_unified_paired_minutes_3y_v2"  # Phase 2-4 check this name.
+AP_FIELDS = ("ap_daily","ap_now","ap_3h","ap_6h","ap_9h","ap_12_to_33h_avg","ap_36_to_57h_avg")
+PAIRED_FIELDS = ("sme_nt","sme_station_count","rho_l2_kg_m3","rho_msis_kg_m3","l2_sample_count","paired_sample_count")
 BOUNDS = (START_US, STOP_US)
 MAX_SAMPLES_PER_MINUTE = 2  # DNSAPOD has one sample every 30 s.
+UNIFIED_FIELDS = (*FIELDS, *AP_FIELDS, *PAIRED_FIELDS)
 
 
 def scope_text(bounds):
@@ -45,7 +47,10 @@ def create_tables(db):
     """Input: new output connection. Output: complete minute environment and metadata tables."""
     db.executescript("""
         CREATE TABLE minute_environment (
-            minute_time_us INTEGER PRIMARY KEY,sme_nt REAL,
+            minute_time_us INTEGER PRIMARY KEY,
+            """ + ",".join(f"{field} REAL" for field in AP_FIELDS) + """,
+            sme_nt REAL,
+            sme_station_count INTEGER NOT NULL,
             rho_l2_kg_m3 REAL,rho_msis_kg_m3 REAL,
             l2_sample_count INTEGER NOT NULL DEFAULT 0,
             paired_sample_count INTEGER NOT NULL DEFAULT 0);
@@ -63,9 +68,19 @@ def check_drivers(db, bounds=BOUNDS):
 
 def insert_sme(db, bounds=BOUNDS):
     """Input: attached Phase 0 drivers, UTC bounds. Output: complete minute clock and SME."""
-    db.execute("""INSERT INTO minute_environment (minute_time_us,sme_nt)
-        SELECT time_us,sme_nt FROM drivers.supermag_sme
+    db.execute("""INSERT INTO minute_environment (minute_time_us,sme_nt,sme_station_count)
+        SELECT time_us,sme_nt,sme_station_count FROM drivers.supermag_sme
         WHERE time_us>=? AND time_us<? ORDER BY time_us""", bounds)
+
+
+def insert_ap(db, ap_slots):
+    """Input: environment table with its clock, GFZ slots. Output: the seven MSIS ap values at each minute."""
+    def values(time_us):
+        drivers = ap_drivers(datetime.fromtimestamp(time_us/1_000_000,timezone.utc),ap_slots)
+        return drivers["ap_values"] if drivers else [None]*len(AP_FIELDS)
+    minutes = [t for (t,) in db.execute("SELECT minute_time_us FROM minute_environment ORDER BY 1")]
+    db.executemany("UPDATE minute_environment SET "+",".join(f"{f}=?" for f in AP_FIELDS)
+                   +" WHERE minute_time_us=?",([*values(t),t] for t in minutes))
 
 
 def load_weather(db):
@@ -136,12 +151,19 @@ def insert_density(db, weather, bounds=BOUNDS):
 def verify_environment(db, table="minute_environment", bounds=BOUNDS):
     """Input: complete environment table, UTC bounds. Output: checked count, clock and density invariants."""
     count = check_clock(db, table, bounds)
-    for row in db.execute(f"SELECT minute_time_us,sme_nt,rho_l2_kg_m3,rho_msis_kg_m3,l2_sample_count,paired_sample_count FROM {table}"):
-        time_us,sme,l2,model,observed,paired = row
+    for row in db.execute(f"SELECT minute_time_us,sme_nt,sme_station_count,rho_l2_kg_m3,rho_msis_kg_m3,l2_sample_count,paired_sample_count FROM {table}"):
+        time_us,sme,stations,l2,model,observed,paired = row
         if time_us%MINUTE_US or not 0<=paired<=observed<=MAX_SAMPLES_PER_MINUTE:
             raise ValueError("Invalid minute sample count or clock.")
         if sme is not None and (not math.isfinite(sme) or sme<0):
             raise ValueError("Invalid SME value.")
+        if stations<0 or (sme is None)!=(stations==0):
+            raise ValueError("Invalid SME station count.")
+    for (time_us,*ap) in db.execute(f"SELECT minute_time_us,{','.join(AP_FIELDS)} FROM {table}"):
+        if any(v is None for v in ap) and any(v is not None for v in ap):
+            raise ValueError("Partial MSIS ap history.")
+        if any(v is not None and (not math.isfinite(v) or v<0) for v in ap):
+            raise ValueError("Invalid MSIS ap value.")
         if paired==0:
             if l2 is not None or model is not None:
                 raise ValueError("Unpaired density must be NULL.")
@@ -153,14 +175,14 @@ def verify_environment(db, table="minute_environment", bounds=BOUNDS):
 
 
 def publish(output, sources, build):
-    """Input: unused path, {alias: SQLite path}, build(db, hashes). Output: build result after rename."""
+    """Input: output path, {alias: SQLite path}, build(db, hashes). Output: build result; output replaced."""
     output = Path(output)
-    if output.exists():
-        raise FileExistsError(output)
     sources = {alias: Path(path) for alias, path in sources.items()}
     for path in sources.values():
         if not path.is_file():
             raise FileNotFoundError(path)
+        if path.resolve() == output.resolve():
+            raise ValueError(f"Output would replace its source: {output}")
     hashes = {alias: sha256_file(path) for alias, path in sources.items()}
     output.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=output.stem+".", suffix=".building", dir=output.parent)
@@ -174,9 +196,7 @@ def publish(output, sources, build):
             db.commit()
         if any(sha256_file(path) != hashes[alias] for alias, path in sources.items()):
             raise ValueError("A source SQLite changed during the build.")
-        if output.exists():
-            raise FileExistsError(output)
-        os.rename(temporary, output)
+        os.replace(temporary, output)
     finally:
         temporary.unlink(missing_ok=True)
     return result
@@ -189,11 +209,14 @@ def build_environment(output, raw=RAW, drivers=DRIVERS, bounds=BOUNDS):
         check_drivers(db, bounds)
         create_tables(db)
         insert_sme(db, bounds)
-        insert_density(db, load_weather(db), bounds)
+        weather = load_weather(db)
+        insert_ap(db, weather["ap_slots"])
+        insert_density(db, weather, bounds)
         counts = verify_environment(db, bounds=bounds)
         metadata = {"method_version":METHOD,"scope_utc":scope_text(bounds),
                     "density_support":"[minute-30s,minute+30s);native_L2_MSIS_pairs",
-                    "weather":"existing_completed_Ap_slot_previous_daily_Ap;centered_F107A;missing_history_not_filled"}
+                    "weather":"existing_completed_Ap_slot_previous_daily_Ap;centered_F107A;missing_history_not_filled",
+                    "ap_columns":"MSIS_ap_inputs_at_minute_start"}
         metadata.update({name+"_sha256":value for name,value in hashes.items()})
         db.executemany("INSERT INTO environment_metadata VALUES (?,?)",metadata.items())
         return counts
@@ -202,7 +225,7 @@ def build_environment(output, raw=RAW, drivers=DRIVERS, bounds=BOUNDS):
 
 def unified_query():
     """Input: attached base/environment SQLite. Output: one value per unified minute field."""
-    fields=[f"b.{field}" for field in FIELDS]+[f"e.{field}" for field in PAIRED_FIELDS]
+    fields=[f"b.{field}" for field in FIELDS]+[f"e.{field}" for field in (*AP_FIELDS,*PAIRED_FIELDS)]
     return ("SELECT "+",".join(fields)+f" FROM base.{BASE_TABLE} b "
             "JOIN environment.minute_environment e USING(minute_time_us)")
 
@@ -214,9 +237,9 @@ def build_features(output, base, environment, bounds=BOUNDS):
         if metadata.get("method_version")!=METHOD:
             raise ValueError("Unsupported paired minute source.")
         columns=[]
-        for field in (*FIELDS,*PAIRED_FIELDS):
+        for field in UNIFIED_FIELDS:
             kind=("TEXT" if field.endswith('_frame') else "INTEGER"
-                  if field in ['minute_time_us','usable','l2_sample_count','paired_sample_count'] else "REAL")
+                  if field in ['minute_time_us','usable','sme_station_count','l2_sample_count','paired_sample_count'] else "REAL")
             columns.append(field+" "+kind+(" PRIMARY KEY" if field=='minute_time_us' else ""))
         db.execute("CREATE TABLE swarm_a_minute_features ("+",".join(columns)+")")
         db.execute("INSERT INTO swarm_a_minute_features "+unified_query()+" ORDER BY b.minute_time_us")
@@ -239,13 +262,11 @@ def build_features(output, base, environment, bounds=BOUNDS):
 
 
 def main():
-    """Input: new output and optional verified paired cache. Output: unified three-year feature SQLite."""
+    """Input: output and optional verified paired cache. Output: unified three-year feature SQLite."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=OUTPUT)
     parser.add_argument("--environment",type=Path,help="Reuse an existing paired minute cache.")
     args=parser.parse_args()
-    if args.output.exists():
-        raise FileExistsError(args.output)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".phase1_minutes_", dir=args.output.parent) as folder:
         base = Path(folder) / "orbit_weather.sqlite"

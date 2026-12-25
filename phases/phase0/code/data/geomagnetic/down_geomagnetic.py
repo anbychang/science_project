@@ -98,15 +98,6 @@ def download_geomagnetic(first_day, last_day, data_folder=DEFAULT_DATA_FOLDER):
             }
         )
 
-        if file_path.exists():
-            try:
-                _check_download_coverage(file_path, first_day, last_day)
-            except ValueError:
-                pass
-            else:
-                downloaded_paths[name] = file_path
-                continue
-
         temporary_path = file_path.with_suffix(".download")
         try:
             urlretrieve(f"{WDC_DATA_URL}?{query}", temporary_path)

@@ -23,13 +23,13 @@ SOURCES = (prep.RAW, prep.DRIVERS, prep.MEAN, prep.OUTPUT)
 @unittest.skipUnless(os.environ.get("PHASE1_REAL_DATA") == "1" and all(p.is_file() for p in SOURCES),
                      "set PHASE1_REAL_DATA=1 and keep the local SQLite files")
 class RealDataRegressionTest(unittest.TestCase):
-    """Input: one rebuilt UTC day at a time. Output: all 51 columns equal to the formal table."""
+    """Input: one rebuilt UTC day at a time. Output: all 52 columns equal to the v2 minute table."""
 
     def test_rebuilt_days_match_formal_minutes(self):
         """Input: four days, including the first and last. Output: no differing rows.
         A day's first minute also takes samples from 30 s before the day, so its density is skipped."""
-        fields = (*prep.FIELDS, *prep.PAIRED_FIELDS)
-        paired = set(prep.PAIRED_FIELDS) - {"sme_nt"}
+        fields = prep.UNIFIED_FIELDS
+        paired = set(prep.PAIRED_FIELDS) - {"sme_nt", "sme_station_count"}
         for name, start in DAYS_US.items():
             bounds = (start, start + prep.DAY_US)
             with self.subTest(day=name), tempfile.TemporaryDirectory() as folder:

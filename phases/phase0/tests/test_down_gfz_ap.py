@@ -6,7 +6,7 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from phases.phase0.code.data.write_new_raw_file import write_new
+from phases.phase0.code.data.write_raw_file import write_file
 from phases.phase0.code.data.geomagnetic.down_gfz_ap import validate_ap
 
 
@@ -50,16 +50,14 @@ class GfzApDownloadTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "definitive"):
             validate_ap(json.dumps(data).encode(), date(2023, 7, 1), date(2023, 7, 1))
 
-    def test_preserves_existing_partial_file(self):
-        """Input: occupied partial path. Output: no overwrite or deletion."""
+    def test_replaces_old_file_and_leaves_no_temporary(self):
+        """Input: an older file at the target. Output: the new bytes and no temporary file."""
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "ap.json"
-            partial = Path(folder) / "ap.json.part"
-            partial.write_bytes(b"existing")
-            with self.assertRaises(FileExistsError):
-                write_new(target, b"new")
-            self.assertEqual(partial.read_bytes(), b"existing")
-            self.assertFalse(target.exists())
+            target.write_bytes(b"old")
+            write_file(target, b"new")
+            self.assertEqual(target.read_bytes(), b"new")
+            self.assertEqual([p.name for p in Path(folder).iterdir()], ["ap.json"])
 
 
 if __name__ == "__main__":

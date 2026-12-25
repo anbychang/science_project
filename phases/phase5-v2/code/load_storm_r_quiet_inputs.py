@@ -12,7 +12,7 @@ from phases.phase0.code.data.geomagnetic.down_gfz_ap import validate_ap
 from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
 
 
-AP_SOURCE = Path("phases/phase0/data/raw/geomagnetic/gfz_ap_2023-07-01_2026-06-30.json")
+AP_SOURCE = Path("phases/phase0/data/raw/geomagnetic/gfz_ap_2023-06-28_2026-06-30.json")
 SOURCE = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_2_v2.sqlite")
 FIRST_DAY = date(2023, 7, 1)
 LAST_DAY = date(2026, 6, 30)
@@ -29,12 +29,18 @@ WARMUP_MINUTES = 3 * 1440
 
 
 def read_ap_minutes(path: Path) -> tuple[np.ndarray, datetime]:
-    """Input: definitive GFZ JSON. Output: [one ap per minute], first UTC time."""
+    """Input: definitive GFZ JSON covering [FIRST_DAY, LAST_DAY]. Output: [one ap per minute], first UTC time.
+    The file may start earlier; only the slots from FIRST_DAY to LAST_DAY are used."""
     payload = path.read_bytes()
-    validate_ap(payload, FIRST_DAY, LAST_DAY)
     source = json.loads(payload)
-    first_time = datetime.fromisoformat(source["datetime"][0].replace("Z", "+00:00"))
-    values = np.asarray(source["ap"], dtype=float)
+    file_days = [datetime.fromisoformat(source["datetime"][i].replace("Z", "+00:00")).date() for i in (0, -1)]
+    validate_ap(payload, *file_days)
+    start = (FIRST_DAY - file_days[0]).days * 8
+    stop = start + ((LAST_DAY - FIRST_DAY).days + 1) * 8
+    if start < 0 or stop > len(source["ap"]):
+        raise ValueError("GFZ ap file does not cover the Phase 5 V2 days.")
+    first_time = datetime.fromisoformat(source["datetime"][start].replace("Z", "+00:00"))
+    values = np.asarray(source["ap"][start:stop], dtype=float)
     return np.repeat(values, MINUTES_PER_AP_SLOT), first_time
 
 

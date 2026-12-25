@@ -4,7 +4,7 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
-from phases.phase0.code.data.write_new_raw_file import write_new
+from phases.phase0.code.data.write_raw_file import write_file
 from phases.phase0.code.data.density.down_dnsapod_source import (
     OUTPUT_FOLDER,
     download_source_file,
@@ -32,8 +32,6 @@ def download_three_year(first_day: date, last_day: date, output_folder: Path) ->
     """Input: UTC day bounds and raw folder. Output: verified ZIPs and new manifest."""
     output_folder = Path(output_folder)
     manifest_path = output_folder / f"manifest_dnsapod_{first_day:%Y%m%d}_{last_day:%Y%m%d}.json"
-    if manifest_path.exists():
-        raise FileExistsError(manifest_path)
 
     days = required_days(first_day, last_day)
     source_files = select_source_files(list_pod_source_files(), days)
@@ -55,7 +53,7 @@ def download_three_year(first_day: date, last_day: date, output_folder: Path) ->
         "last_day_utc": last_day.isoformat(),
         "files": records,
     }
-    write_new(manifest_path, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
+    write_file(manifest_path, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
     return manifest_path
 
 

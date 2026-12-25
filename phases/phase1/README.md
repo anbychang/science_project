@@ -18,6 +18,7 @@ Phase 0 原始庫 + Phase 0 驅動庫（SME／GFZ ap／F10.7）
 | 原始輸入與輸出範例 | [分鐘血緣](docs/lineage/analysis_minutes.md)、[mean 血緣](docs/lineage/orbit_mean_10s.md) |
 | 驗證與重建環境 | [分鐘表驗證](reports/analysis_minutes_validation.md)、[驗收環境](reports/analysis_minutes_build_environment.md) |
 | 與理想狀態的差距 | [缺值、可信度、誤差與使用限制](reports/minute_table_against_ideal.md) |
+| Phase 0–1 完整審查 | [來源、平均根數、下游用途與待處理](reports/phase0_1_audit.md) |
 | 程式與文件關係 | [Graphify](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |
 
 ## 三年正式交付
@@ -40,7 +41,7 @@ Phase 0 原始庫 + Phase 0 驅動庫（SME／GFZ ap／F10.7）
 .\.orekitvenv\Scripts\python.exe -B -m phases.phase1.code.prep_analysis_minutes --output NEW_MINUTES.sqlite
 ```
 
-正式入口 `prep_analysis_minutes.py` 會呼叫 `prep_orbit_weather_minutes.py`，在暫存目錄準備軌道和天氣分鐘，再和配對密度合併。只發布一份分鐘庫。暫存資料在結束後移除，已有檔案拒絕覆寫。
+正式入口 `prep_analysis_minutes.py` 會呼叫 `prep_orbit_weather_minutes.py`，在暫存目錄準備軌道和天氣分鐘，再和配對密度合併。只發布一份分鐘庫。暫存資料在結束後移除。新檔驗證通過後取代同名舊檔；輸出不可指到自己的輸入。
 
 十秒 mean 位於 `data/sqlite/swarm_a_mean_features_2023_2026.sqlite`，是 Phase 1 重建分鐘表的內部輸入。Phase 2 和 Phase 3 只讀正式分鐘庫。需要重建 mean 時，輸出到尚不存在的新檔，驗證後再由 Anby 決定是否替換：
 

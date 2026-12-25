@@ -4,6 +4,12 @@
 
 本檔依日期保留當時的決定與證據。舊段落中的路徑、檔名與待辦是當時狀態，不作現行操作指引；目前入口見 [README.md](README.md) 與 [CATALOG.md](CATALOG.md)。
 
+## 2026-12-24：Phase 0–1 完整審查
+
+Anby 要求把 Phase 0–1 的疑點全部查清楚，並決定資料只留一版、重建同名覆蓋（已寫入 AGENTS.md）。結果見[審查報告](phases/phase1/reports/phase0_1_audit.md)。
+
+主要結果：POD、DNSAPOD、SME 與 AE 的時間對齊都正確；三年沒有升軌。分鐘表的 Ap 7 欄與 MSIS 輸入每分鐘都不一致，程式已改正。平均半長軸有約 60 m 的短週期殘差，軌道平均後約 6 m。GFZ ap 已補前 3 天。SME 等 Anby 下載，之後重建驅動庫、分鐘表與 Phase 2–4。
+
 ## 2026-12-24：Phase 1 分鐘表與理想狀態的差距
 
 Anby 定義理想狀態：每個時間點都有資料、可信、沒有誤差、可以直接用、資料完整。依此逐欄量測正式分鐘表，寫成[差距報告](phases/phase1/reports/minute_table_against_ideal.md)。

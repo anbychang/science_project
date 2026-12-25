@@ -1,0 +1,13 @@
+{
+  "included_files": [
+    "../phase3-trial/README.md",
+    "README.md",
+    "code/calc_sme_filter_and_orbit_average.py",
+    "code/prep_storm_minute_density.py",
+    "docs/lineage/storm_minute_density.md",
+    "tests/test_calc_sme_filter_and_orbit_average.py",
+    "tests/test_prep_storm_minute_density.py"
+  ],
+  "directed": true,
+  "scope": "Phase 3 正式鏈"
+}

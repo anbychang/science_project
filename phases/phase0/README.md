@@ -1,6 +1,6 @@
 # Phase 0：固定資料與 Phase 1 對接
 
-狀態：[done]。Phase 0 的資料、schema、來源篩選與共用計算介面已固定；後續變更須由 Anby 明確要求另立版本。2026-12-24 依 Anby 要求新增驅動庫；原始四表庫未改。
+狀態：[done]。Phase 0 的資料、schema、來源篩選與共用計算介面已固定；後續變更須由 Anby 明確要求；變更後用同一檔名重建並取代舊檔。2026-12-24 依 Anby 要求新增驅動庫；原始四表庫未改。
 
 ```text
 POD SP3 ZIP + manifest       -> swarm_a_states
@@ -69,7 +69,7 @@ Phase 1 與 Phase 3 使用 `calc_msis_density.py` 計算模型密度。完整模
 | SYM-H、AE | `data/raw/geomagnetic/manifest_geomagnetic.json`（各 12 檔） | 2026-12-24 依本機檔案補做，不是下載時記錄 |
 | DNSAPOD | `data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json`（1,096 檔） | 下載時記錄 |
 
-補做清單的命令如下。清單已存在時拒絕執行：
+補做清單的命令如下。清單已存在時用目前的檔案重新產生：
 
 ```powershell
 python -B -m phases.phase0.code.data.database.source_manifest FOLDER MANIFEST_NAME "PATTERN"

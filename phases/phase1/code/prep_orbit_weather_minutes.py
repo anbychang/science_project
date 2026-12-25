@@ -14,14 +14,13 @@ WEATHER_SLOT_US = 10_800_000_000
 DAY_US = 86_400_000_000
 POD_FIELDS = ("pod_frame", "x_m", "y_m", "z_m", "vx_m_s", "vy_m_s", "vz_m_s",
               "mean_frame", *MEAN_FIELDS, "u_rad", "usable")
-WEATHER_FIELDS = ("f107_sfu", "f107a_sfu", "f107a_last81_sfu", "ap_daily",
-                  "ap_now", "ap_3h", "ap_6h", "ap_9h", "ap_12_to_33h_avg",
-                  "ap_36_to_57h_avg")
+# Ap comes later from the MSIS driver rule, so the table and the model use the same values.
+WEATHER_FIELDS = ("f107_sfu", "f107a_sfu", "f107a_last81_sfu")
 FIELDS = ("minute_time_us", *POD_FIELDS, "sym_h_nt", "ae_nt", *WEATHER_FIELDS)
 
 
 def create_table(output):
-    """Input: output SQLite connection. Output: empty 46-column orbit and weather table."""
+    """Input: output SQLite connection. Output: empty 39-column orbit and weather table."""
     pod_types = ", ".join(
         f"{field} {'TEXT' if field.endswith('_frame') else 'INTEGER' if field == 'usable' else 'REAL'}"
         for field in POD_FIELDS
@@ -127,8 +126,8 @@ def build_minute_features(mean_path, raw_path, target_path, bounds):
     for source in (mean_path, raw_path):
         if not source.is_file():
             raise FileNotFoundError(source)
-    if target_path.exists():
-        raise FileExistsError(target_path)
+    if target_path.resolve() in (mean_path.resolve(), raw_path.resolve()):
+        raise ValueError(f"Output would replace its source: {target_path}")
     target_path.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=target_path.name + ".", suffix=".building", dir=target_path.parent)
     os.close(handle)
@@ -143,9 +142,7 @@ def build_minute_features(mean_path, raw_path, target_path, bounds):
             count = insert_minutes(output, bounds)
             validate_minute_pair(output, bounds)
             output.commit()
-        if target_path.exists():
-            raise FileExistsError(target_path)
-        os.rename(temporary, target_path)
+        os.replace(temporary, target_path)
     finally:
         temporary.unlink(missing_ok=True)
     return count

@@ -1,0 +1,12 @@
+{
+  "source_sha256": {
+    "README.md": "56d62884dadc70fc566e5cc82a9376262fee02411008349cf4282e72e52189a6",
+    "code/prep_minute_density.py": "00e61996cd2d65f3c046360c507afad5d51403cb043f50c297a06ae2e68495c6",
+    "docs/lineage/minute_density_fit.md": "d75a076496939946a4d39ef0035b0ebc77ceae7d10ae44c4e993b3a815045569",
+    "tests/test_prep_minute_density.py": "7b0cbfba20aeb3a6ee1bab8e4aafeedc8bcb2b3f58b58731b8bc90b32ddb638a"
+  },
+  "node_count": 47,
+  "edge_count": 71,
+  "zero_dangling_endpoints": true,
+  "html_json_match": true
+}

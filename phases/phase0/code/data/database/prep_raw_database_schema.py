@@ -66,7 +66,8 @@ def create_driver_tables(connection):
     Output: model-driver source tables exist"""
     connection.executescript(
         """
-        CREATE TABLE IF NOT EXISTS supermag_sme (time_us INTEGER PRIMARY KEY, sme_nt REAL);
+        CREATE TABLE IF NOT EXISTS supermag_sme (
+            time_us INTEGER PRIMARY KEY, sme_nt REAL, sme_station_count INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS gfz_ap (time_us INTEGER PRIMARY KEY, ap REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS solar_daily (
             time_us INTEGER PRIMARY KEY, f107_obs_sfu REAL NOT NULL,

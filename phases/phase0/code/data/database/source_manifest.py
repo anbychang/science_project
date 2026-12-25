@@ -15,8 +15,6 @@ def write_inventory_manifest(folder, patterns, manifest_name):
     Files are listed in sorted name order, which is the order a build reads them."""
     folder = Path(folder)
     manifest_path = folder / manifest_name
-    if manifest_path.exists():
-        raise FileExistsError(manifest_path)
     names = sorted({path.name for pattern in patterns for path in folder.glob(pattern)})
     if not names:
         raise ValueError(f"No files match {patterns} in {folder}.")
@@ -25,7 +23,7 @@ def write_inventory_manifest(folder, patterns, manifest_name):
         "note": INVENTORY_NOTE,
         "files": [{"name": name, "sha256": sha256_file(folder / name)} for name in names],
     }
-    with manifest_path.open("x", encoding="utf-8") as output:
+    with manifest_path.open("w", encoding="utf-8") as output:
         json.dump(manifest, output, indent=2)
         output.write("\n")
     return manifest_path

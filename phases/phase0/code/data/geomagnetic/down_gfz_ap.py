@@ -9,11 +9,11 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from phases.phase0.code.data.write_new_raw_file import write_new
+from phases.phase0.code.data.write_raw_file import write_file
 
 
 API_URL = "https://kp.gfz.de/app/json/"
-DEFAULT_DATES = (date(2023, 7, 1), date(2026, 6, 30))
+DEFAULT_DATES = (date(2023, 6, 28), date(2026, 6, 30))  # MSIS needs 57 h of ap history.
 DEFAULT_OUTPUT_FOLDER = Path("phases/phase0/data/raw/geomagnetic")
 SLOT_DURATION = timedelta(hours=3)
 
@@ -58,8 +58,6 @@ def download_ap(first_day: date, last_day: date, output_folder: Path) -> Path:
     stem = f"gfz_ap_{first_day.isoformat()}_{last_day.isoformat()}"
     raw_path = output_folder / f"{stem}.json"
     manifest_path = output_folder / f"{stem}.manifest.json"
-    if raw_path.exists() or manifest_path.exists():
-        raise FileExistsError(f"GFZ ap output already exists: {stem}")
 
     url = api_url(first_day, last_day)
     with urlopen(url, timeout=60) as response:
@@ -77,8 +75,8 @@ def download_ap(first_day: date, last_day: date, output_folder: Path) -> Path:
         "status": "def",
     }
     output_folder.mkdir(parents=True, exist_ok=True)
-    write_new(raw_path, payload)
-    write_new(manifest_path, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
+    write_file(raw_path, payload)
+    write_file(manifest_path, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
     return manifest_path
 
 

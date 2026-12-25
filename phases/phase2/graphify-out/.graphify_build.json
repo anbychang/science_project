@@ -1,0 +1,15 @@
+{
+  "included_files": [
+    "README.md",
+    "code/calc_storm_window.py",
+    "code/calc_symh_storm_events.py",
+    "code/prep_storm_windows.py",
+    "docs/lineage/storm_windows.md",
+    "docs/plans/phase_2_execution_plan.md",
+    "docs/sqlite_handoff.md",
+    "tests/test_calc_symh_storm_events.py",
+    "tests/test_prep_storm_windows.py"
+  ],
+  "directed": true,
+  "scope": "Phase 2 正式鏈"
+}

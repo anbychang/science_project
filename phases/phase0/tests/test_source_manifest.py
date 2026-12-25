@@ -32,15 +32,14 @@ class SourceManifestTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "differs from its manifest"):
                 manifest_files(manifest)
 
-    def test_existing_manifest_is_not_replaced(self):
-        """Input: manifest name already used. Output: FileExistsError, old manifest kept."""
+    def test_existing_manifest_is_replaced(self):
+        """Input: manifest name already used. Output: a new manifest of the current files."""
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "A.ZIP").write_bytes(b"data")
             existing = Path(folder) / "manifest.json"
             existing.write_text("old", encoding="utf-8")
-            with self.assertRaises(FileExistsError):
-                write_inventory_manifest(folder, ["*.ZIP"], "manifest.json")
-            self.assertEqual(existing.read_text(encoding="utf-8"), "old")
+            write_inventory_manifest(folder, ["*.ZIP"], "manifest.json")
+            self.assertEqual([p.name for p in manifest_files(existing)], ["A.ZIP"])
 
 
 if __name__ == "__main__":

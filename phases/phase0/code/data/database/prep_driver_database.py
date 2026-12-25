@@ -16,7 +16,7 @@ from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import load_gf
 
 DATABASE = Path("phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite")
 SME_MANIFEST = Path("phases/phase0/data/raw/sme/manifest_sme.json")
-GFZ_AP = Path("phases/phase0/data/raw/geomagnetic/gfz_ap_2023-07-01_2026-06-30.json")
+GFZ_AP = Path("phases/phase0/data/raw/geomagnetic/gfz_ap_2023-06-28_2026-06-30.json")
 SOLAR = Path("phases/phase0/data/raw/space_weather/SW-All.csv")
 DAY_US = 86_400_000_000
 HISTORY_US = 3 * DAY_US  # Ap history and prior-day F10.7 come before the scope start.
@@ -57,8 +57,6 @@ def write_driver_database(database_path=DATABASE, sme_manifest=SME_MANIFEST, gfz
     database_path, (start_us, stop_us) = Path(database_path), time_range
     if start_us >= stop_us or start_us % DAY_US or stop_us % DAY_US:
         raise ValueError("Time range must be whole UTC days with start < stop.")
-    if database_path.exists():
-        raise FileExistsError(database_path)
     sources = {"sme_manifest": Path(sme_manifest), "gfz_ap": Path(gfz_ap), "solar": Path(solar)}
     hashes = {name: sha256_file(path) for name, path in sources.items()}
     tables = driver_rows(*sources.values(), start_us, stop_us)

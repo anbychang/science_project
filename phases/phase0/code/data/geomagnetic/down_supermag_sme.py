@@ -87,8 +87,6 @@ def write_day(path: Path, rows: list[tuple[object, object, object]]) -> None:
 def download_day(day: date, user_id: str, output_folder: Path) -> dict:
     """Input: UTC day, SuperMAG user ID, output folder. Output: daily file provenance."""
     path = output_folder / f"SME_{day:%Y%m%d}.csv"
-    if path.exists():
-        return {"file_name": path.name, "row_count": row_count(path), "downloaded_at_utc": None}
 
     for attempt in range(MAX_ATTEMPTS):
         try:
@@ -131,8 +129,6 @@ def sha256_file(path: Path) -> str:
 def write_manifest(records: list[dict], output_folder: Path) -> Path:
     """Input: daily provenance records and raw folder. Output: immutable JSON manifest."""
     manifest_path = output_folder / MANIFEST_NAME
-    if manifest_path.exists():
-        raise FileExistsError(f"SME manifest already exists: {manifest_path}")
     files = []
     for record in records:
         path = output_folder / record["file_name"]
@@ -168,9 +164,6 @@ def download_range(date_range: tuple[date, date], user_id: str, output_folder: P
     if not user_id.strip():
         raise ValueError("Set SUPERMAG_USER_ID before downloading SME.")
     output_folder = Path(output_folder)
-    manifest_path = output_folder / MANIFEST_NAME
-    if manifest_path.exists():
-        raise FileExistsError(f"SME manifest already exists: {manifest_path}")
     output_folder.mkdir(parents=True, exist_ok=True)
     records = []
     day = first_day

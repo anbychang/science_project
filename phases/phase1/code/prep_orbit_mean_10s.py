@@ -116,13 +116,13 @@ def write_mean_rows(output, rows):
 
 
 def build_mean_features(raw_path, target_path, bounds):
-    """Input: Phase 0 SQLite, new output, [start_us, stop_us). Output: {mean_rows, unusable_rows}."""
+    """Input: Phase 0 SQLite, output, [start_us, stop_us). Output: {mean_rows, unusable_rows}; output replaced."""
     raw_path = Path(raw_path)
     target_path = Path(target_path)
     if not raw_path.is_file():
         raise FileNotFoundError(raw_path)
-    if target_path.exists():
-        raise FileExistsError(target_path)
+    if target_path.resolve() == raw_path.resolve():
+        raise ValueError(f"Output would replace its source: {target_path}")
     target_path.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=target_path.name + ".", suffix=".building", dir=target_path.parent)
     os.close(handle)
@@ -141,9 +141,7 @@ def build_mean_features(raw_path, target_path, bounds):
                 raise ValueError(f"Incomplete mean features: {counts['mean_rows']}/{expected}")
             if output.execute("PRAGMA main.quick_check").fetchone()[0] != "ok":
                 raise ValueError("Mean features failed SQLite quick_check.")
-        if target_path.exists():
-            raise FileExistsError(target_path)
-        os.rename(temporary, target_path)
+        os.replace(temporary, target_path)
     finally:
         temporary.unlink(missing_ok=True)
     return counts
@@ -154,8 +152,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     output = parser.parse_args().output
-    if output.exists():
-        raise FileExistsError(output)
     print(build_mean_features(RAW, output, (START_US, STOP_US)))
 
 

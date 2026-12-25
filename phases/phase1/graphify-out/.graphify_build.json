@@ -1,0 +1,21 @@
+{
+  "included_files": [
+    "README.md",
+    "code/calc_mean_orbit.py",
+    "code/prep_analysis_minutes.py",
+    "code/prep_orbit_mean_10s.py",
+    "code/prep_orbit_weather_minutes.py",
+    "docs/lineage/analysis_minutes.md",
+    "docs/lineage/orbit_mean_10s.md",
+    "docs/plans/phase_1_execution_plan.md",
+    "docs/sqlite_handoff.md",
+    "reports/analysis_minutes_build_environment.md",
+    "reports/analysis_minutes_validation.md",
+    "tests/test_calc_mean_orbit.py",
+    "tests/test_prep_analysis_minutes.py",
+    "tests/test_prep_orbit_mean_10s.py",
+    "tests/test_prep_orbit_weather_minutes.py"
+  ],
+  "directed": true,
+  "scope": "Phase 1 正式鏈"
+}

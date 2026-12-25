@@ -39,8 +39,6 @@ def write_sqlite_database(
     database_path = Path(database_path)
     if time_range is not None and (len(time_range) != 2 or time_range[0] >= time_range[1]):
         raise ValueError("Time range must be [start_us, stop_us) with start < stop.")
-    if database_path.exists():
-        raise ValueError(f"Raw database already exists: {database_path}")
     database_path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(
         prefix=database_path.name + ".",
@@ -57,8 +55,6 @@ def write_sqlite_database(
             ae_rows = write_ae(connection, geomagnetic_manifest, time_range)
             density_rows = write_density_files(connection, density_manifest, time_range)
             pod_files, state_rows = write_pod_files(connection, pod_manifest, time_range)
-        if database_path.exists():
-            raise ValueError(f"Raw database already exists: {database_path}")
         replace(temporary_path, database_path)
     finally:
         temporary_path.unlink(missing_ok=True)

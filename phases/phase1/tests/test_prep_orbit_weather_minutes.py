@@ -71,7 +71,7 @@ class MinuteFeaturesTest(unittest.TestCase):
                 rows = list(db.execute(f"SELECT minute_time_us, x_m, usable, sym_h_nt, "
                                        f"f107_sfu FROM {TABLE} ORDER BY minute_time_us"))
             self.assertEqual(count, 2)
-            self.assertEqual(len(columns), 46)
+            self.assertEqual(len(columns), 39)
             self.assertFalse({"pod_time_us", "weather_time_us", "latitude_deg", "rho_l2_kg_m3"} & columns)
             self.assertEqual(rows, [(0, 15, 1, -10, 100),
                                     (60_000_000, 62, 0, None, 100)])
@@ -117,13 +117,13 @@ class MinuteFeaturesTest(unittest.TestCase):
                 self.assertFalse(list(Path(folder).glob("*.building")))
 
     def test_existing_output_is_refused(self):
-        """Input: output is an existing file such as raw or mean. Output: rejection, file unchanged."""
+        """Input: output is a source file, raw or mean. Output: rejection, file unchanged."""
         with tempfile.TemporaryDirectory() as folder:
             mean, raw = create_sources(folder, [(10_000_000, 1, 1)])
             for target in (mean, raw):
                 with self.subTest(target=target):
                     before = target.read_bytes()
-                    with self.assertRaises(FileExistsError):
+                    with self.assertRaisesRegex(ValueError, "replace its source"):
                         build_minute_features(mean, raw, target, (0, 60_000_000))
                     self.assertEqual(target.read_bytes(), before)
 
