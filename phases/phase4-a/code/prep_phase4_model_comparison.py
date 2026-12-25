@@ -13,11 +13,11 @@ import numpy as np
 
 
 PHASE3 = Path(
-    "phases/phase4/data/sqlite/"
+    "phases/phase4-a/data/sqlite/"
     "swarm_a_phase3_prediction_tau465_exploratory.sqlite"
 )
-PHASE4 = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
-FIGURE = Path("phases/phase4/figures/phase4_model_comparison_25storm.png")
+PHASE4 = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
+FIGURE = Path("phases/phase4-a/figures/phase4_model_comparison_25storm.png")
 EXPECTED_STORM_COUNT = 25
 EXPECTED_MINUTE_COUNT = 214_907
 MICROSECONDS_PER_DAY = 86_400_000_000

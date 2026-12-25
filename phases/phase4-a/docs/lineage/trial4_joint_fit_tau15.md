@@ -6,9 +6,9 @@
 
 狀態：[working]。Phase 4 是獨立的描述性擬合輸出，不會更新已凍結的 Phase 2 或 Phase 3。它讀取本目錄唯讀保存的 Phase 3 相位密度與 tau-grid 快照，以及 Phase 2 P2.6 事件／SME 來源，將自己的結果寫入：
 
-- `phases/phase4/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite`
-- `phases/phase4/data/sqlite/swarm_a_phase4_snapshot_audit_v1.sqlite`
-- `phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite`
+- `phases/phase4-a/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite`
+- `phases/phase4-a/data/sqlite/swarm_a_phase4_a_snapshot_audit.sqlite`
+- `phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite`
 
 此庫的 `trial4_joint_fit_minute` 以 `{storm_id, time_us}` 為 key，`trial4_25storm_overview` 以 `storm_id` 為 key；兩表都保存 `algorithm_version`。`time_us` 是 UTC 分鐘錨點；密度與 $H_\tau$ 都是以該分鐘為中心的 $u\pm\pi$ 相位平均，不是獨立原生觀測或即時 Forecast。
 
@@ -57,7 +57,7 @@ phase3_25storm_overview (derived；Phase 4 保存的 Phase 3 唯讀快照；欄�
 ```
 
 ```text
-trial4_joint_fit_models (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄位節錄)
+trial4_joint_fit_models (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位節錄)
 [
   {
     model: D_free_r_tau,
@@ -68,7 +68,7 @@ trial4_joint_fit_models (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄
   ...
 ]
 
-trial4_joint_fit_events (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄位節錄)
+trial4_joint_fit_events (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位節錄)
 [
   {
     model: D_free_r_tau,
@@ -97,7 +97,7 @@ rho_trial4_joint = rho_MSIS,q,phase * R_fit * exp(G * H_tau)。
 ```
 
 ```text
-trial4_joint_fit_events (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄位節錄)
+trial4_joint_fit_events (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位節錄)
 [
   {
     storm_id: S20240511T0214,
@@ -178,7 +178,7 @@ trial4_joint_fit_minute (derived；欄位節錄)
 ```
 
 ```text
-trial4_25storm_overview (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄位節錄)
+trial4_25storm_overview (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位節錄)
 [
   {
     storm_id: S20240511T0214,
@@ -190,7 +190,7 @@ trial4_25storm_overview (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄
   ...
 ]
 
-phases/phase4/figures/trial4_joint_fit_tau15_25storm_overview.png (figure)
+phases/phase4-a/figures/trial4_joint_fit_tau15_25storm_overview.png (figure)
 ```
 
 圖是訓練資料的回溯檢查。中心相位平均的窗口重疊，而且會用錨點之後的資料；因此圖不能當成即時預報或獨立 25 場外測證據。
@@ -219,7 +219,7 @@ phase3_prediction_minute (derived；Phase 4 保存的 Phase 3 唯讀快照；欄
 ```
 
 ```text
-trial4_25storm_residual_screen (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄位節錄)
+trial4_25storm_residual_screen (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位節錄)
 [
   {
     storm_id: S20240511T0214,
@@ -257,7 +257,7 @@ phase3_prediction_minute (derived；Phase 4 保存的 Phase 3 唯讀快照；欄
   ...
 ]
 
-trial4_joint_fit_minute (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄位節錄)
+trial4_joint_fit_minute (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位節錄)
 [
   {
     storm_id: S20240511T0214,
@@ -269,7 +269,7 @@ trial4_joint_fit_minute (derived；`swarm_a_trial4_joint_fit_tau15.sqlite`；欄
 ```
 
 ```text
-phases/phase4/figures/phase4_model_comparison_25storm.png (figure)
+phases/phase4-a/figures/phase4_model_comparison_25storm.png (figure)
 
 25 event panels; each panel shows L2 observation, M0 full-MSIS, Phase 3 M1, and Phase 4 D-model.
 ```

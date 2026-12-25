@@ -1,17 +1,17 @@
-# Phase 4 v2 共同 tau 資料血緣
+# Phase 4 B 共同 tau 資料血緣
 
-符號對照：本文件擬合的局部 $R_k$ 在跨 Phase 文件記為 $R_{\mathrm{P4},k}$；它是 V2 的逐場倍率，不是 V1 的 $R_{\mathrm{P41},k}$。SQLite `r_fit` 欄名不變。
+符號對照：本文件擬合的局部 $R_k$ 在跨 Phase 文件記為 $R_{\mathrm{P4},k}$；它是 Phase 4 B 的逐場倍率，不是 Phase 4 A 的 $R_{\mathrm{P41},k}$。SQLite `r_fit` 欄名不變。
 
-狀態：[done]。V2 直接讀凍結的 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` 與 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite`，另寫本目錄的三個衍生 SQLite：`data/sqlite/shared_tau_grid_v1.sqlite`、`data/sqlite/shared_tau_fine_v1.sqlite`、`data/sqlite/swarm_a_phase4_v2_shared_tau.sqlite`。V1 與 V2 程式、快照、參數及輸出互不依賴。25 場、214,907 個 UTC 分鐘錨點沿用來源 `{storm_id, time_us}`；密度與 SME 響應仍是中心 $u\pm\pi$ 相位平均。
+狀態：[done]。Phase 4 B 直接讀凍結的 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` 與 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite`，另寫本目錄的三個衍生 SQLite：`data/sqlite/swarm_a_phase4_b_tau_grid.sqlite`、`data/sqlite/swarm_a_phase4_b_tau_fine.sqlite`、`data/sqlite/swarm_a_phase4_b_shared_tau.sqlite`。Phase 4 A 與 Phase 4 B 程式、快照、參數及輸出互不依賴。25 場、214,907 個 UTC 分鐘錨點沿用來源 `{storm_id, time_us}`；密度與 SME 響應仍是中心 $u\pm\pi$ 相位平均。
 
-#### [P4.v2.1] 共同 tau 粗掃 [done]
+#### [P4.B.1] 共同 tau 粗掃 [done]
 
 ```text
 prep_shared_tau_grid.py -> fit_shared_tau_grid()
 
 0–15 h、每 0.1 h；每格重新擬合各場 0<R_k<2 和共同 G>0。
 損失先算各場對數密度 MSE，再對 25 場等權平均。
-V2 自有 load_phase4_v2_inputs.py 與 calc_phase4_v2_fit.py 直接處理上游資料。
+Phase 4 B 自有 load_phase4_v2_inputs.py 與 calc_phase4_v2_fit.py 直接處理上游資料。
 ```
 
 ```text
@@ -70,7 +70,7 @@ shared_tau_grid (derived；欄位節錄)
 
 `1691041800000000` 是 2023-08-03T05:50:00Z 的來源分鐘錨點；粗掃輸出以候選 `tau_hours` 為 key，不是逐分鐘表。
 
-#### [P4.v2.2] 最佳區間細掃 [done]
+#### [P4.B.2] 最佳區間細掃 [done]
 
 ```text
 prep_shared_tau_fine.py -> fit_fine_grid()
@@ -81,7 +81,7 @@ prep_shared_tau_fine.py -> fit_fine_grid()
 
 ```text
 phase3_prediction_minute、geomag_1min_v2、storm_minute_feature_v5、storm_density_1min_v5
-(同 P4.v2.1 的來源與 key；唯讀)
+(同 P4.B.1 的來源與 key；唯讀)
 ```
 
 ```text
@@ -99,7 +99,7 @@ shared_tau_fine (derived；欄位節錄)
 
 粗掃有 151 筆，細掃有 31 筆。細掃最小誤差對應 4.75 h；這是同資料選模，不能當成物理時間常數或未見事件的最佳值。
 
-#### [P4.v2.3] 固定共同 tau -> 逐分鐘密度 [done]
+#### [P4.B.3] 固定共同 tau -> 逐分鐘密度 [done]
 
 ```text
 prep_phase4_v2_density.py -> fitted_density() -> main()
@@ -121,7 +121,7 @@ phase3_prediction_minute (Phase 3 唯讀；欄位節錄)
 ]
 
 geomag_1min_v2、storm_minute_feature_v5、storm_density_1min_v5
-(同 P4.v2.1 的來源與 key；唯讀)
+(同 P4.B.1 的來源與 key；唯讀)
 ```
 
 ```text
@@ -141,15 +141,15 @@ phase4_v2_minute (derived；欄位節錄)
 ]
 ```
 
-輸出沿用來源 `{storm_id, time_us}`；`time_us` 仍是同一 UTC 分鐘錨點。`phase4_v2_events` 保存每場 $R_k$、筆數、RMSE；`tau_hours` 均為 V2 固定值 4.75 h，不是 V1 的逐場 $\tau_k$。metadata 保存選模與回溯界線。214,907 筆分鐘列、25 場，`PRAGMA integrity_check=ok`；逐分鐘重算的事件等權 RMSE 0.113058769603 與細掃一致。Phase 5／6 既有結果仍使用 V1，未由 V2 重算。
+輸出沿用來源 `{storm_id, time_us}`；`time_us` 仍是同一 UTC 分鐘錨點。`phase4_v2_events` 保存每場 $R_k$、筆數、RMSE；`tau_hours` 均為 Phase 4 B 固定值 4.75 h，不是 Phase 4 A 的逐場 $\tau_k$。metadata 保存選模與回溯界線。214,907 筆分鐘列、25 場，`PRAGMA integrity_check=ok`；逐分鐘重算的事件等權 RMSE 0.113058769603 與細掃一致。Phase 5／6 既有結果仍使用 Phase 4 A，未由 Phase 4 B 重算。
 
-#### [P4.v2.4] 固定 tau 的每場 R 表 [done]
+#### [P4.B.4] 固定 tau 的每場 R 表 [done]
 
 ```text
 prep_tau_fixed_r.py -> save_tau_fixed_r()
 
-從 V2 events 與 minute 驗證 25 場參數一致，寫入獨立的 R 表。
-固定共同 tau=4.75 h 只在 metadata 記一次；不複製 V1 的 tau_k。
+從 Phase 4 B events 與 minute 驗證 25 場參數一致，寫入獨立的 R 表。
+固定共同 tau=4.75 h 只在 metadata 記一次；不複製 Phase 4 A 的 tau_k。
 ```
 
 ```text

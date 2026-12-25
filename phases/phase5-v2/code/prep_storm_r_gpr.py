@@ -12,7 +12,7 @@ from sklearn.preprocessing import StandardScaler
 
 
 ROOT = Path("phases/phase5-v2")
-SOURCE = Path("phases/phase4-v2/data/sqlite/swarm_a_phase4_v2_shared_tau.sqlite")
+SOURCE = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite")
 WEATHER = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite")
 OUTPUT = ROOT / "data/sqlite/storm_r_gpr_v1.sqlite"
 ALGORITHM_VERSION = "storm_r_gpr_v1"

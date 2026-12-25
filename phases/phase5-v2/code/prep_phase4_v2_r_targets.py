@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 ROOT = Path("phases/phase5-v2")
-SOURCE = Path("phases/phase4-v2/data/sqlite/swarm_a_phase4_v2_shared_tau.sqlite")
+SOURCE = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite")
 OUTPUT = ROOT / "data/sqlite/phase4_v2_r_targets_v2.sqlite"
 ALGORITHM_VERSION = "phase4_v2_r_targets_v2"
 

@@ -40,7 +40,7 @@ from phases.phase5.code.calc_phase5_trial4_gpr import (
 
 ROOT = Path("phases/phase5-trial1")
 TRIAL4_SOURCE = Path(
-    "phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite"
+    "phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite"
 )
 OUTPUT = ROOT / "data/sqlite/swarm_a_phase4_trial4_altitude_gpr_v1.sqlite"
 METRICS = ROOT / "data/analysis/phase4_trial4_altitude_event_metrics.csv"

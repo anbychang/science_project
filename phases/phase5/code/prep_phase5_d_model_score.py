@@ -12,7 +12,7 @@ from pathlib import Path
 PREDICTIONS = Path(
     "phases/phase5-trial10/data/sqlite/swarm_a_phase5_m1_shape_gpr_v1.sqlite"
 )
-D_MODEL = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
+D_MODEL = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 OUTPUT = Path("phases/phase5/data/sqlite/swarm_a_phase5_d_model_same_orbits_v1.sqlite")
 VERSION = "phase5_d_model_same_orbits_v1"
 

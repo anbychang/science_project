@@ -25,14 +25,14 @@ from prep_trial4_joint_fit import PREDICTIONS, SNAPSHOT_AUDIT
 def test_joint_fit_reads_trial4_input_snapshots() -> None:
     """Input: Trial4 entry-point paths. Output: Trial4-owned source snapshots."""
     assert PREDICTIONS.parent.parent.name == "data"
-    assert PREDICTIONS.parents[2].name == "phase4"
-    assert SNAPSHOT_AUDIT.parents[2].name == "phase4"
+    assert PREDICTIONS.parents[2].name == "phase4-a"
+    assert SNAPSHOT_AUDIT.parents[2].name == "phase4-a"
 
 
 def test_joint_fit_uses_trial4_local_phase_response_code() -> None:
     """Input: Trial4 response loader. Output: local calculator and local output path."""
     assert prep_h_tau_phase.filtered_sme is calc_h_tau.filtered_sme
-    assert prep_h_tau_phase.OUTPUT.parents[2].name == "phase4"
+    assert prep_h_tau_phase.OUTPUT.parents[2].name == "phase4-a"
 
 
 def test_offset_update_keeps_r_below_two() -> None:

@@ -15,7 +15,7 @@ from calc_h_tau import (
 
 SOURCE = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite")
 OUTPUT = Path(
-    "phases/phase4/data/sqlite/swarm_a_phase3_h_tau_phase_v1.sqlite"
+    "phases/phase4-a/data/sqlite/swarm_a_phase3_h_tau_phase.sqlite"
 )
 MINUTE_US = 60_000_000
 SME_REFERENCE_NT = 65.0

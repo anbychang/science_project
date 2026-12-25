@@ -10,8 +10,8 @@ import numpy as np
 
 ROOT = Path("phases/phase5-v2")
 RIDGE = ROOT / "data/sqlite/storm_r_ridge_v21.sqlite"
-V1 = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
-V2 = Path("phases/phase4-v2/data/sqlite/swarm_a_phase4_v2_shared_tau.sqlite")
+V1 = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
+V2 = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite")
 OUTPUT = ROOT / "data/sqlite/storm_r_ridge_density_v1.sqlite"
 ALGORITHM_VERSION = "storm_r_ridge_density_v1"
 EXPECTED_MINUTES = 214_907

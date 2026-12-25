@@ -104,4 +104,4 @@ phase6_3_ridge_decay_summary_v1 (derived)
 
 Ridge 的 214,907 個 minute rows 全部精確連接 P6.1，共 25 場、31 個 continuous blocks。`time_us` 是 UTC minute center。每場輸出一列獨立誤差；事件結果不包含缺口期間。
 
-Ridge density 使用 Phase 5 V2 的留出 `R_k`、Phase 4 V2 共同 `tau`、`G` 與 response。特徵組合曾由同一 25 場選出，因此 P6.3 不構成獨立 forecast skill。
+Ridge density 使用 Phase 5 V2 的留出 `R_k`、Phase 4 B 共同 `tau`、`G` 與 response。特徵組合曾由同一 25 場選出，因此 P6.3 不構成獨立 forecast skill。

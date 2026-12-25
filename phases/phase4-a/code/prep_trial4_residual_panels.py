@@ -14,11 +14,11 @@ import numpy as np
 
 
 SOURCE = Path(
-    "phases/phase4/data/sqlite/"
+    "phases/phase4-a/data/sqlite/"
     "swarm_a_phase3_prediction_tau465_exploratory.sqlite"
 )
-OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
-FIGURE = Path("phases/phase4/figures/trial4_25storm_residual_panels.png")
+OUTPUT = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
+FIGURE = Path("phases/phase4-a/figures/trial4_25storm_residual_panels.png")
 PLOT_STEP_MINUTES = 30
 MICROSECONDS_PER_DAY = 86_400_000_000
 BACKGROUND_RATIO_LIMIT = 1.10

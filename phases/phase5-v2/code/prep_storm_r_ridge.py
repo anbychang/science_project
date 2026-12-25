@@ -11,7 +11,7 @@ from prep_storm_r_quiet_window_trials import load_quiet_features
 
 
 ROOT = Path("phases/phase5-v2")
-SOURCE = Path("phases/phase4-v2/data/sqlite/swarm_a_phase4_v2_shared_tau.sqlite")
+SOURCE = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite")
 TARGET_SNAPSHOT = ROOT / "data/sqlite/phase4_v2_r_targets_v2.sqlite"
 OUTPUT = ROOT / "data/sqlite/storm_r_ridge_v21.sqlite"
 ALGORITHM_VERSION = "storm_r_ridge_v21"
@@ -108,7 +108,7 @@ def save_results(rows: list[dict], result: dict) -> None:
         database.executemany("INSERT INTO metadata VALUES (?,?)", [
             ("r_target_source", f"{SOURCE}:phase4_v2_events.r_fit"),
             ("r_target_snapshot", f"{TARGET_SNAPSHOT}:phase4_v2_r_target.r_fit"),
-            ("phase3_source", "phases/phase4/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite:phase3_25storm_overview.r_candidate"),
+            ("phase3_source", "phases/phase4-a/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite:phase3_25storm_overview.r_candidate"),
             ("target", "r_fit-r_phase3"),
             ("selection", "A*-style top-8 merge/mutate; 23 singletons; 7 generations; seed 42"),
             ("score", "arithmetic mean of five grouped 20-train/5-score RMSE values"),

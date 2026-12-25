@@ -6,13 +6,13 @@
 
 ### 主線報告的局部符號對照
 
-Phase 3–5 的 $R$ 只用下列名稱跨報告傳遞；舊報告的裸 $R_k$ 僅在該報告已宣告的局部模型內成立。$R_{\mathrm{P3},k}$ 是舊記號 $R_{k,\mathrm{RQ}}$；$R_{\mathrm{P41},k}$ 是 Phase 4 V1 D-model 舊記號 $R_{\mathrm{fit},k}^{\mathrm{V1}}$；$R_{\mathrm{P4},k}$ 專指 Phase 4 V2 舊記號 $R_{\mathrm{fit},k}^{\mathrm{V2}}$。SQLite 原欄名不變。
+Phase 3–5 的 $R$ 只用下列名稱跨報告傳遞；舊報告的裸 $R_k$ 僅在該報告已宣告的局部模型內成立。$R_{\mathrm{P3},k}$ 是舊記號 $R_{k,\mathrm{RQ}}$；$R_{\mathrm{P41},k}$ 是 Phase 4 A D-model 舊記號 $R_{\mathrm{fit},k}^{\mathrm{P4A}}$；$R_{\mathrm{P4},k}$ 專指 Phase 4 B 舊記號 $R_{\mathrm{fit},k}^{\mathrm{P4B}}$。SQLite 原欄名不變。
 
 | 名稱 | 如何取得 | 去向 |
 | --- | --- | --- |
 | $R_{\mathrm{P3},k}$ | Phase 3 暴前 quiet run 的 L2／quiet MSIS 原生比值中位數 | M1 基線、Phase 4 起始值、Phase 5 V2 Ridge 輸入 |
-| $R_{\mathrm{P41},k}$ | Phase 4 V1 以同場 L2 與逐場 $\tau_k^{\mathrm{V1}}$ 擬合 | V1 D-model、舊 Phase 5 D-model 殘差試驗 |
-| $R_{\mathrm{P4},k}$ | Phase 4 V2 以同場 L2 與共同 $\tau_{\mathrm{V2}}$ 擬合 | V2 D-model、Phase 5 V2 Ridge 的 $\Delta R$ 標籤 |
+| $R_{\mathrm{P41},k}$ | Phase 4 A 以同場 L2 與逐場 $\tau_k^{\mathrm{P4A}}$ 擬合 | Phase 4 A D-model、舊 Phase 5 D-model 殘差試驗 |
+| $R_{\mathrm{P4},k}$ | Phase 4 B 以同場 L2 與共同 $\tau_{\mathrm{P4B}}$ 擬合 | Phase 4 B D-model、Phase 5 V2 Ridge 的 $\Delta R$ 標籤 |
 | $R_{\mathrm{min},k}$ | 正式 Phase 4 以同場每分鐘 L2 與共同 $\tau_{\mathrm{min}}$ 擬合 | `storm_fit.density_multiplier`，與共用 G、τ 重算正式擬合密度 |
 | $\widehat R_k^{\mathrm{LOO}}$ | Phase 5 V2 每折只用其他 20 場訓練，對留出場估計 | 25 場 Ridge 密度圖、Phase 6 |
 | $\widehat R_k^{\mathrm{full25}}$ | 全 25 場 Ridge 係數對新事件估計 | Phase 7；新事件的 $R_{\mathrm{P3},k}$ 也須重新計算 |
@@ -22,10 +22,10 @@ Phase 3–5 的 $R$ 只用下列名稱跨報告傳遞；舊報告的裸 $R_k$ �
 | Phase 1／1R 軌道分析 | `u`；圖上的 `u_plot` | $u=\operatorname{unwrap}(\omega+M)$ 用於圈數與 OLS；$u_{\mathrm{plot}}=u\bmod 2\pi$ 只供顯示。$t_{\mathrm{ref}}$ 是局部 OLS 時間原點，不是事件 $t_0$。 |
 | Phase 2／2R 最終報告（凍結） | 事件最低點、相對時間、相位窗口 | $t_0$ 是 SYM-H 事件最低點；$t_{\mathrm{rel}}=t-t_0$；相位窗口依連續 $u$ 定界，不依圖上的模 $2\pi$ 相位。 |
 | Phase 3 最終報告（凍結） | $R_k$、$G$、共同 $\tau$、M1 | $R_{\mathrm{P3},k}$ 是暴前 quiet-run 倍率；全 25 場擬合的 $G_{\mathrm{P3}}^{\mathrm{pooled}}$ 產生 pooled M1；排除當場重估的 $G_{\mathrm{P3},-k}$ 產生 held-out M1。兩者共用 $\tau_{\mathrm{P3}}=4.65\ \mathrm h$ 與同場 $R_{\mathrm{P3},k}$。 |
-| Phase 4 V1 D-model | A／C 的 $R_k$；B／D 的 $R_k$、$G$、$\tau_k$ | A／C 固定 $R_{\mathrm{P3},k}$；D-model 為 $R_{\mathrm{P41},k}$、$G_{\mathrm{V1}}$、$\tau_k^{\mathrm{V1}}$。B 的自由 $R_k$ 是 B 模型估計值，不能當 D-model 結果。 |
-| Phase 4 V2 | $R_k$、$G$、共同 $\tau$、$\rho_{\mathrm{quiet}}$ | $R_{\mathrm{P4},k}$、$G_{\mathrm{V2}}$、$\tau_{\mathrm{V2}}=4.75\ \mathrm h$、$\rho_{\mathrm{MSIS,q}}$；與 V1 參數分開。 |
-| [Phase 4 三年分鐘擬合](phases/phase4/README.md#模型與變數) | 逐場倍率、共同增益、共同響應時間 | $R_{\mathrm{min},k}$、$G_{\mathrm{min}}$、$\tau_{\mathrm{min}}=4.75\ \mathrm h$（固定，與 $\tau_{\mathrm{V2}}$ 相同）。以 Phase 3 的分鐘密度擬合，供正式 Phase 4 結果使用。 |
-| Phase 5 舊 GPR 終版 | M1、D-model、對數殘差 | Trial10–12 的訓練基底是 Phase 3 pooled $\rho_{\mathrm{M1}}$；舊 Trial1–5 的 D-model 殘差基底是 Phase 4 V1 $\rho_{\mathrm D}^{\mathrm{V1}}$。兩者與 Phase 4 V2 的 $R_{\mathrm{P4},k}$ 無直接替換關係。 |
+| Phase 4 A D-model | A／C 的 $R_k$；B／D 的 $R_k$、$G$、$\tau_k$ | A／C 固定 $R_{\mathrm{P3},k}$；D-model 為 $R_{\mathrm{P41},k}$、$G_{\mathrm{P4A}}$、$\tau_k^{\mathrm{P4A}}$。B 的自由 $R_k$ 是 B 模型估計值，不能當 D-model 結果。 |
+| Phase 4 B | $R_k$、$G$、共同 $\tau$、$\rho_{\mathrm{quiet}}$ | $R_{\mathrm{P4},k}$、$G_{\mathrm{P4B}}$、$\tau_{\mathrm{P4B}}=4.75\ \mathrm h$、$\rho_{\mathrm{MSIS,q}}$；與 V1 參數分開。 |
+| [Phase 4 三年分鐘擬合](phases/phase4/README.md#模型與變數) | 逐場倍率、共同增益、共同響應時間 | $R_{\mathrm{min},k}$、$G_{\mathrm{min}}$、$\tau_{\mathrm{min}}=4.75\ \mathrm h$（固定，與 $\tau_{\mathrm{P4B}}$ 相同）。以 Phase 3 的分鐘密度擬合，供正式 Phase 4 結果使用。 |
+| Phase 5 舊 GPR 終版 | M1、D-model、對數殘差 | Trial10–12 的訓練基底是 Phase 3 pooled $\rho_{\mathrm{M1}}$；舊 Trial1–5 的 D-model 殘差基底是 Phase 4 A $\rho_{\mathrm D}^{\mathrm{P4A}}$。兩者與 Phase 4 B 的 $R_{\mathrm{P4},k}$ 無直接替換關係。 |
 | Phase 5 V2 Ridge | 原本 $R_k$、目標 $R_k$、預測 $\widehat R_k$ | 依序為 $R_{\mathrm{P3},k}$、$R_{\mathrm{P4},k}$、留場 $\widehat R_k^{\mathrm{LOO}}$；保存的全 25 場係數產生新事件 $\widehat R_k^{\mathrm{full25}}$。 |
 | Phase 6 最終報告 | `rho`、`K_n`、`B_eff`、`Delta a` | $\rho$ 須依 P6.1／P6.2／P6.3 註明 L2／M0／Ridge 留場來源；$K_n$ 與 $\Delta a_n$ 使用同一密度序列，$B_{\mathrm{eff}}$ 固定。 |
 
@@ -35,11 +35,11 @@ Phase 5 舊 Trial10–12 的 2,235 筆連續三圈中心點，是 V2 Ridge 密�
 | --- | --- | --- |
 | Phase 2 `rho_msis_kg_m3` → Phase 3 `rho_msis_full_phase_kg_m3`；Phase 3 `rho_msis_quiet_phase_kg_m3` → Phase 4 D-model → Phase 5 V2 Ridge | Phase 3 在相同原生 L2 配對樣本上，將 Phase 2 的 full MSIS 做中心相位平均；quiet MSIS 則把七個 $ap$ 固定為 4 重新計算後做相同平均 | full 與 quiet 是不同密度；Phase 6 M0 取 full，D-model 與 Ridge 取 quiet |
 | Phase 3 `r_candidate` → Phase 5 V2 `event_input.r_phase3` | 原 25 場同 `storm_id` 保存值相同 | Phase 7 新事件的同名 `r_phase3` 是按 Phase 3 方法重新計算，不是查原 25 場 |
-| Phase 4 V2 `phase4_v2_events.r_fit` → Phase 5 V2 `event_input.r_fit` | 原 25 場同 `storm_id` 保存值相同 | 這是 V2 同場回溯擬合目標；V1 的 `r_fit` 是另一組值 |
-| Phase 5 V2 探索 `phase4_v2_r_targets_v1` → Ridge 所用 `phase4_v2_r_targets_v2` | 兩份快照各有相同 25 場，`r_fit` 最大絕對差 $1.69\times10^{-13}$、$G$ 差 $2.08\times10^{-16}$ nT$^{-1}$。第二份快照與封存的 Phase 4 V2 事件表逐值相同 | 舊 GPR 試驗使用第一份快照，既有 Ridge 結果使用第二份 |
-| Phase 5 V2 `event_input.{r_phase3,r_fit}` → Ridge 留場 `heldout_prediction.r_pred` | 訓練標籤為 $\Delta R_k^{\mathrm{V2}}=R_{\mathrm{P4},k}-R_{\mathrm{P3},k}$；留場預測再加回同場 $R_{\mathrm{P3},k}$，得到 $\widehat R_k^{\mathrm{LOO}}=R_{\mathrm{P3},k}+\widehat{\Delta R}_k^{\mathrm{LOO}}$ | `r_fit` 只在訓練場作標籤與留場評分；計算留場 `r_pred` 時使用的是該場 `r_phase3` 與其他場訓練出的修正量，不可把同場 `r_fit` 當輸入 |
+| Phase 4 B `phase4_v2_events.r_fit` → Phase 5 V2 `event_input.r_fit` | 原 25 場同 `storm_id` 保存值相同 | 這是 V2 同場回溯擬合目標；V1 的 `r_fit` 是另一組值 |
+| Phase 5 V2 探索 `phase4_v2_r_targets_v1` → Ridge 所用 `phase4_v2_r_targets_v2` | 兩份快照各有相同 25 場，`r_fit` 最大絕對差 $1.69\times10^{-13}$、$G$ 差 $2.08\times10^{-16}$ nT$^{-1}$。第二份快照與封存的 Phase 4 B 事件表逐值相同 | 舊 GPR 試驗使用第一份快照，既有 Ridge 結果使用第二份 |
+| Phase 5 V2 `event_input.{r_phase3,r_fit}` → Ridge 留場 `heldout_prediction.r_pred` | 訓練標籤為 $\Delta R_k^{\mathrm{P4B}}=R_{\mathrm{P4},k}-R_{\mathrm{P3},k}$；留場預測再加回同場 $R_{\mathrm{P3},k}$，得到 $\widehat R_k^{\mathrm{LOO}}=R_{\mathrm{P3},k}+\widehat{\Delta R}_k^{\mathrm{LOO}}$ | `r_fit` 只在訓練場作標籤與留場評分；計算留場 `r_pred` 時使用的是該場 `r_phase3` 與其他場訓練出的修正量，不可把同場 `r_fit` 當輸入 |
 | Phase 5 V2 `heldout_prediction.r_pred` → `density_comparison.r_ridge` → Phase 6 Ridge density | 密度庫 214,907 筆 `r_ridge` 各等於同場 25 筆留場 `r_pred` 之一；Phase 6 讀的是由此倍率產生的密度 | 留場 $\widehat R_k^{\mathrm{LOO}}$ 不等於全 25 場模型對新事件的 $\widehat R_k^{\mathrm{full25}}$ |
-| Phase 3／Phase 4 V1／V2 同事件分鐘的 L2、quiet MSIS | 25 場、214,907 個鍵和值相同 | 三庫同名 `h_phase_nt` 的時間常數不同；V1／V2 的 `r_fit`、$G$ 也不同 |
+| Phase 3／Phase 4 A／V2 同事件分鐘的 L2、quiet MSIS | 25 場、214,907 個鍵和值相同 | 三庫同名 `h_phase_nt` 的時間常數不同；V1／V2 的 `r_fit`、$G$ 也不同 |
 
 | Phase | 來源量 | 中間量與輸出 | 不能跨用的版本 |
 | --- | --- | --- | --- |
@@ -47,8 +47,8 @@ Phase 5 舊 Trial10–12 的 2,235 筆連續三圈中心點，是 V2 Ridge 密�
 | 1／1R | POD state、Orekit mean elements | $a_{\mathrm{osc}}$、$a_{\mathrm{mean}}$、$u$、3／5 圈 raw／joint $b_1$ | osculating 與 mean 半長軸、局部 $t_{\mathrm{ref}}$ 與事件 $t_0$ |
 | 2／2R | raw SYM-H、SME、L2／MSIS、Phase 1 相位 | $t_0$、$t_{\mathrm{rel}}$、`log_ratio_obs`、平滑 peak 與 lag | 2R 的 49 場候選與 46 場可用相位事件；描述 peak 不是 causal lag |
 | 3 | Phase 2 事件與相位、L2、quiet MSIS、SME | $R_{\mathrm{P3},k}$、$H_{4.65}$、$G_{\mathrm{P3}}^{\mathrm{pooled}}$／$G_{\mathrm{P3},-k}$、兩版 $\rho_{\mathrm{M1}}$ | fixed-R 歷史基線；不可把 M1 當現行 D-model |
-| 4 v1／v2 | 同批 L2、quiet MSIS、SME | 各版 $R_{\mathrm{fit}}$、$G$、$H$、$\rho_{\mathrm{V1/V2}}$ | v1 每場 $\tau_k$；v2 共同 $\tau=4.75$ h，參數不得交叉代入 |
-| 5／5 V2 | 歷史 M1 圈密度、Phase 3 $R$、Phase 4 v2 $R$ | Trial10–12 的 $m,e,q,s$；V2 的 $\Delta R$、$\widehat R$、$\rho_{\mathrm{Ridge}}$ | GPR 各 Trial 的資料條件不同；Ridge 留場圖與全 25 場重擬合參數不同 |
+| 4 v1／v2 | 同批 L2、quiet MSIS、SME | 各版 $R_{\mathrm{fit}}$、$G$、$H$、$\rho_{\mathrm{P4A/P4B}}$ | v1 每場 $\tau_k$；v2 共同 $\tau=4.75$ h，參數不得交叉代入 |
+| 5／5 V2 | 歷史 M1 圈密度、Phase 3 $R$、Phase 4 B $R$ | Trial10–12 的 $m,e,q,s$；V2 的 $\Delta R$、$\widehat R$、$\rho_{\mathrm{Ridge}}$ | GPR 各 Trial 的資料條件不同；Ridge 留場圖與全 25 場重擬合參數不同 |
 | 6 | L2／M0／Ridge density、POD mean $a$ | $K$、固定 $B_{\mathrm{eff}}$、分鐘與事件 $\Delta a$、逐圈 $e$／MAE | P6.1 全三年擬合、P6.2/3 事件 endpoint、P6.4 逐圈主分數的分母不同 |
 | 7 | 五場外測事件、M0／Ridge density、固定 $B_{\mathrm{eff}}$ | 453 個圈間 $e$、每場與 pooled MAE／RMSE | 五場計分集合不含 2018 舊試算；不可與 Phase 6 25 場分數混為同一樣本 |
 
@@ -80,13 +80,13 @@ L2 或 M0 或 Ridge density + POD a -> K -> -B_eff K -> Phase 6/7 誤差
 | Phase 1 `space_weather` ap 與 DNSAPOD M0 `ap_values` | 前者用 CelesTrak 當前格／當日 `AP_AVG`，後者用 GFZ 上一已完成格／前一日八格平均 | 2023-08-03 05:01:30 UTC，Phase 1 `space_weather` 所在 03:00 格保存 `[5,6,5,6,7,12.25,7]`；同一 DNSAPOD 原生時刻依 GFZ 重建的 M0 driver 為 `[11.875,5,6,7,22,11,6.625]`。即使改成 pymsis 時序，當日 daily ap 的 CelesTrak `AP_AVG=5` 與 GFZ 八格平均 4.75 仍不同，不能把兩份來源直接互換 |
 | `f107a_sfu`（MSIS）與 `quiet_f107a_last81_sfu`（Ridge） | Phase 0 `F10.7_OBS_CENTER81` 是樣本日置中 81 日平均；Phase 5 V2 的特徵讀校準段前最近的 `f107a_last81_sfu`，是末 81 日平均 | 兩者同為 sfu，卻有不同時間支持與可用時刻；前者含樣本後日值，後者數值只依已過日值，但選校準段仍需事後事件資訊。不得以同名 F10.7A 當成相同輸入 |
 | `space_weather.f107a_sfu` 與 `swarm_a_phase_harmonic_features_v2.f107a_sfu` | 前者是樣本日 `F10.7_OBS_CENTER81` 的置中 81 日平均；後者由 `align_space_weather()` 取前一 UTC 日 `f107a_last81_sfu` 的末 81 日平均 | 兩個 SQLite table 使用完全相同欄名與 sfu 單位，時間支持卻不同；Phase 1 特徵另存 `f107a_source_time_us`，不得與 Phase 0／Phase 3 MSIS driver 的置中 F10.7A 直接聯接 |
-| $R_{\mathrm{RQ}}$、$R_{\mathrm{fit}}^{\mathrm{V1}}$、$R_{\mathrm{fit}}^{\mathrm{V2}}$、$\widehat R^{\mathrm{LOO}}$、$\widehat R^{\mathrm{full25}}$ | 暴前 L2 校準、兩版同場擬合、留場及全 25 場重擬合估計 | 校準資料、時間常數與用途不同；不可只寫 $R_k$ 互換 |
+| $R_{\mathrm{RQ}}$、$R_{\mathrm{fit}}^{\mathrm{P4A}}$、$R_{\mathrm{fit}}^{\mathrm{P4B}}$、$\widehat R^{\mathrm{LOO}}$、$\widehat R^{\mathrm{full25}}$ | 暴前 L2 校準、兩版同場擬合、留場及全 25 場重擬合估計 | 校準資料、時間常數與用途不同；不可只寫 $R_k$ 互換 |
 | Trial1 retained $\rho_{\mathrm{phys},-k}$ 與 Phase 3 $\rho_{\mathrm{M1}}$ | retained 舊 LOSO：$\bar\rho_{\mathrm{MSIS,q},k}R_{\mathrm{P3},k}\exp(G_{-k}H_{\tau_{-k},k})$；Phase 3 M1 另用固定 $\tau=4.65$ h 及 Phase 3 pooled／held-out $G$ | retained 的 $G_{-k}$、$\tau_{-k}$ 在其他 24 場上擬合，但 $R_{\mathrm{P3},k}$ 仍讀該場 L2 暴前校準；同鍵不代表同模型或全鏈外測 |
-| $G_{\mathrm{P3}}^{\mathrm{pooled}}$／$G_{\mathrm{P3},-k}$、$G_{\mathrm{V1}}$、$G_{\mathrm{V2}}$ 與對應 $H_\tau$ | 各模型的 gain 與其響應 | P3 兩種 $G$ 都配 $H_{4.65}$；V1 配逐場 $H_{\tau_k^{\mathrm{V1}}}$，V2 配共同 $H_{\tau_{\mathrm{V2}}}$。$G$ 的單位為 nT⁻¹，$H$ 為 nT |
+| $G_{\mathrm{P3}}^{\mathrm{pooled}}$／$G_{\mathrm{P3},-k}$、$G_{\mathrm{P4A}}$、$G_{\mathrm{P4B}}$ 與對應 $H_\tau$ | 各模型的 gain 與其響應 | P3 兩種 $G$ 都配 $H_{4.65}$；V1 配逐場 $H_{\tau_k^{\mathrm{P4A}}}$，V2 配共同 $H_{\tau_{\mathrm{P4B}}}$。$G$ 的單位為 nT⁻¹，$H$ 為 nT |
 | $\mu_{\mathrm{P1/P6}}$、$\mu_{\mathrm{BL}}$ 與 Ridge $\mu_j$ | 前兩者為地球重力參數（m³/s²）；後者是第 $j$ 個訓練因素的平均，單位隨因素 | 重力常數已有兩個不同數值，Ridge 的 $\mu_j$ 又不是重力參數；代入 $\sqrt{\mu a}$ 時只能使用前者指定的版本 |
-| Phase 3 pooled $G$ 與 Phase 4 各版 $G$ | $G_{\mathrm{P3}}^{\mathrm{pooled}}$ 固定暴前 $R_{\mathrm{P3},k}$，把所有有效分鐘合併估計；$G_{\mathrm{V1}}$、$G_{\mathrm{V2}}$ 則與各版同場 $R_{\mathrm{fit},k}$ 聯合估計，對事件等權 | 三者使用的 $R$ 來源、$H$ 版本與事件權重不同；不能因同為 nT⁻¹ 就跨版代入。完整估計式見[公式稽核](docs/formula_audit.md) |
+| Phase 3 pooled $G$ 與 Phase 4 各版 $G$ | $G_{\mathrm{P3}}^{\mathrm{pooled}}$ 固定暴前 $R_{\mathrm{P3},k}$，把所有有效分鐘合併估計；$G_{\mathrm{P4A}}$、$G_{\mathrm{P4B}}$ 則與各版同場 $R_{\mathrm{fit},k}$ 聯合估計，對事件等權 | 三者使用的 $R$ 來源、$H$ 版本與事件權重不同；不能因同為 nT⁻¹ 就跨版代入。完整估計式見[公式稽核](docs/formula_audit.md) |
 | $\alpha_\tau$、`RIDGE_ALPHA` | Phase 3／4 指數濾波權重；Phase 5 V2 Ridge 正則化強度 | 兩者恰好都常寫成 alpha，完全不是同一參數；$\alpha_\tau$ 由 $\tau$ 和 60 s 算出，`RIDGE_ALPHA=1.0` 是固定模型設定 |
-| $\rho_{\mathrm{L2}}$、$\rho_{\mathrm{M0}}$、$\rho_{\mathrm{MSIS,q}}$、$\rho_{\mathrm{M1}}$、$\rho_{\mathrm{V1/V2}}$、$\rho_{\mathrm{Ridge}}$ | 觀測、完整 MSIS、quiet MSIS、歷史回溯、兩版 D-model、留場或外測模型（須註明參數版） | 密度皆為 kg/m³，但不能只憑單位或分鐘鍵判定可互換 |
+| $\rho_{\mathrm{L2}}$、$\rho_{\mathrm{M0}}$、$\rho_{\mathrm{MSIS,q}}$、$\rho_{\mathrm{M1}}$、$\rho_{\mathrm{P4A/P4B}}$、$\rho_{\mathrm{Ridge}}$ | 觀測、完整 MSIS、quiet MSIS、歷史回溯、兩版 D-model、留場或外測模型（須註明參數版） | 密度皆為 kg/m³，但不能只憑單位或分鐘鍵判定可互換 |
 | $K_n$、$N_{\mathrm{orbit},k}$、$N_{\mathrm{event}}$ | 分鐘累積積分核、事件 $k$ 的有效圈間區間數、事件數 | Phase 4 的 $N_k$ 是有效相位分鐘數；Phase 6／7 逐圈分母統一寫 $N_{\mathrm{orbit},k}$，不能互代。$K_n$ 不是事件數 |
 | $e$、$e^{\mathrm D}_{k,n}$、$e_{\mathrm{model},k,j}$ | mean eccentricity、密度無單位對數殘差、半長軸下降誤差 m | 只寫 $e$ 會把軌道元素、Phase 5 訓練標籤與 Phase 6／7 評分混在一起；計算與表格須附版本或下標 |
 | $b_0,b_1$、Ridge $b_0,b_j$ | Phase 1 OLS 截距 m／斜率 m/s；Phase 5 V2 $\Delta R$ 截距／標準化因素係數，皆無單位 | 兩者共用字母但量綱與訓練資料不同；Ridge 的 `alpha=1` 也不是 Phase 3／4 的濾波 $\alpha_\tau$ |
@@ -149,23 +149,23 @@ L2 或 M0 或 Ridge density + POD a -> K -> -B_eff K -> Phase 6/7 誤差
 | $\mathrm{SME}_j$ | 第 $j$ 個有效分鐘的 SuperMAG SME，nT | Phase 3 響應輸入；來源時間與 Phase 2 對齊規則依 lineage | [verified] |
 | $X_j$ | $\mathrm{SME}_j-65\,\mathrm{nT}$，nT | 65 nT 是參考值，不是物理常數；負值保留 | [verified] |
 | $H_{\tau,j}$、$\alpha_\tau$ | $\tau>0$ 時 $\alpha_\tau=\exp[-60\,\mathrm{s}/(3600\tau\,\mathrm{s})]$、$H_{\tau,0}=X_0$、$H_{\tau,j}=\alpha_\tau H_{\tau,j-1}+(1-\alpha_\tau)X_j$；$\tau=0$ 時 $H_{0,j}=X_j$。$H$ 為 nT，$\alpha$ 無單位 | $\tau$ 的輸入數值以 h 計；原生分鐘只依現在與過去。程式的 `filtered_sme(SME,tau)-65` 與先減 65 再濾波等價，因初值跟隨首筆且濾波權重和為 1。中心相位平均 $\bar H_{\tau,k,i}=\sum_{j\in W_{k,i}}c_{k,j}H_{\tau,j}/\sum_{j\in W_{k,i}}c_{k,j}$，其中 $c_{k,j}\in\{0,1,2\}$ 是原生 L2 配對數、$W_{k,i}$ 是 $u\pm\pi$ 的完整窗口，故平均版本含錨點後資料 | [verified: code, algebra and stored grid] |
-| $\tau$ | $H_\tau$ 的濾波時間常數，h 或轉換後 s | Phase 3 歷史 M1 固定 4.65 h；Phase 4 v1 各場 $\tau_k$ 在 0–15 h 的 0.1 h 格點選，v2 在共同粗／細格點選 4.75 h；不得互換。v1 的 `tau_within_1pct_*` 是固定其他參數後的 1% 損失帶，不是物理信賴區間 | [verified: code and saved grid] |
+| $\tau$ | $H_\tau$ 的濾波時間常數，h 或轉換後 s | Phase 3 歷史 M1 固定 4.65 h；Phase 4 A 各場 $\tau_k$ 在 0–15 h 的 0.1 h 格點選，v2 在共同粗／細格點選 4.75 h；不得互換。v1 的 `tau_within_1pct_*` 是固定其他參數後的 1% 損失帶，不是物理信賴區間 | [verified: code and saved grid] |
 | $\rho_{\mathrm{L2}}$ | DNSAPOD L2 密度，kg/m³ | Phase 3/4 以同樣樣本作相位平均；Phase 6 P6.1 用原生分鐘配對 | [verified] |
 | $\rho_{\mathrm{MSIS,q}}$ | 七個 `ap` 值固定為 4 的 quiet NRLMSIS 2.0 密度，kg/m³ | Phase 3/4 的相位平均模型基底；離線 F10.7A 包含未來觀測 | [verified] |
 | $\rho_{\mathrm{M0}}$ | 使用 Phase 0 現行 `ap` driver 的 full MSIS 密度，kg/m³ | Phase 6 P6.2 直接讀 Phase 3 保存的相位平均 `rho_msis_full_phase_kg_m3`；Phase 7 讀 Phase 2R 保存的一分鐘配對均值 `rho_msis_kg_m3`，在新事件窗重算 $u\pm\pi$ 配對數加權平均，寫成 `rho_m0_full_phase_kg_m3`。兩者都未經 Phase 4 D-model，且沿用 P0-A 的 `ap` 時序慣例 | [verified: code and five-event source join] |
-| $\rho_{\mathrm{M1}}^{\mathrm{pooled}}$、$\rho_{\mathrm{M1}}^{\mathrm{heldout}}$ | 兩者共用 quiet MSIS、$R_{\mathrm{P3},k}$、$\bar H_{4.65}$；pooled 用 $G_{\mathrm{P3}}^{\mathrm{pooled}}$，held-out 用 $G_{\mathrm{P3},-k}$，密度單位 kg/m³ | `rho_m1_pooled_phase_kg_m3` 是 Phase 5 Trial10–12 實際讀取的歷史基底，不能替成 held-out M1 或 Phase 4 V2 密度。排除當場只作用於 $G$；兩者都保留由該場 L2 暴前選出的 $R_{\mathrm{P3},k}$ | [verified: Phase 3 code and saved formulas] |
-| $\rho_{\mathrm{D}}^{\mathrm{V1}}$、$\rho_{\mathrm{D}}^{\mathrm{V2}}$ | v1：$\bar\rho_{\mathrm{MSIS,q},k,i}R_{\mathrm{P41},k}\exp(G_{\mathrm{V1}}\bar H_{\tau_k^{\mathrm{V1}},k,i})$；v2：$\bar\rho_{\mathrm{MSIS,q},k,i}R_{\mathrm{P4},k}\exp(G_{\mathrm{V2}}\bar H_{\tau_{\mathrm{V2}},k,i})$，kg/m³ | 兩版都同場擬合 $R$，但 v1 的 $\tau_k$ 隨事件變、v2 的 $\tau_{\mathrm{V2}}=4.75$ h 共用；$R,G,H$ 必須整組同版。舊 Trial1–5 的 D-model 殘差使用 v1；Phase 5 V2 Ridge 使用 v2 的目標 $R_{\mathrm{fit}}$ 與 $G,H$ | [verified: code and saved predictions] |
-| $\rho_{\mathrm{Ridge}}^{\mathrm{LOO}}$、$\rho_{\mathrm{Ridge}}^{\mathrm{full25}}$ | 對 $q\in\{\mathrm{LOO},\mathrm{full25}\}$，$\rho_{\mathrm{Ridge},k,i}^{q}=\bar\rho_{\mathrm{MSIS,q},k,i}\widehat R_k^{q}\exp(G_{\mathrm{V2}}\bar H_{\tau_{\mathrm{V2}},k,i})$，kg/m³ | Phase 5 V2／Phase 6 用每場留出折的 $\widehat R^{\mathrm{LOO}}$；Phase 7 新事件用全 25 場重擬合係數算 $\widehat R^{\mathrm{full25}}$。公式相同，訓練集合不同，數值不可互代 | [verified: code and saved model lineage] |
+| $\rho_{\mathrm{M1}}^{\mathrm{pooled}}$、$\rho_{\mathrm{M1}}^{\mathrm{heldout}}$ | 兩者共用 quiet MSIS、$R_{\mathrm{P3},k}$、$\bar H_{4.65}$；pooled 用 $G_{\mathrm{P3}}^{\mathrm{pooled}}$，held-out 用 $G_{\mathrm{P3},-k}$，密度單位 kg/m³ | `rho_m1_pooled_phase_kg_m3` 是 Phase 5 Trial10–12 實際讀取的歷史基底，不能替成 held-out M1 或 Phase 4 B 密度。排除當場只作用於 $G$；兩者都保留由該場 L2 暴前選出的 $R_{\mathrm{P3},k}$ | [verified: Phase 3 code and saved formulas] |
+| $\rho_{\mathrm{D}}^{\mathrm{P4A}}$、$\rho_{\mathrm{D}}^{\mathrm{P4B}}$ | v1：$\bar\rho_{\mathrm{MSIS,q},k,i}R_{\mathrm{P41},k}\exp(G_{\mathrm{P4A}}\bar H_{\tau_k^{\mathrm{P4A}},k,i})$；v2：$\bar\rho_{\mathrm{MSIS,q},k,i}R_{\mathrm{P4},k}\exp(G_{\mathrm{P4B}}\bar H_{\tau_{\mathrm{P4B}},k,i})$，kg/m³ | 兩版都同場擬合 $R$，但 v1 的 $\tau_k$ 隨事件變、v2 的 $\tau_{\mathrm{P4B}}=4.75$ h 共用；$R,G,H$ 必須整組同版。舊 Trial1–5 的 D-model 殘差使用 v1；Phase 5 V2 Ridge 使用 v2 的目標 $R_{\mathrm{fit}}$ 與 $G,H$ | [verified: code and saved predictions] |
+| $\rho_{\mathrm{Ridge}}^{\mathrm{LOO}}$、$\rho_{\mathrm{Ridge}}^{\mathrm{full25}}$ | 對 $q\in\{\mathrm{LOO},\mathrm{full25}\}$，$\rho_{\mathrm{Ridge},k,i}^{q}=\bar\rho_{\mathrm{MSIS,q},k,i}\widehat R_k^{q}\exp(G_{\mathrm{P4B}}\bar H_{\tau_{\mathrm{P4B}},k,i})$，kg/m³ | Phase 5 V2／Phase 6 用每場留出折的 $\widehat R^{\mathrm{LOO}}$；Phase 7 新事件用全 25 場重擬合係數算 $\widehat R^{\mathrm{full25}}$。公式相同，訓練集合不同，數值不可互代 | [verified: code and saved model lineage] |
 | $R_{\mathrm{P3},k}$ | Phase 3 暴前近零響應段內原生分鐘比值 $\rho_{\mathrm{L2}}/\rho_{\mathrm{MSIS,q}}$ 的中位數，無單位 | 該段需觀測 $ap\le4$、SME $\le100$ nT、41 個 $\lvert H_\tau\rvert \le25$ nT 持續至少 90 min，且有效 L2 配對覆蓋至少 80%；取**比值中位數**。歷史 M1 參數，不同於 Phase 4 擬合 $R_{\mathrm{fit},k}$ | [verified: selected runs and source-paired ratio] |
 | $R_{\mathrm{P41},k}$、$R_{\mathrm{P4},k}$ | 第 $k$ 場 Phase 4 各版以同場 L2 擬合的倍率，無單位 | V1／V2 各自儲存，擬合時限制 $0<R<2$；兩版最終值皆未碰上界（V1 0.621163–1.444016，V2 0.626500–1.449175）。Phase 5 V2 只以 V2 值作回溯標籤 | [verified: code and saved events] |
-| $G_{\mathrm{P3}}^{\mathrm{pooled}}$、$G_{\mathrm{P3},-k}$、$G_{\mathrm{V1}}$、$G_{\mathrm{V2}}$ | 各模型對自己版本 $H$ 的 log-density gain，nT⁻¹ | P3 pooled 由全部 25 場估計；$G_{\mathrm{P3},-k}$ 排除事件 $k$ 重估，但仍使用該場 $R_{\mathrm{P3},k}$。V1／V2 另行估計共同 $G$；每個 $G$ 必須配本版 $H$ | [verified: code] |
+| $G_{\mathrm{P3}}^{\mathrm{pooled}}$、$G_{\mathrm{P3},-k}$、$G_{\mathrm{P4A}}$、$G_{\mathrm{P4B}}$ | 各模型對自己版本 $H$ 的 log-density gain，nT⁻¹ | P3 pooled 由全部 25 場估計；$G_{\mathrm{P3},-k}$ 排除事件 $k$ 重估，但仍使用該場 $R_{\mathrm{P3},k}$。V1／V2 另行估計共同 $G$；每個 $G$ 必須配本版 $H$ | [verified: code] |
 | $y_{k,i}$ | 同一相位窗口的 L2 與 quiet MSIS **各自平均後**所得密度比之自然對數，無單位 | Phase 3／4 共用的資料量；不同於 P2.6 對逐分鐘 `log_ratio_obs` 做相位平滑的結果 | [verified] |
 | $N_k$、$N_{\mathrm{minute},k}$ | 同一量：第 $k$ 場有效相位分鐘數，計數 | Phase 4 報告使用 $N_k$，共用表也寫 $N_{\mathrm{minute},k}$ 以和 Phase 6／7 的 $N_{\mathrm{orbit},k}$ 區分；事件等權分數先在每場以此數作分母 | [verified: code and stored score] |
 | $\bar H_k$、$\bar y_k$ | 第 $k$ 場有效相位分鐘的響應與對數密度比之算術平均，分別為 nT、無單位 | 固定時間常數後，它們用來估該版共同 $G$ 與逐場 $R_{\mathrm{fit},k}$；$\bar H_k$、$G$、$R_{\mathrm{fit},k}$ 必須全屬 V1 或全屬 V2。各場平均都以本場 $N_k$ 分母計算 | [verified: independent closed form] |
-| $z_{k,i}$ | $y_{k,i}-\ln R_{\mathrm{P3},k}$，無單位 | Phase 3 固定歷史倍率後的對數異常；Phase 4 v2 重新擬合倍率，不沿用此固定 $z$ | [verified] |
-| $\widehat\rho_{k,i}$ | D-model 預測的相位平均密度，kg/m³ | Phase 4 v1 用各場 $\tau_k$；v2 用共同 $\tau$，參數均為資料內擬合 | [verified] |
-| $L_{\mathrm{event}}$ | $\sqrt{N_{\mathrm{event}}^{-1}\sum_k N_{\mathrm{minute},k}^{-1}\sum_i[\ln(\rho_{\mathrm{L2},k,i}/\widehat\rho_{k,i})]^2}$，無單位 | Phase 4 v1/v2 事件等權 log RMSE；本批 $N_{\mathrm{event}}=25$，$N_{\mathrm{minute},k}$ 為每場有效分鐘數 | [verified] |
-| $L_{\mathrm{V1}}$、$L_{\mathrm{V2}}$ | 各版以自身 $R_{\mathrm{fit},k}$、$G$、$H$ 計算的事件等權對數 MSE，無單位 | V1 使用 $R_{\mathrm{P41},k},G_{\mathrm{V1}},\bar H_{\tau_k^{\mathrm{V1}}}$；V2 使用 $R_{\mathrm{P4},k},G_{\mathrm{V2}},\bar H_{\tau_{\mathrm{V2}}}$。兩版各自的 RMSE 是 $\sqrt{L}$，不能把同名局部參數交叉代入 | [verified: stored scores] |
+| $z_{k,i}$ | $y_{k,i}-\ln R_{\mathrm{P3},k}$，無單位 | Phase 3 固定歷史倍率後的對數異常；Phase 4 B 重新擬合倍率，不沿用此固定 $z$ | [verified] |
+| $\widehat\rho_{k,i}$ | D-model 預測的相位平均密度，kg/m³ | Phase 4 A 用各場 $\tau_k$；v2 用共同 $\tau$，參數均為資料內擬合 | [verified] |
+| $L_{\mathrm{event}}$ | $\sqrt{N_{\mathrm{event}}^{-1}\sum_k N_{\mathrm{minute},k}^{-1}\sum_i[\ln(\rho_{\mathrm{L2},k,i}/\widehat\rho_{k,i})]^2}$，無單位 | Phase 4 A/v2 事件等權 log RMSE；本批 $N_{\mathrm{event}}=25$，$N_{\mathrm{minute},k}$ 為每場有效分鐘數 | [verified] |
+| $L_{\mathrm{P4A}}$、$L_{\mathrm{P4B}}$ | 各版以自身 $R_{\mathrm{fit},k}$、$G$、$H$ 計算的事件等權對數 MSE，無單位 | V1 使用 $R_{\mathrm{P41},k},G_{\mathrm{P4A}},\bar H_{\tau_k^{\mathrm{P4A}}}$；V2 使用 $R_{\mathrm{P4},k},G_{\mathrm{P4B}},\bar H_{\tau_{\mathrm{P4B}}}$。兩版各自的 RMSE 是 $\sqrt{L}$，不能把同名局部參數交叉代入 | [verified: stored scores] |
 | $N_{\mathrm{event}}$ | 事件數，計數 | Phase 4 損失先以 $N_k=N_{\mathrm{minute},k}$ 逐場平均，再以 $N_{\mathrm{event}}=25$ 對事件等權平均 | [verified] |
 
 ## Phase 2／2R 事件與 peak QC
@@ -223,7 +223,7 @@ Trial1–9 的 $e^{\mathrm{D}}_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{D}
 | $r_{k,n}^{\mathrm{T10:12}}$、`total_rmse`、`shape_rmse`、`change_rmse` | $r=e-\widehat e$（Trial10）或 $r=e-\widehat s$（Trial11／12）；total $=\sqrt{\operatorname{mean}(r^2)}$；shape $=\sqrt{\operatorname{mean}[(r-\bar r_k)^2]}$；change $=\sqrt{\operatorname{mean}[(r_{k,n}-r_{k,n-1})^2]}$，皆無單位 | Trial11／12 的 change 只取同事件且 `grid_index` 相差 1 的相鄰圈；總表以全 2,235 圈及所有合格相鄰對 pooled 計算，並非 25 場 RMSE 算術平均。Trial10 只保存 total log RMSE。這裡 $r=e-\widehat e=\ln(\rho_{\mathrm{L2}}/\widehat\rho)$，與 Trial13 實作的殘差方向相同；皆不是 Phase 6／7 半長軸誤差 m | [verified: code and saved fold/event/summary metrics] |
 | $\widehat e^{\mathrm{T10}}_{k,n}$ 與 $\widehat s^{\mathrm{T11/T12}}_{k,n}$ | Trial10 GPR 直接預測 $e_{k,n}=\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{M1}})$；Trial11／12 預測各場去均值的形狀殘差，皆無單位 | Trial10 不扣訓練或測試事件平均，其 25 場保存預測均值範圍 $[-0.058506,0.167503]$；Trial11／12 測試預測各場重新去均值。三者都以 $\rho_{\mathrm{M1}}\exp(\text{預測殘差})$ 還原密度，但不能把 Trial10 的 $\widehat e$ 稱為 $\widehat s$ | [verified: code and 2,235 saved rows per Trial] |
 | $s_{k,n}$、$\widehat s_{k,n}$ | 訓練標籤 $s_{k,n}=e_{k,n}-\bar e_k$；測試預測 $\widehat s_{k,n}=g(x_{k,n})-\overline{g(x)}_k$，皆無單位 | Trial11／12 訓練場的 $\bar e_k$ 需 L2；測試場只扣 GPR 預測值自己的事件平均，不讀該場 L2。$\rho_{\mathrm{GP},k,n}=\rho_{\mathrm{M1},k,n}\exp(\widehat s_{k,n})$；故無法修正整場共同偏移。保存的 25 場／2,235 筆各場預測平均近零，密度式逐列吻合 | [verified: code and saved predictions] |
-| $\Delta R_k^{\mathrm{V2}}$ | $R_{\mathrm{P4},k}-R_{\mathrm{P3},k}$，無單位 | Phase 5 V2 Ridge 的訓練標籤；前項用同場 L2 回溯擬合，後項由暴前 quiet run 校準 | [verified: report/code] |
+| $\Delta R_k^{\mathrm{P4B}}$ | $R_{\mathrm{P4},k}-R_{\mathrm{P3},k}$，無單位 | Phase 5 V2 Ridge 的訓練標籤；前項用同場 L2 回溯擬合，後項由暴前 quiet run 校準 | [verified: report/code] |
 | `quiet_pre_density_coverage`、`quiet_post_density_coverage`、`valid_phase_minutes` | 前兩者為 quiet run 中有效配對分鐘數／該 run 全部分鐘數，無單位；後者為同場有效相位分鐘列數 | quiet run 覆蓋門檻 $\ge0.8$；相位列另需模型所需量完整，不能把兩種分母當成同一 coverage。六場暴前／暴後覆蓋均由原生檔重算吻合 | [verified: source-paired coverage and saved counts] |
 | $\widehat R_k^{\mathrm{LOO}}$、$\widehat R_k^{\mathrm{full25}}$ | 對 $q\in\{\mathrm{LOO},\mathrm{full25}\}$，$\widehat R_k^q=R_{\mathrm{P3},k}+\widehat{\Delta R}_k^q$，無單位；上標指定 Ridge 參數訓練集合 | 前者用每場留出折的 20 場參數，供 Phase 5 V2 圖與 Phase 6；後者用全部 25 場參數，供 Phase 7 新事件外測。Phase 7 的 $R_{\mathrm{P3},k}$ 依同一方法在新事件重算，不從 Phase 3 25 場查表 | [verified: code and saved parameters] |
 | $x_j,\mu_j,s_j,b_j$ | Ridge 第 $j$ 個因素原值、訓練平均、訓練尺度、標準化線性係數；$x_j,\mu_j,s_j$ 同單位，$b_j$ 與 $\Delta R$ 無單位 | 入選因素依序為 `r_phase3`（無單位）、`prequiet_sme_mean_nt`（nT）、`quiet_f107a_last81_sfu`（sfu）。`StandardScaler` 在每折 20 場訓練集計 $\mu_j$ 與母體標準差 $s_j=\sqrt{\sum_{k\in\mathrm{train}}(x_{k,j}-\mu_j)^2/20}$；零變異時實際除數為 1。$\widehat{\Delta R}=b_0+\sum_j b_j(x_j-\mu_j)/s_j$；全 25 場重擬合的 $\mu,s,b$ 是另一組參數，不得代入留場曲線 | [verified: code, formula and saved folds] |
@@ -254,18 +254,18 @@ Trial1–9 的 $e^{\mathrm{D}}_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{D}
 
 ## Phase 5 Trial1–5 主要 SQLite 實際欄位對照
 
-五個 Trial 的主要預測結果分布在六份 SQLite（Trial5 的特徵與預測分庫），合計 14 張非 metadata 表、151 個實際欄位、39 種不同欄名。五份預測表各有 25 場／2,295 個圈錨點。Trial1 是同場資料內 GPR 擬合；Trial2–5 的 `fold_index`／`outer_fold_index` 才表示留場測試。所有 Trial 都以 Phase 4 v1 同場 D-model 作殘差基線，整條密度流程不能稱為無同場 L2 的外測。
+五個 Trial 的主要預測結果分布在六份 SQLite（Trial5 的特徵與預測分庫），合計 14 張非 metadata 表、151 個實際欄位、39 種不同欄名。五份預測表各有 25 場／2,295 個圈錨點。Trial1 是同場資料內 GPR 擬合；Trial2–5 的 `fold_index`／`outer_fold_index` 才表示留場測試。所有 Trial 都以 Phase 4 A 同場 D-model 作殘差基線，整條密度流程不能稱為無同場 L2 的外測。
 
 | 欄位 | 定義與單位 | 來源與關聯 | 狀態 |
 | --- | --- | --- | --- |
 | `storm_id`、`time_us`、`algorithm_version`、`u_rel_rad` | 事件 ID、相位圈錨點 UTC key（us）、方法版本、相對相位（rad） | `time_us` 是相位圈代表分鐘，不是原生 DNSAPOD 30 s 樣本；有些輸出表未重存 `u_rel_rad`，以來源錨點為準 | [verified: schema/code] |
-| `h_tau_phase_nt`、`h_24h_phase_nt`、`sme_phase_nt`、`symh_phase_nt`、`altitude_phase_m` | 同圈的 Phase 4 v1 擬合 $H_{\tau_k}$、固定 24 h 響應、SME、SYM-H（nT）及高度（m） | Trial1／2 五項 GPR 輸入；Trial3 選模可刪高度。$H_{\tau_k}$ 使用該場完整 L2 擬合的 $\tau_k$，不是事前固定量 | [verified: feature code/schema] |
+| `h_tau_phase_nt`、`h_24h_phase_nt`、`sme_phase_nt`、`symh_phase_nt`、`altitude_phase_m` | 同圈的 Phase 4 A 擬合 $H_{\tau_k}$、固定 24 h 響應、SME、SYM-H（nT）及高度（m） | Trial1／2 五項 GPR 輸入；Trial3 選模可刪高度。$H_{\tau_k}$ 使用該場完整 L2 擬合的 $\tau_k$，不是事前固定量 | [verified: feature code/schema] |
 | `symh_rate_nt_s`、`ap_step`、`f107_sfu` | SYM-H 相鄰來源時刻的向後差商（nT/s）、當步 ap 指數、前一 UTC 日 F10.7（sfu） | Trial5 新 driver；`symh_rate_nt_s` 不可當 nT 差值，`f107_sfu` 需按特徵來源 key 讀 | [verified: driver code/schema] |
-| `relative_time_hours`、`tau_hours`、`season_sin`、`season_cos` | 相對事件最低點的時間（h）、該場 v1 擬合 $\tau_k$（h）、UTC 年內相位的 sine／cosine（無單位） | Trial4 時間與季節特徵；同名 `tau_hours` 在 Trial1 預測亦是 Phase 4 v1 同場參數，不是 GPR 核長度尺度 | [verified: feature code/schema] |
-| `rho_l2_phase_kg_m3`、`rho_trial4_phase_kg_m3`、`residual_log_density` | 圈相位支持 L2／Phase 4 v1 密度（kg/m³）及 $e^{\mathrm D}=\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{V1}})$（無單位） | Trial3–5 預測表不重存 L2 密度，但保留殘差與 v1 密度；L2 可依同圈來源 key 查回。這個殘差與 Trial10–12 的 M1 殘差分母不同 | [verified: 5×2,295 saved rows] |
-| `gp_log_residual_mean`、`gp_log_residual_std`、`rho_gpr_median_kg_m3` | GPR 預測 v1 log 殘差的平均與標準差（無單位）、$\rho_{\mathrm{V1}}\exp(\hat e^{\mathrm D})$（kg/m³） | `median` 對 lognormal 還原密度而言是中位數，不是期望密度；五份預測表全列還原式吻合 | [verified: code/saved rows] |
-| `rho_95_lower_kg_m3`、`rho_95_upper_kg_m3` | $\rho_{\mathrm{V1}}\exp(\hat e^{\mathrm D}\mp1.96\sigma_{\mathrm{GP}})$ 的兩個密度界，kg/m³ | 95% coverage 以 log 殘差差值是否落入 $\pm1.96\sigma$ 計；不是實際密度加減同一 kg/m³ 常數 | [verified: code/saved rows] |
-| `r_fit`、`gain_per_nt`、`phase_paired_coverage` | Phase 4 v1 同場 $R_{\mathrm{fit},k}$（無單位）、$G_{\mathrm{V1}}$（nT⁻¹）與圈相位支持的原生配對覆蓋率（0–1） | 前兩者屬 D-model 上游，不是 GPR 重新估的參數；`phase_paired_coverage` 在 Trial1 錨點表保存 | [verified: schema/upstream code] |
+| `relative_time_hours`、`tau_hours`、`season_sin`、`season_cos` | 相對事件最低點的時間（h）、該場 v1 擬合 $\tau_k$（h）、UTC 年內相位的 sine／cosine（無單位） | Trial4 時間與季節特徵；同名 `tau_hours` 在 Trial1 預測亦是 Phase 4 A 同場參數，不是 GPR 核長度尺度 | [verified: feature code/schema] |
+| `rho_l2_phase_kg_m3`、`rho_trial4_phase_kg_m3`、`residual_log_density` | 圈相位支持 L2／Phase 4 A 密度（kg/m³）及 $e^{\mathrm D}=\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{P4A}})$（無單位） | Trial3–5 預測表不重存 L2 密度，但保留殘差與 v1 密度；L2 可依同圈來源 key 查回。這個殘差與 Trial10–12 的 M1 殘差分母不同 | [verified: 5×2,295 saved rows] |
+| `gp_log_residual_mean`、`gp_log_residual_std`、`rho_gpr_median_kg_m3` | GPR 預測 v1 log 殘差的平均與標準差（無單位）、$\rho_{\mathrm{P4A}}\exp(\hat e^{\mathrm D})$（kg/m³） | `median` 對 lognormal 還原密度而言是中位數，不是期望密度；五份預測表全列還原式吻合 | [verified: code/saved rows] |
+| `rho_95_lower_kg_m3`、`rho_95_upper_kg_m3` | $\rho_{\mathrm{P4A}}\exp(\hat e^{\mathrm D}\mp1.96\sigma_{\mathrm{GP}})$ 的兩個密度界，kg/m³ | 95% coverage 以 log 殘差差值是否落入 $\pm1.96\sigma$ 計；不是實際密度加減同一 kg/m³ 常數 | [verified: code/saved rows] |
+| `r_fit`、`gain_per_nt`、`phase_paired_coverage` | Phase 4 A 同場 $R_{\mathrm{fit},k}$（無單位）、$G_{\mathrm{P4A}}$（nT⁻¹）與圈相位支持的原生配對覆蓋率（0–1） | 前兩者屬 D-model 上游，不是 GPR 重新估的參數；`phase_paired_coverage` 在 Trial1 錨點表保存 | [verified: schema/upstream code] |
 | `fold_index`、`outer_fold_index`、`role` | 留出折號與 `train`／`test` 角色；`outer_fold_index` 用於 Trial3–5 nested selection | Trial2 直接 20／5 分組；Trial3–5 的候選只在外折訓練場內選，後於外折測試場評分 | [verified: split code/schema] |
 | `candidate_name`、`selected_candidate_name`、`feature_names`、`kernel_name`、`selected` | 內折候選名、外折選中候選、特徵清單、GPR 核名及是否選中（0／1） | `selected_candidate_name` 每個外折固定；不是每個圈再選模型 | [verified: nested selection schema/code] |
 | `inner_validation_anchor_count`、`inner_validation_storm_count`、`inner_rmse_log_density`、`inner_mae_log_density` | 四個內折驗證集合併後的圈數／場數及 log 密度 RMSE／MAE（無單位） | 若 $V_f$ 為外折 $f$ 的全部內驗證錨點，$S_{f,c}=\sqrt{\sum_{i\in V_f}(e_i-\hat e_{i,c})^2/\lvert V_f\rvert}$，外折選 $c_f^*=\arg\min_c S_{f,c}$。$\lvert V_f\rvert$ 等於外折訓練錨點數 1,835–1,838；不可把內驗證分數當外折留場分數 | [verified: Trial3/4/5 all inner fits and selections] |
@@ -278,7 +278,7 @@ Trial1–9 的 $e^{\mathrm{D}}_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{D}
 | --- | --- | --- | --- |
 | `altitude_min_length_scale`、`fitted_altitude_length_scale` | 高度 RBF-ARD 長度尺度的設定下限與各折擬合值，皆為**標準化後無單位** | 標準化只由該折訓練場擬合；不能把 0.001 等數值當 0.001 m。保存 25 個折擬合值均不小於設定下限 | [verified: code/stored fold fits] |
 | `storm_id`、`time_us`、`fold_index`、`algorithm_version` | 留場事件、圈錨點 UTC key（us）、留出折號、控制實驗版本 | 五組共 11,475 筆 `prediction`；同組每事件每錨點只一筆，與 Trial2 主庫折號與 key 全同 | [verified: saved prediction keys] |
-| `actual_log_residual`、`predicted_log_residual` | Phase 4 v1 的 $\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{V1}})$ 與 GPR 估計值，皆無單位 | 實際值逐鍵與 Trial2 主庫 `residual_log_density` 相同；`predicted_log_residual` 是該下限／折的留場輸出 | [verified: saved keys] |
+| `actual_log_residual`、`predicted_log_residual` | Phase 4 A 的 $\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{P4A}})$ 與 GPR 估計值，皆無單位 | 實際值逐鍵與 Trial2 主庫 `residual_log_density` 相同；`predicted_log_residual` 是該下限／折的留場輸出 | [verified: saved keys] |
 | `test_log_rmse`、`gpr_log_rmse`、`phase4_log_rmse`、`test_anchor_count`、`convergence_warning_count` | 折內 $\sqrt{\operatorname{mean}[(e-\hat e)^2]}$、五折合併同式、$\sqrt{\operatorname{mean}(e^2)}$、測試圈數與收斂警告數 | fold 與 summary 分母不同；五組逐點重算各折與總列最大差 $1.11\times10^{-16}$，不能平均五個折 RMSE 取代 pooled | [verified: saved predictions/metrics] |
 
 ### Trial1 retained 舊 LOSO 庫
@@ -298,7 +298,7 @@ Trial1–9 的 $e^{\mathrm{D}}_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{D}
 | 欄位 | 定義與單位 | 來源與關聯 | 狀態 |
 | --- | --- | --- | --- |
 | `anchor_count`、`train_anchor_count`、`test_anchor_count`、`train_storm_count`、`test_storm_count` | 事件／折使用的相位圈錨點數與磁暴數，皆為計數 | Trial1 的 `anchor_count`、Trial2–5 的 `test_anchor_count` 都指評分圈數；內折 `inner_validation_anchor_count`／`inner_validation_storm_count` 另在上表定義 | [verified: headers/code] |
-| `trial4_rmse_log_density`、`trial4_mae_log_density`、`gpr_rmse_log_density`、`gpr_mae_log_density` | $e=\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{V1}})$、$e-\hat e$ 的 RMSE／MAE，皆無單位 | event、fold、all_anchors 各依其圈集合計分；五份主要 SQLite 逐點重算 25 場與總列最大差 $2.08\times10^{-16}$ | [verified: score code/saved rows] |
+| `trial4_rmse_log_density`、`trial4_mae_log_density`、`gpr_rmse_log_density`、`gpr_mae_log_density` | $e=\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{P4A}})$、$e-\hat e$ 的 RMSE／MAE，皆無單位 | event、fold、all_anchors 各依其圈集合計分；五份主要 SQLite 逐點重算 25 場與總列最大差 $2.08\times10^{-16}$ | [verified: score code/saved rows] |
 | `gpr_coverage_95` | $N^{-1}\sum_i\mathbf1\{\lvert e_i-\hat e_i\rvert\le1.96\sigma_i\}$，0–1 比例 | 是保存 GP 區間對當批 L2 的經驗覆蓋率，非可直接宣稱 95% 校準；總列由逐圈重新計數，非逐場比例算術平均 | [verified: score code/saved rows] |
 | `length_scale_h_tau_phase_nt`、`length_scale_h_24h_phase_nt`、`length_scale_sme_phase_nt`、`length_scale_symh_phase_nt`、`length_scale_altitude_phase_m` | GPR RBF 核沿五種特徵軸的擬合長度尺度，**標準化後無單位** | 欄名後綴 `_nt`／`_m` 指原始特徵欄位，不是保存尺度的物理單位；每折以訓練資料 `StandardScaler` 換算，不能和 $\tau_k$ 或高度 m 直接比較 | [verified: fit_gpr code/hyperparams schema] |
 | `signal_variance`、`noise_variance`、`log_marginal_likelihood`、`convergence_warning_count`、`selection_warning_count` | GPR 核訊號／白噪聲方差、訓練 log 邊際概似、收斂警告數與選模警告數 | 前三項是所屬折的統計模型參數／目標值，不是大氣密度或物理噪聲量測；兩個 warning count 作用域不同 | [verified: kernel/selection code] |
@@ -319,7 +319,7 @@ Trial1–9 的 $e^{\mathrm{D}}_{k,n}=\ln(\rho_{\mathrm{L2},k,n}/\rho_{\mathrm{D}
 | `elapsed_hours` | $(t-t_{k,\mathrm{first\ anchor}})/(1\,\mathrm h)$，數值單位 h | 相對該事件第一個**錨點**，不是 Phase 2 的 SYM-H 最低點 $t_{0,k}$；全列直接重算差 0 | [verified: code/2,295 rows] |
 | `day_count`、`paired_count`、`day_fraction` | 相位支持窗口內日照側原生配對樣本數、全部原生配對樣本數及其比值，計數／計數／無單位 | `day_fraction=day_count/paired_count`；日照側定義為 UTC 與地理經緯度對應的太陽高度角 $>0^\circ$，無大氣折射（pressure 0）；只有 L2 有值且 MSIS driver 可用的原生樣本進分母。全列 $0\le\mathrm{day\_count}\le\mathrm{paired\_count}$ | [verified: code/stored ratio] |
 | `support_start_us`、`support_end_us` | 相位窗口實際涵蓋的首末來源分鐘 UTC key，us | 每列支持區間含錨點 `time_us`；Trial6 隱藏六小時區塊時按整個測試支持區間排除重疊訓練錨點，不能只按錨點時間篩選 | [verified: phase support/2,295 bounds] |
-| `rho_l2_phase_kg_m3`、`rho_trial4_phase_kg_m3`、`residual_log_density` | 同圈相位支持的 L2 與 Phase 4 v1 D-model 密度（kg/m³），及 $\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{V1}})$（無單位） | Trial6 內插的是帶號 log 殘差，不是直接內插密度；2,295 列保存對數比全同 | [verified: source/code/stored ratio] |
+| `rho_l2_phase_kg_m3`、`rho_trial4_phase_kg_m3`、`residual_log_density` | 同圈相位支持的 L2 與 Phase 4 A D-model 密度（kg/m³），及 $\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{P4A}})$（無單位） | Trial6 內插的是帶號 log 殘差，不是直接內插密度；2,295 列保存對數比全同 | [verified: source/code/stored ratio] |
 
 ## Phase 5 Trial7–9 歷史輸出欄位對照
 
@@ -328,9 +328,9 @@ Trial7–9 的既存 CSV／gzip CSV 只作歷史證據；新計算不得以它�
 | 欄位 | 定義與單位 | 來源與關聯 | 狀態 |
 | --- | --- | --- | --- |
 | `time_us`、`previous_time_us`、`u_rel_rad` | 當圈／前一完整相位圈錨點 UTC key（us）、當圈相對相位（rad） | Trial8／9 相鄰圈須相位序號差 1；Trial7 逐分鐘檔的 `time_us` 則是分鐘鍵，不能跨檔視為同一尺度 | [verified: code/headers] |
-| `rho_l2_minute_kg_m3`、`rho_trial4_pointwise_kg_m3`、`rho_l2_phase_kg_m3`、`rho_trial4_phase_kg_m3` | 逐分鐘 L2／Phase 4 v1 點密度，及整圈相位支持的 L2／v1 密度，kg/m³ | `pointwise` 與 `phase` 的平均支持不同；所有 Trial7–9 殘差須和同尺度密度配對 | [verified: file headers/code] |
-| `residual_log_density`、`past_mean_log_residual`、`moving_mean_log_residual` | 同尺度 $\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{V1}})$、前 60 個連續有效分鐘殘差均值、舊展示用 centered 61 分鐘均值；皆無單位 | `past_mean` 不讀當分鐘 L2；`moving_mean` 讀未來分鐘，僅屬舊單場展示，不是正式 25 場測試 | [verified: Trial7 code/audit] |
-| `rho_past_mean_kg_m3`、`rho_trial7_phase_kg_m3`、`rho_trial7_minute_kg_m3` | $\rho_{\mathrm{V1}}\exp(\text{對應預測殘差})$，kg/m³ | 前者是正式逐分鐘 past mean；後兩者是舊 centered 展示的圈／分鐘輸出 | [verified: Trial7 code/headers] |
+| `rho_l2_minute_kg_m3`、`rho_trial4_pointwise_kg_m3`、`rho_l2_phase_kg_m3`、`rho_trial4_phase_kg_m3` | 逐分鐘 L2／Phase 4 A 點密度，及整圈相位支持的 L2／v1 密度，kg/m³ | `pointwise` 與 `phase` 的平均支持不同；所有 Trial7–9 殘差須和同尺度密度配對 | [verified: file headers/code] |
+| `residual_log_density`、`past_mean_log_residual`、`moving_mean_log_residual` | 同尺度 $\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{P4A}})$、前 60 個連續有效分鐘殘差均值、舊展示用 centered 61 分鐘均值；皆無單位 | `past_mean` 不讀當分鐘 L2；`moving_mean` 讀未來分鐘，僅屬舊單場展示，不是正式 25 場測試 | [verified: Trial7 code/audit] |
+| `rho_past_mean_kg_m3`、`rho_trial7_phase_kg_m3`、`rho_trial7_minute_kg_m3` | $\rho_{\mathrm{P4A}}\exp(\text{對應預測殘差})$，kg/m³ | 前者是正式逐分鐘 past mean；後兩者是舊 centered 展示的圈／分鐘輸出 | [verified: Trial7 code/headers] |
 | `previous_trial4_density_kg_m3`、`previous_l2_density_kg_m3`、`previous_log_residual` | 前一圈 v1 D-model／L2 密度（kg/m³），及 $\ln(\rho_{\mathrm{L2,prev}}/\rho_{\mathrm{V1,prev}})$ | Trial8 四輸入與 Trial9 跨場推論仍需測試場已完成前圈的 L2；不是完全不看測試場觀測 | [verified: code/point rows] |
 | `gp_log_residual_mean`、`gp_log_residual_std`、`one_input_gp_log_residual_mean`、`pooled_gpr_log_residual`、`pooled_gpr_log_std`、`same_storm_gpr_log_residual` | GPR 對當圈 log 殘差的平均／標準差、單輸入對照平均、跨場 GPR 平均／標準差與同場 Trial8 平均；皆無單位 | GPR 內部訓練 target 是殘差增量 $\delta e$，保存的平均已加回前圈 $e$；`std` 是模型輸出標準差，不是保存 RMSE | [verified: Trial8/9 code] |
 | `rho_previous_kg_m3`、`rho_gpr_kg_m3`、`rho_pooled_gpr_kg_m3` | 當圈 v1 密度分別乘 $\exp(e_{n-1})$、$\exp(\hat e_n^{\mathrm{same}})$、$\exp(\hat e_n^{\mathrm{pooled}})$，kg/m³ | Trial8 兩份逐點檔各 2,115 列、Trial9 逐點檔 2,265 列，保存還原式全列差 0 | [verified: point files] |
@@ -418,13 +418,13 @@ Phase 2／2R checkpoint 與 Phase 3 歷史基線保持唯讀。兩份最終事�
 
 ## Phase 4／Phase 5 V2 SQLite 實際欄位對照
 
-Phase 4 v1、v2 與 Phase 5 V2 Ridge 的同名欄位須連同模型版本及訓練集合閱讀。下列四個主要保存庫的數值表欄名已與 schema 對照。
+Phase 4 A、v2 與 Phase 5 V2 Ridge 的同名欄位須連同模型版本及訓練集合閱讀。下列四個主要保存庫的數值表欄名已與 schema 對照。
 
 | 欄位 | 定義與單位 | 來源與關聯 | 狀態 |
 | --- | --- | --- | --- |
-| Phase 3／Phase 4 V1／V2 的 `h_phase_nt` | 各庫同名但不同響應：Phase 3 為 $\bar H_{4.65}$，V1 為 $\bar H_{\tau_k^{\mathrm{V1}}}$，V2 為 $\bar H_{\tau_{\mathrm{V2}}}$；皆為 nT | 三庫 25 場、214,907 個 `{storm_id,time_us}` 完全對齊，L2 與 quiet MSIS 相位密度逐值相同；`h_phase_nt` 三組兩兩比較，每組 214,907 筆均不同。不能只憑欄名或時間鍵跨版代入 $G$ | [verified: full read-only join] |
-| V1／V2 的 `r_fit`、`tau_hours`、`gain_per_nt` | V1 D-model：$R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{V1}}$、$G_{\mathrm{V1}}$；V2：$R_{\mathrm{P4},k}$、共同 $\tau_{\mathrm{V2}}$、$G_{\mathrm{V2}}$ | V1 `trial4_joint_fit_events` 須先限定 `model='D_free_r_tau'`；25 場的 V1／V2 `r_fit`、`tau_hours` 全部不同，$G_{\mathrm{V1}}=0.0007050541071710351$、$G_{\mathrm{V2}}=0.0006898286353846385$ nT⁻¹。相同欄名不代表相同參數 | [verified: event-table join and model table] |
-| `rho_trial4_joint_phase_kg_m3`、`rho_phase4_v2_phase_kg_m3` | Phase 4 v1／v2 的 $\rho_{\mathrm{MSIS,q}}R_{\mathrm{fit}}e^{GH}$，kg/m³ | v1 每場 $\tau_k$，v2 共用 4.75 h；$R,G,H$ 只能同版配對 | [verified: code and saved minutes] |
+| Phase 3／Phase 4 A／V2 的 `h_phase_nt` | 各庫同名但不同響應：Phase 3 為 $\bar H_{4.65}$，V1 為 $\bar H_{\tau_k^{\mathrm{P4A}}}$，V2 為 $\bar H_{\tau_{\mathrm{P4B}}}$；皆為 nT | 三庫 25 場、214,907 個 `{storm_id,time_us}` 完全對齊，L2 與 quiet MSIS 相位密度逐值相同；`h_phase_nt` 三組兩兩比較，每組 214,907 筆均不同。不能只憑欄名或時間鍵跨版代入 $G$ | [verified: full read-only join] |
+| V1／V2 的 `r_fit`、`tau_hours`、`gain_per_nt` | V1 D-model：$R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{P4A}}$、$G_{\mathrm{P4A}}$；V2：$R_{\mathrm{P4},k}$、共同 $\tau_{\mathrm{P4B}}$、$G_{\mathrm{P4B}}$ | V1 `trial4_joint_fit_events` 須先限定 `model='D_free_r_tau'`；25 場的 V1／V2 `r_fit`、`tau_hours` 全部不同，$G_{\mathrm{P4A}}=0.0007050541071710351$、$G_{\mathrm{P4B}}=0.0006898286353846385$ nT⁻¹。相同欄名不代表相同參數 | [verified: event-table join and model table] |
+| `rho_trial4_joint_phase_kg_m3`、`rho_phase4_v2_phase_kg_m3` | Phase 4 A／v2 的 $\rho_{\mathrm{MSIS,q}}R_{\mathrm{fit}}e^{GH}$，kg/m³ | v1 每場 $\tau_k$，v2 共用 4.75 h；$R,G,H$ 只能同版配對 | [verified: code and saved minutes] |
 | `residual_log_density`、`gain_per_nt` | 前者為 $\ln(\rho_{\mathrm{L2}}/\rho_{\mathrm{D}})$，無單位；後者為所屬 v1／v2 模型 $G$，nT⁻¹ | `residual_log_density` 在 v1／v2 各分鐘表各自以本版 D-model 為分母；不能只按欄名跨版聯接 | [verified: prediction code/schema] |
 | `r_rq`、`r_fit_over_r_rq`、`r_fit_near_upper_bound` | Phase 3 暴前倍率、Phase 4 同場擬合倍率除以暴前倍率（皆無單位）、以及 $R_{\mathrm{fit}}\ge0.99R_{\max}$ 的 0／1 診斷旗標 | v1 最佳化限制 $0<R<2$；`r_rq` 不等於 `r_fit`，比值只作差異診斷 | [verified: v1 fit code/schema] |
 | `tau_within_1pct_low_hours`、`tau_within_1pct_high_hours` | 固定該場已擬合 $R$ 與共同 $G$，逐一代入候選 $\tau$ 後，事件 MSE 不超過最小 MSE 1.01 倍的首／末格點，h | 只是條件式損失帶，不是重新擬合 $R,G$ 的信賴區間；固定 $\tau$ 基線兩端同為基線值 | [verified: v1 fit code] |
@@ -435,7 +435,7 @@ Phase 4 v1、v2 與 Phase 5 V2 Ridge 的同名欄位須連同模型版本及訓�
 | `event_equal_mse_log_density`、`event_equal_rmse_log_density` | v1 模型每場分鐘 MSE 先平均，再對 25 場等權平均；後者是此前者開根號，皆無單位 | 不等於 214,907 個分鐘直接 pooled 的 RMSE | [verified: fit code and saved model score] |
 | `r_k_tau_fixed` | `phase4_v2_tau_fixed_r_v1` 中 $\tau=4.75$ h 的 `phase4_v2_events.r_fit` 精確快照，無單位 | 25 場逐事件複製，不是另一輪重新擬合；與 v1 每場 $\tau_k$ 的 $R$ 不可混用 | [verified: snapshot code/schema] |
 | `quiet_start_time_us`、`quiet_end_exclusive_time_us` | Phase 5 V2 `event_input` 所選暴前 quiet 校準段的 UTC 起點與不含終點，us | 校準段用於 `r_phase3`、暴前 SME、末 81 日 F10.7A 特徵；選段依事後事件 $t_0$ | [verified: Ridge input code/schema] |
-| `selected_features`、`train_rmse_r`、`five_event_rmse_r` | 每折選中的因素名稱清單；20 訓練事件、5 留出事件各自的 $R$ RMSE，後兩者無單位 | Ridge 訓練標籤為 $\Delta R_k^{\mathrm{V2}}=R_{\mathrm{P4},k}-R_{\mathrm{P3},k}$；五折分數是在同一五折上挑因素後所得 | [verified: Ridge fold code/schema] |
+| `selected_features`、`train_rmse_r`、`five_event_rmse_r` | 每折選中的因素名稱清單；20 訓練事件、5 留出事件各自的 $R$ RMSE，後兩者無單位 | Ridge 訓練標籤為 $\Delta R_k^{\mathrm{P4B}}=R_{\mathrm{P4},k}-R_{\mathrm{P3},k}$；五折分數是在同一五折上挑因素後所得 | [verified: Ridge fold code/schema] |
 | `baseline_train_rmse_r`、`baseline_five_event_rmse_r` | 不加 Ridge 修正時 $\widehat{\Delta R}=0$，訓練／留出事件的 $\sqrt{\operatorname{mean}(\Delta R^2)}$，無單位 | 對應直接用 Phase 3 暴前 $R$ 的基線；與 Ridge 兩個 RMSE 使用同折事件 | [verified: Ridge evaluate code] |
 | `r_pred`、`train_mean`、`train_scale` | 留出場 $\widehat R_k^{\mathrm{LOO}}=R_{\mathrm{P3},k}+\widehat{\Delta R}_k^{\mathrm{LOO}}$（無單位）；全 25 場最終 Ridge 因素的訓練平均與 `StandardScaler` 尺度（各同因素原單位） | `heldout_prediction.r_pred` 用 20 場折參數；`final_parameter.train_mean/train_scale` 用全 25 場重擬合，兩組參數不能混用 | [verified: Ridge code/schema] |
 | `rho_phase4_v1_phase_kg_m3`、`rho_phase4_v2_phase_kg_m3`、`rho_ridge_phase_kg_m3` | Phase 5 V2 對照庫逐分鐘的 v1、v2 同場 D-model 與留場 Ridge 密度，kg/m³ | 三欄在 `(storm_id,time_us)` 精確對齊；圖只畫 L2、v1、Ridge，Ridge 用 v2 的 $G,H$ | [verified: comparison code/figure] |
@@ -448,12 +448,12 @@ Phase 4 v1、v2 與 Phase 5 V2 Ridge 的同名欄位須連同模型版本及訓�
 | 欄位 | 定義與單位 | 來源與關聯 | 狀態 |
 | --- | --- | --- | --- |
 | `feature`、`feature_set`、`features`、`factor`、`model`、`name`、`value` | 特徵名、候選集合名／逗號分隔清單、單因素名、線性控制模型名、基線摘要名，以及 `event_feature` 的特徵值 | `value` 的單位依同列 `feature` 決定；`features`／`feature_set` 是選模標籤，不是可直接代入的數值向量 | [verified: schema/feature code] |
-| `source_algorithm_version`、`rmse_log_density` | Phase 4 v2 $R$ 快照的來源演算法版與該事件同場擬合的 log 密度 RMSE（無單位） | `phase4_v2_r_targets_v1/v2` 的 `r_fit` 是目標標籤，不是新事件可事前知道的輸入 | [verified: target snapshot schema/code] |
+| `source_algorithm_version`、`rmse_log_density` | Phase 4 B $R$ 快照的來源演算法版與該事件同場擬合的 log 密度 RMSE（無單位） | `phase4_v2_r_targets_v1/v2` 的 `r_fit` 是目標標籤，不是新事件可事前知道的輸入 | [verified: target snapshot schema/code] |
 | `peak_sme_nt`、`min_symh_nt`、`log_r_fit` | 事件內 SME 最大值、SYM-H 最低值（nT），及 $\ln R_{\mathrm{P4},k}$（無單位） | 初版 `storm_r_gpr_v1` 以前兩個事件全窗極值預測 log $R$；它們不是暴前可用特徵 | [verified: initial GPR code] |
 | `r_pred_std_log`、`r_train_mean` | GPR 輸出的 log $R$ 標準差（無單位）、$\exp[\operatorname{mean}_{\mathrm{train}}(\ln R_{\mathrm{fit}})]$（無單位） | `r_train_mean` 是訓練場幾何均值基線，不是 $R$ 算術平均；`r_pred_std_log` 不等於 $R$ 空間的 `delta_r_std` | [verified: GPR code] |
 | `distance_days`、`quiet_duration_h`、`quiet_end_us`、`held_out_quiet_end_us` | quiet 段末至事件最低點距離（day）、段長（h）、quiet 段排他末端的 UTC key（us） | 後兩個舊欄名實際複製 `quiet_end_exclusive_time_us`；相同末端的事件視為同一 quiet 組，分折須同組不拆 | [verified: quiet/linear code] |
 | `quiet_mean_sme_nt`、`quiet_max_sme_nt`、`quiet_mean_symh_nt`、`quiet_mean_ap` | quiet 段 SME 平均／最大、SYM-H 平均（nT）及 ap 平均（指數） | 都在選定校準段的時間支持內彙總；段選取仍依事件 $t_0$，不是事前固定日曆窗 | [verified: quiet feature code] |
-| `quiet_mean_h_nt`、`quiet_std_h_nt`、`quiet_max_abs_h_nt`、`r_h_adjusted` | quiet 段相應 $H$ 的平均／標準差／最大絕對值（nT）；$r_{\mathrm{h-adjusted}}=R_{\mathrm{P3},k}\exp(-G_{\mathrm{V2}}\overline H_{\mathrm{quiet}})$ | `r_h_adjusted` 是探索性 $H$ 校正參考，與正式 Ridge 的 $\widehat R$ 不同 | [verified: quiet-response code] |
+| `quiet_mean_h_nt`、`quiet_std_h_nt`、`quiet_max_abs_h_nt`、`r_h_adjusted` | quiet 段相應 $H$ 的平均／標準差／最大絕對值（nT）；$r_{\mathrm{h-adjusted}}=R_{\mathrm{P3},k}\exp(-G_{\mathrm{P4B}}\overline H_{\mathrm{quiet}})$ | `r_h_adjusted` 是探索性 $H$ 校正參考，與正式 Ridge 的 $\widehat R$ 不同 | [verified: quiet-response code] |
 | `delta_r_pred`、`delta_r_std`、`r_ridge` | 預測 $\widehat{\Delta R}_k=\widehat R_k-R_{\mathrm{P3},k}$、其 $R$ 空間標準差（皆無單位），及對照密度庫實際使用的 Ridge $R$ | `delta_r_pred` 與 `r_pred` 的關係依試算模型核對；GPR log 空間輸出不能直接當 $R$ 空間標準差 | [verified: trial/schema] |
 | `amplitude_r`、`length_scale`、`noise_std_r` | 探索 GPR 的固定 $\Delta R$ kernel 振幅、標準化特徵 RBF 長度尺度、$R$ 空間白噪聲標準差，皆無單位 | 與 Phase 3/4 時間常數 $\tau$、Ridge `alpha` 不同；v19 以內層 15／5 選六組平滑設定 | [verified: prior/smooth GPR code] |
 | `inner_rmse_log_r`、`inner_rmse_log_correction`、`inner_rmse_delta_r`、`inner_rmse_r`、`selection_rmse_r` | 內驗證 log $R$、log 修正、$\Delta R$ 或 $R$ RMSE；`selection_rmse_r` 是 v16 五場選模分數，皆無單位 | 分母和目標尺度不同，不可只因同名 RMSE 比大小；v16 的選模五場也是報告的五場，非獨立外測 | [verified: selection code/report] |

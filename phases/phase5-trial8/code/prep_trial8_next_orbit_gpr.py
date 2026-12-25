@@ -19,7 +19,7 @@ from calc_trial8_next_orbit_gpr import predict_event
 
 ROOT = Path("phases/phase5-trial8")
 ANCHORS = Path("phases/phase5-trial1/data/sqlite/swarm_a_phase4_trial4_altitude_gpr_v1.sqlite")
-TRIAL4 = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
+TRIAL4 = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 POINTS = ROOT / "data/analysis/trial8_next_orbit_predictions.csv"
 METRICS = ROOT / "data/analysis/trial8_next_orbit_metrics.csv"
 FIGURES = ROOT / "figures/next_orbit_25storm"

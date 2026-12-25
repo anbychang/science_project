@@ -2,7 +2,7 @@
 
 狀態：[done: negative]，2026-11-01。**Trial 10–12 都未改善 M1；目前不採用 GPR 修正。** 本報告只記終版。[Trial 1–13 整合報告](phase_5_trial1_13_report.md)保留嘗試過程。
 
-符號對照：本報告 Trial10–12 的 $\rho_{\mathrm{M1}}$ 讀 Phase 3 保存的 pooled M1，內含同場暴前校準 $R_{\mathrm{P3},k}$ 與固定 $\tau=4.65$ h。表中的 D-model 只作同圈參考，讀 Phase 4 V1 同場擬合 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{V1}}$ 的密度；不是 Phase 4 V2，也不是 GPR 的訓練基底。見[共用變數表](../../../VARIABLES.md)。
+符號對照：本報告 Trial10–12 的 $\rho_{\mathrm{M1}}$ 讀 Phase 3 保存的 pooled M1，內含同場暴前校準 $R_{\mathrm{P3},k}$ 與固定 $\tau=4.65$ h。表中的 D-model 只作同圈參考，讀 Phase 4 A 同場擬合 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{P4A}}$ 的密度；不是 Phase 4 B，也不是 GPR 的訓練基底。見[共用變數表](../../../VARIABLES.md)。
 
 ## 資料條件與評分
 
@@ -39,7 +39,7 @@ RMSE 已除以圈數，20 場與 5 場的值可用同一尺度比較；能否轉
 $$
 \operatorname{RMSE}_{\log\rho}(\text{方法})=
 \begin{cases}
-0.11000 & \text{Phase 4 V1 D-model（同場擬合參考）}\\
+0.11000 & \text{Phase 4 A D-model（同場擬合參考）}\\
 0.20663 & \text{Phase 3 M1}\\
 0.21960 & \text{Trial 10 GPR}\\
 0.21922 & \text{Trial 11 GPR}\\
@@ -126,7 +126,7 @@ $$
 | 整場沒有 L2 | 不啟用 Trial 9–12 的 GPR 修正；目前沒有可部署的無 L2 密度終版 |
 | 上一圈有 L2 | Trial 9 的跨場 GPR 有條件改善；保留為[歷史結果](../../phase5-trial9/reports/trial9_pooled_orbit_gpr_report.md) |
 
-Trial 10–12 修正的是**歷史 Phase 3 M1**，沒有試過修正 Phase 4 D-model。M1 的 $R_{\mathrm{P3},k}$ 使用同場暴前 L2，Phase 4 V1 的 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{V1}}$ 使用同場事件 L2；本次只驗證 GPR **殘差層**的留場表現，沒有完成端到端無 L2 驗證。這 25 場也曾用來設計特徵，新的修正主張需用新磁暴檢驗。
+Trial 10–12 修正的是**歷史 Phase 3 M1**，沒有試過修正 Phase 4 D-model。M1 的 $R_{\mathrm{P3},k}$ 使用同場暴前 L2，Phase 4 A 的 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{P4A}}$ 使用同場事件 L2；本次只驗證 GPR **殘差層**的留場表現，沒有完成端到端無 L2 驗證。這 25 場也曾用來設計特徵，新的修正主張需用新磁暴檢驗。
 
 ## 證據與重算入口
 

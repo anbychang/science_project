@@ -24,13 +24,13 @@ Phase 3 的正式表與現行輸入一致：
 
 審查時，`sme_response_nt` 是 `SME − 65 nT` 經一階濾波的結果，時間常數固定為 4.65 小時。這個值沿用 Phase 3 Trial 1 的 M1 格點。
 
-審查時，正式 Phase 4 曾自行掃描 0 至 15 小時，選出 4.91 小時，與 Phase 3 不同。保存研究 Phase 4 V2 的細掃得到 4.75 小時。
+審查時，正式 Phase 4 曾自行掃描 0 至 15 小時，選出 4.91 小時，與 Phase 3 不同。保存研究 Phase 4 B 的細掃得到 4.75 小時。
 
-**決定（Anby，2026-12-25）：正式鏈的時間常數統一用 4.75 小時。** 同日先決定統一用 4.65 小時，之後改成 4.75 小時，與 Phase 4 V2 的細掃結果相同。[done] Phase 3 與 Phase 4 都改為固定 4.75 小時並重建。Phase 4 只擬合共同增益與逐場倍率，並核對 Phase 3 metadata 的 `sme_tau_hours`。
+**決定（Anby，2026-12-25）：正式鏈的時間常數統一用 4.75 小時。** 同日先決定統一用 4.65 小時，之後改成 4.75 小時，與 Phase 4 B 的細掃結果相同。[done] Phase 3 與 Phase 4 都改為固定 4.75 小時並重建。Phase 4 只擬合共同增益與逐場倍率，並核對 Phase 3 metadata 的 `sme_tau_hours`。
 
 - Phase 3 重建前後逐欄比對：217,912 分鐘中，觀測密度、完整模型密度、平靜密度與配對數 0 列不同。只有 `sme_response_nt` 改變，最大差 16.1 nT；metadata 只有 `sme_tau_hours` 改變。
 - Phase 4 的 `sme_response_nt` 與 Phase 3 同名欄逐分鐘相同（最大差 0）。共同增益為 0.000736704 /nT。25 場等權 RMSE：擬合 4.91 小時為 0.181868，固定 4.65 小時為 0.181939，固定 4.75 小時為 0.181895。
-- Phase 3 Trial、Phase 4 V1 與 Phase 5 Trial 是凍結成果，保留各自原本的時間常數。
+- Phase 3 Trial、Phase 4 A 與 Phase 5 Trial 是凍結成果，保留各自原本的時間常數。
 
 **決定（Anby，2026-12-25）：Phase 3 不再計算 SME 響應。** [done] 移除 `sme_response_nt` 欄，以及 metadata 的 `sme_tau_hours`、`sme_reference_nt`、`sme_warmup_minutes_per_segment`。理由：Phase 3 的密度都與 τ 無關，而 Phase 4 自己計算同一個響應，兩邊逐分鐘相同，所以這一欄重複。之後改 τ 只須重建 Phase 4。三個參數的理由移到 [Phase 4 執行規格](../../phase4/docs/plans/phase_4_execution_plan.md)。重建後逐欄比對：Phase 3 的 217,912 分鐘，四個密度與配對數欄 0 列不同；Phase 4 的分鐘表與事件表 0 列不同，metadata 只有 `phase3_sha256` 改變。
 

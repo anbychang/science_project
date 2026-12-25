@@ -9,7 +9,7 @@ from calc_phase4_v2_fit import fit_shared_tau, response_at_tau
 from load_phase4_v2_inputs import load_density_rows, load_phase_events
 
 
-OUTPUT = Path("phases/phase4-v2/data/sqlite/shared_tau_grid_v1.sqlite")
+OUTPUT = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_tau_grid.sqlite")
 
 
 def fit_shared_tau_grid() -> list[tuple[float, float, float]]:

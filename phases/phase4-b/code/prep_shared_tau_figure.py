@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FormatStrFormatter
 
 
-DATA_DIR = Path("phases/phase4-v2/data/sqlite")
-OUTPUT = Path("phases/phase4-v2/figures/shared_tau_rmse.png")
+DATA_DIR = Path("phases/phase4-b/data/sqlite")
+OUTPUT = Path("phases/phase4-b/figures/shared_tau_rmse.png")
 
 
 def load_scores(database_name: str, table_name: str) -> list[tuple[float, float]]:
@@ -25,8 +25,8 @@ def load_scores(database_name: str, table_name: str) -> list[tuple[float, float]
 
 def main() -> None:
     """Input: V2 coarse/fine SQLite. Output: two-panel RMSE PNG under figures/."""
-    coarse = load_scores("shared_tau_grid_v1.sqlite", "shared_tau_grid")
-    fine = load_scores("shared_tau_fine_v1.sqlite", "shared_tau_fine")
+    coarse = load_scores("swarm_a_phase4_b_tau_grid.sqlite", "shared_tau_grid")
+    fine = load_scores("swarm_a_phase4_b_tau_fine.sqlite", "shared_tau_fine")
     if len(coarse) != 151 or len(fine) != 31:
         raise ValueError("Expected 151 coarse and 31 fine tau candidates.")
     coarse_best = min(coarse, key=lambda row: row[1])

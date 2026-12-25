@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 
 
 PREDICTIONS = Path("phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite")
-EVENTS = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
+EVENTS = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 FIGURE = Path("phases/phase5/figures/phase5_density_25storm_overview.png")
 MICROSECONDS_PER_DAY = 86_400_000_000
 DENSITY_PLOT_SCALE = 1e12

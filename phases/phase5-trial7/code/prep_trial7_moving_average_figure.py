@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-SOURCE = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
+SOURCE = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 OUTPUT = Path("phases/phase5-trial7/data/analysis/trial7_s20240511t0214_minute.csv")
 FIGURE = Path("phases/phase5-trial7/figures/trial7_s20240511t0214_moving_average.png")
 STORM_ID = "S20240511T0214"

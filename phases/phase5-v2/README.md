@@ -1,14 +1,14 @@
-# Phase 5 V2：估計 Phase 4 V2 事件 R
+# Phase 5 V2：估計 Phase 4 B 事件 R
 
 共用符號與單位：[VARIABLES.md](../../VARIABLES.md)。
 
-狀態：[done: exploratory]。以 Phase 4 V2 事件倍率為回溯目標，搜尋特徵並建立 Ridge 候選。開發事件同時參與選模與評分，不能當獨立外測或正式採用依據。因素、分數、密度圖定義與限制見 [Ridge 報告](reports/storm_r_ridge_report.md)。
+狀態：[done: exploratory]。以 Phase 4 B 事件倍率為回溯目標，搜尋特徵並建立 Ridge 候選。開發事件同時參與選模與評分，不能當獨立外測或正式採用依據。因素、分數、密度圖定義與限制見 [Ridge 報告](reports/storm_r_ridge_report.md)。
 
 
 ## 現行資料路徑
 
 ```text
-Phase 4 V2 phase4_v2_events.r_fit -> 25 個 R 目標快照
+Phase 4 B phase4_v2_events.r_fit -> 25 個 R 目標快照
 Phase 3 原本 R + Phase 2／1 天氣 -> 25 場 × 23 因素
   -> 五次 20/5 分數引導搜尋 -> 一組固定因素
   -> Ridge 逐場修正量 + 全 25 場研究模型
@@ -16,7 +16,7 @@ Phase 3 原本 R + Phase 2／1 天氣 -> 25 場 × 23 因素
 
 | 項目 | 路徑 |
 | --- | --- |
-| Phase 4 V2 目標快照入口 | `code/prep_phase4_v2_r_targets.py` |
+| Phase 4 B 目標快照入口 | `code/prep_phase4_v2_r_targets.py` |
 | 目標快照 SQLite | `data/sqlite/phase4_v2_r_targets_v2.sqlite` |
 | Ridge 主線入口 | `code/prep_storm_r_ridge.py` |
 | 主結果 SQLite | `data/sqlite/storm_r_ridge_v21.sqlite` |

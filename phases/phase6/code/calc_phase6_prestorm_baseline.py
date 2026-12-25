@@ -14,7 +14,7 @@ DEFAULT_PHASE1_DATABASE = Path(
     "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
 )
 DEFAULT_EVENT_DATABASE = Path(
-    "phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite",
+    "phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite",
 )
 DEFAULT_QUIET_DATABASE = Path(
     "phases/phase6/data/sqlite/swarm_a_phase6_quiet_audit_v1.sqlite",

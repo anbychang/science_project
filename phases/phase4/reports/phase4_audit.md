@@ -20,10 +20,10 @@ Phase 4 的正式表與公式、輸入一致：
 
 | 保存研究 | 響應時間 | 讀它的程式 |
 | --- | --- | --- |
-| `swarm_a_trial4_joint_fit_tau15.sqlite` | 每場各自擬合 | Phase 5、Phase 5 Trial 1/6/7/8、Phase 6 等，共 18 處 |
-| Phase 4 V2（`phases/phase4-v2`） | 共同 4.75 小時 | Phase 5 V2 Ridge 的倍率目標 |
+| `swarm_a_phase4_a_storm_tau.sqlite` | 每場各自擬合 | Phase 5、Phase 5 Trial 1/6/7/8、Phase 6 等，共 18 處 |
+| Phase 4 B（`phases/phase4-b`） | 共同 4.75 小時 | Phase 5 V2 Ridge 的倍率目標 |
 
-Anby 於 2026-12-25 決定正式鏈統一用 4.75 小時，與 Phase 4 V2 相同。但 Phase 5 Ridge 的 R 來自 Phase 4 V2 的軌道相位平均密度擬合，正式 Phase 4 用分鐘密度，兩者的 R 仍然不同。這些保存研究依規則維持唯讀；要讓 Phase 5 改讀正式 Phase 4，須由 Anby 決定，並另建輸出。
+Anby 於 2026-12-25 決定正式鏈統一用 4.75 小時，與 Phase 4 B 相同。但 Phase 5 Ridge 的 R 來自 Phase 4 B 的軌道相位平均密度擬合，正式 Phase 4 用分鐘密度，兩者的 R 仍然不同。這些保存研究依規則維持唯讀；要讓 Phase 5 改讀正式 Phase 4，須由 Anby 決定，並另建輸出。
 
 ## 2. 殘差有固定的時間形狀
 
@@ -89,9 +89,9 @@ SME 低於 65 nT（H < 0）的 5,110 分鐘，平均殘差 −0.112，模型高�
 `prep_h_tau_phase.py` 的輸入 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` 已不存在。它的輸出 `swarm_a_phase3_h_tau_phase_v1.sqlite` 仍被 Phase 3 Trial 1、Trial 2、Phase 5 與 Phase 5 Trial 10 讀取。
 
 - 現有檔案可以讀，但無法從現行輸入重建。
-- [Phase 4 V2](../../phase4-v2/README.md) 也無法重建。它的兩個輸入 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` 與 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite` 都不在原位。後者有一份快照在 `phases/phase4/data/sqlite/`，但 V2 程式不讀那裡。V2 的輸出仍被 Phase 5 V2 Ridge 使用。
-- Phase 4 V1 可以重建：它只讀 `phases/phase4/data/sqlite/` 內保存的兩份快照，兩者都在。
-- `phases/phase4/data/sqlite/` 還有 5 個保存檔，其中 3 個名稱是 `phase3`，4 個帶 `_v1` 或 `exploratory`。這些是凍結成果，依規則不改名、不刪除；只記錄名稱與內容的 Phase 不一致。
+- [Phase 4 B](../../phase4-b/README.md) 也無法重建。它的兩個輸入 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` 與 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite` 都不在原位。後者有一份快照在 `phases/phase4-a/data/sqlite/`，但 Phase 4 B 程式不讀那裡。Phase 4 B 的輸出仍被 Phase 5 V2 Ridge 使用。
+- Phase 4 A 可以重建：它只讀 `phases/phase4-a/data/sqlite/` 內保存的兩份快照，兩者都在。
+- 已依 Anby 的決定，把 V1、V2 改稱 Phase 4 A、B，並搬到 `phases/phase4-a/`、`phases/phase4-b/`。SQLite 檔名改為 `swarm_a_phase4_a_*`、`swarm_a_phase4_b_*`，3 份 Phase 3 快照拿掉 `_v1`；內容與表名不變。讀取端的路徑已一起改。快照 `swarm_a_phase3_prediction_tau465_exploratory.sqlite` 的名稱保留。
 
 ## 6. 沒有執行規格
 
@@ -103,8 +103,8 @@ Phase 1 至 Phase 3 都有 `docs/plans/` 下的執行規格。Phase 4 只有 REA
 
 固定共同 τ 是否足夠，保存研究已經回答：
 
-- [Phase 4 V1](trial4_joint_fit_tau15_report.md)：從 Phase 3 M1 出發，逐一放開 R 與 τ。只放開每場 R，RMSE 從 0.207 降到 0.113；只放開每場 τ，幾乎沒變（0.205）；兩者都放開為 0.110。大部分改善來自每場的 R，逐場 τ 只有小幅幫助，而且許多場有多個差不多好的 τ。
-- [Phase 4 V2](../../phase4-v2/reports/shared_tau_grid_report.md)：依 V1 的結論改用共同 τ。粗掃 0 至 15 小時、細掃 4.6 至 4.9 小時，選出 4.75 小時，RMSE 0.113。V2 寫明沒有留出事件的測試。
+- [Phase 4 A](../../phase4-a/reports/trial4_joint_fit_tau15_report.md)：從 Phase 3 M1 出發，逐一放開 R 與 τ。只放開每場 R，RMSE 從 0.207 降到 0.113；只放開每場 τ，幾乎沒變（0.205）；兩者都放開為 0.110。大部分改善來自每場的 R，逐場 τ 只有小幅幫助，而且許多場有多個差不多好的 τ。
+- [Phase 4 B](../../phase4-b/reports/shared_tau_grid_report.md)：依 Phase 4 A 的結論改用共同 τ。粗掃 0 至 15 小時、細掃 4.6 至 4.9 小時，選出 4.75 小時，RMSE 0.113。Phase 4 B 寫明沒有留出事件的測試。
 
 兩者都用軌道相位平均密度。2026-12-25 在正式分鐘資料上重做共同 τ 掃描與逐場 τ 擬合，結論相同（3.7 至 6.4 小時都在最佳值 1% 內；逐場 τ 只改善 1.07%）。
 

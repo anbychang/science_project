@@ -1,12 +1,12 @@
 # Phase 5 V2：磁暴特徵與 GPR 歷史試驗
 
-符號對照：Phase 3 暴前倍率記為 $R_{\mathrm{P3},k}$，Phase 4 V2 同場擬合目標記為 $R_{\mathrm{P4},k}$，Phase 4 V1 D-model 擬合倍率記為 $R_{\mathrm{P41},k}$。本報告保留各輪試驗當時的局部簡寫；讀取時依其資料來源辨識，不能把三者互換。
+符號對照：Phase 3 暴前倍率記為 $R_{\mathrm{P3},k}$，Phase 4 B 同場擬合目標記為 $R_{\mathrm{P4},k}$，Phase 4 A D-model 擬合倍率記為 $R_{\mathrm{P41},k}$。本報告保留各輪試驗當時的局部簡寫；讀取時依其資料來源辨識，不能把三者互換。
 
 狀態：[historical]。本頁保留第一至十九輪探索及當時的決定。現行主線、固定三因素 Ridge、來源快照與完整限制見[Ridge 報告](storm_r_ridge_report.md)。下方各輪分數不得合併成現行模型的獨立外測結果。
 
 ## 目標值確認
 
-狀態：[done]。要估計的 $R_k$ 是 [Phase 4 V2 共同 $\tau$ 報告](../../phase4-v2/reports/shared_tau_grid_report.md)中的 25 場事件值；本輪歷史快照為 `data/sqlite/phase4_v2_r_targets_v1.sqlite` 的 `phase4_v2_r_target`，共同 $\tau=4.75$ h、$G=0.0006898286353844309\ \mathrm{nT}^{-1}$。它與現行 `phase4_v2_events` 使用同一 V2 模型定義，但保存的 25 個 $R$ 並非逐值相同：最大絕對差 $1.69\times10^{-13}$，$G$ 差 $2.08\times10^{-16}\ \mathrm{nT}^{-1}$。現行 Ridge 使用 `phase4_v2_r_targets_v2.sqlite`，其 $R$、$G$ 與現行 Phase 4 V2 逐值相同。Phase 3 原本的 $R_k$ 只是某些模型的輸入或基準；Phase 4 v1 自由 $\tau_k$ 的 $R_k$ 不是本輪目標。此目標仍是由同一批事件 L2 密度回溯擬合出的參數，並非物理真值或預報時已知量。
+狀態：[done]。要估計的 $R_k$ 是 [Phase 4 B 共同 $\tau$ 報告](../../phase4-b/reports/shared_tau_grid_report.md)中的 25 場事件值；本輪歷史快照為 `data/sqlite/phase4_v2_r_targets_v1.sqlite` 的 `phase4_v2_r_target`，共同 $\tau=4.75$ h、$G=0.0006898286353844309\ \mathrm{nT}^{-1}$。它與現行 `phase4_v2_events` 使用同一 V2 模型定義，但保存的 25 個 $R$ 並非逐值相同：最大絕對差 $1.69\times10^{-13}$，$G$ 差 $2.08\times10^{-16}\ \mathrm{nT}^{-1}$。現行 Ridge 使用 `phase4_v2_r_targets_v2.sqlite`，其 $R$、$G$ 與現行 Phase 4 B 逐值相同。Phase 3 原本的 $R_k$ 只是某些模型的輸入或基準；Phase 4 A 自由 $\tau_k$ 的 $R_k$ 不是本輪目標。此目標仍是由同一批事件 L2 密度回溯擬合出的參數，並非物理真值或預報時已知量。
 
 狀態：[historical]。25 場各做一次留出測試；兩個磁暴特徵的 GPR 尚未勝過訓練集平均值。
 
@@ -15,11 +15,11 @@
 | GPR | 0.209564 |
 | 每折訓練集平均 log-R | 0.207254 |
 
-來源：Phase 4 V2 `phase4_v2_events.r_fit`，共同 $\tau=4.75$ h、$G=0.000689829\ \mathrm{nT}^{-1}$。輸入特徵是 Phase 2 `storm_minute_feature_v5` 每場完整分鐘視窗的 `max(sme_nt)`、`min(symh_nt)`；完整視窗結束後才可取得。GPR 在每折的 20 場訓練資料上標準化及擬合，預測其餘 5 場；固定亂數種子 42，五折覆蓋 25 場。
+來源：Phase 4 B `phase4_v2_events.r_fit`，共同 $\tau=4.75$ h、$G=0.000689829\ \mathrm{nT}^{-1}$。輸入特徵是 Phase 2 `storm_minute_feature_v5` 每場完整分鐘視窗的 `max(sme_nt)`、`min(symh_nt)`；完整視窗結束後才可取得。GPR 在每折的 20 場訓練資料上標準化及擬合，預測其餘 5 場；固定亂數種子 42，五折覆蓋 25 場。
 
 結果庫：`data/sqlite/storm_r_gpr_v1.sqlite`，`storm_r_prediction` 每場一筆，保留特徵、擬合標籤、留出預測、log 尺度標準差、該折訓練平均基準與折號。`metadata` 記錄來源、共同參數及切分設定。實測五折各 5 場，`PRAGMA integrity_check=ok`。
 
-限制：Phase 4 V2 的共同 $\tau$、$G$ 是從同一 25 場選定，因此這是固定既有標籤的回溯性特徵試驗，不能解讀為對全新磁暴的獨立外測。GPR 有兩折的長度尺度碰到設定下界；不據此調整特徵或參數並重用這 25 場當新測試。此處 $R_{\mathrm{fit},k}$ 是密度模型的擬合參數，不是真實物理量。
+限制：Phase 4 B 的共同 $\tau$、$G$ 是從同一 25 場選定，因此這是固定既有標籤的回溯性特徵試驗，不能解讀為對全新磁暴的獨立外測。GPR 有兩折的長度尺度碰到設定下界；不據此調整特徵或參數並重用這 25 場當新測試。此處 $R_{\mathrm{fit},k}$ 是密度模型的擬合參數，不是真實物理量。
 
 決定：目前兩個特徵沒有顯示優於簡單基準的預測訊號；不要把這組 GPR 當作下游 $R_k$ 來源。
 
@@ -36,7 +36,7 @@
 
 第二輪結果在 `data/sqlite/storm_r_feature_trials_v2.sqlite` 的 `storm_r_prediction`、`feature_selection` 與 `metadata`。25 個預測、30 個內層候選分數，`PRAGMA integrity_check=ok`。
 
-決定：這批候選只有小幅改善，選中的組合也不穩定。第一輪已看過同一 25 場的測試結果，因此第二輪仍屬探索性比較；不能把 0.199966 當獨立、未經挑選的泛化成績。Phase 4 V2 標籤與共同參數也由這 25 場資料擬合。暫不指定單一特徵組合作為正式模型。
+決定：這批候選只有小幅改善，選中的組合也不穩定。第一輪已看過同一 25 場的測試結果，因此第二輪仍屬探索性比較；不能把 0.199966 當獨立、未經挑選的泛化成績。Phase 4 B 標籤與共同參數也由這 25 場資料擬合。暫不指定單一特徵組合作為正式模型。
 
 ## 第三輪：事前背景與恢復
 
@@ -75,9 +75,9 @@
 
 目前四批共 30 組候選中，第二輪的 0.199966 最低，但那是在重複查看相同 25 場之後得到的探索性結果。沒有獨立新事件可確認其優勢；不能繼續以這 25 場的最低分數挑正式模型。
 
-## 磁暴特徵的猜測值離 Phase 4 V2 標籤多遠
+## 磁暴特徵的猜測值離 Phase 4 B 標籤多遠
 
-狀態：[done: descriptive]。下表只比較前五輪 GPR 與 Phase 4 V2 `phase4_v2_events.r_fit` 的距離；此處的「原本 $R_k$」不是 Phase 3 的低活動段倍率。逐場距離為 $|R_{\mathrm{pred},k}-R_{\mathrm{fit},k}|$；$R$ 無單位。
+狀態：[done: descriptive]。下表只比較前五輪 GPR 與 Phase 4 B `phase4_v2_events.r_fit` 的距離；此處的「原本 $R_k$」不是 Phase 3 的低活動段倍率。逐場距離為 $|R_{\mathrm{pred},k}-R_{\mathrm{fit},k}|$；$R$ 無單位。
 
 | 方法 | 平均絕對距離 | 最遠一場距離 |
 | --- | ---: | ---: |
@@ -94,16 +94,16 @@
 
 ## 第六輪：Phase 3 原本 R、日期與選段距離
 
-狀態：[done: exploratory]。Phase 3 的操作性 $R_k$ 是 `phase3_25storm_overview.r_candidate`：從暴前低活動段的 L2／平靜 MSIS 密度比中位數取得。`r_pre_distance_days` 是該段末端到第一個強 SYM-H 低點的天數；10 場超過 14 天，最遠 74.9 天。Phase 4 V2 的 `r_fit` 是另一套同資料擬合值，兩者不可混稱。
+狀態：[done: exploratory]。Phase 3 的操作性 $R_k$ 是 `phase3_25storm_overview.r_candidate`：從暴前低活動段的 L2／平靜 MSIS 密度比中位數取得。`r_pre_distance_days` 是該段末端到第一個強 SYM-H 低點的天數；10 場超過 14 天，最遠 74.9 天。Phase 4 B 的 `r_fit` 是另一套同資料擬合值，兩者不可混稱。
 
-| 對 Phase 4 V2 `r_fit` 的比較 | 平均絕對距離 | log-R RMSE |
+| 對 Phase 4 B `r_fit` 的比較 | 平均絕對距離 | log-R RMSE |
 | --- | ---: | ---: |
 | 直接使用 Phase 3 原本 $R_k$ | 0.121346 | 0.173268 |
 | GPR 修正後 | 0.130042 | 0.186497 |
 
 GPR 學習 $\log(R_{\mathrm{fit}}/R_{\mathrm{Phase3}})$，試七組輸入：選段距離、事件日期、Phase 3 $R_k$、兩兩及三者組合，以及距離加季節。日期以事件 `t0_time_us` 的 UTC 天數或年週期表示；距離用 `log1p(days)`。每個外層 20/5 折在訓練 20 場內做四個 15/5 折選特徵。Phase 3 只有 20 個不同的暴前校準段；相同 `r_candidate` 的事件在內外層都放同一折，避免共用校準段橫跨訓練與測試。五折各 5 場。
 
-結果在 `data/sqlite/storm_r_phase3_trials_v6.sqlite`：25 個預測、35 個內層分數，`PRAGMA integrity_check=ok`。GPR 只在 11/25 場比直接使用 Phase 3 $R_k$ 更接近。原本差距最大的是 `S20240812T1652`，Phase 3 $R=0.6487$、Phase 4 V2 $R_{\mathrm{fit}}=0.9624$，差 0.3137；其暴前校準段距離 74.9 天。
+結果在 `data/sqlite/storm_r_phase3_trials_v6.sqlite`：25 個預測、35 個內層分數，`PRAGMA integrity_check=ok`。GPR 只在 11/25 場比直接使用 Phase 3 $R_k$ 更接近。原本差距最大的是 `S20240812T1652`，Phase 3 $R=0.6487$、Phase 4 B $R_{\mathrm{fit}}=0.9624$，差 0.3137；其暴前校準段距離 74.9 天。
 
 決定：Phase 3 物理選段得到的 $R_k$ 是這批比較中更強的起點；目前的日期和距離特徵沒有讓 GPR 修正勝過直接使用它。這兩個 $R$ 都來自同批 L2 密度的回溯處理；上述分數不能當成物理真值或全新事件預報能力。
 
@@ -113,7 +113,7 @@ GPR 學習 $\log(R_{\mathrm{fit}}/R_{\mathrm{Phase3}})$，試七組輸入：選�
 
 GPR 直接預測單一差值 $\Delta R=R_{\mathrm{fit}}-R_{\mathrm{Phase3}}$，輸出為 $R_{\mathrm{Phase3}}+\widehat{\Delta R}$。試 10 組一至三個特徵：原本 $R_k$、真正校準段結束日期、距離、持續時間、段內平均 SME，以及段內最大 $|H_{4.65}|$ 的組合。相同校準段在內外層驗證都保持同組；每折仍是外層 20/5、內層 15/5。
 
-| 對 Phase 4 V2 `r_fit` 的比較 | 平均絕對距離 |
+| 對 Phase 4 B `r_fit` 的比較 | 平均絕對距離 |
 | --- | ---: |
 | 直接使用 Phase 3 $R_k$ | 0.121346 |
 | 第七輪 GPR 修正 | 0.138675 |
@@ -124,7 +124,7 @@ GPR 直接預測單一差值 $\Delta R=R_{\mathrm{fit}}-R_{\mathrm{Phase3}}$，�
 
 狀態：[done: exploratory]。第七輪只使用最大 $|H|$，無法表示響應的正負方向；此輪加入校準段內平均 $H_{4.65}$ 與其標準差，試七組候選，並對照簡單的 $R_{\mathrm{Phase3}}\exp(-G\overline H)$。這個式子只是把殘留響應換算成倍率的敏感度檢查，不是 Phase 3 校準的精確逆運算。
 
-| 對 Phase 4 V2 `r_fit` 的比較 | 平均絕對距離 |
+| 對 Phase 4 B `r_fit` 的比較 | 平均絕對距離 |
 | --- | ---: |
 | 直接使用 Phase 3 $R_k$ | 0.121346 |
 | 殘留響應簡單調整 | 0.123660 |
@@ -138,7 +138,7 @@ GPR 直接預測單一差值 $\Delta R=R_{\mathrm{fit}}-R_{\mathrm{Phase3}}$，�
 
 狀態：[done: exploratory]。前幾輪的 GPR 對差值使用訓練平均值作遠離資料時的基準，可能把原本 $R_k$ 拉偏。這輪令差值 $\Delta R$ 的 GPR 先驗平均為 0；標準化只用訓練資料，固定平滑長度與噪聲尺度。內層從四組校準段特徵與兩個修正幅度中選擇，外層仍按共用低活動段分組 20/5。
 
-| 對 Phase 4 V2 `r_fit` 的比較 | 平均絕對距離 | R 尺度 RMSE | log-R RMSE |
+| 對 Phase 4 B `r_fit` 的比較 | 平均絕對距離 | R 尺度 RMSE | log-R RMSE |
 | --- | ---: | ---: | ---: |
 | 直接使用 Phase 3 $R_k$ | 0.121346 | 0.150496 | 0.173268 |
 | 零平均先驗 GPR 修正 | 0.120894 | 0.156456 | 0.177189 |
@@ -149,7 +149,7 @@ GPR 直接預測單一差值 $\Delta R=R_{\mathrm{fit}}-R_{\mathrm{Phase3}}$，�
 
 ## 第十輪：先用單因素線性模型
 
-狀態：[working: descriptive]。目標固定為單一差值 $\Delta R=R_{\mathrm{fit}}-R_{\mathrm{Phase3}}$。每次只用一個因素和截距做普通最小平方法，外層仍是按 20 個不同低活動段分組的五折 20/5。下表相關係數先把共用同一校準段的事件平均成 20 組；正斜率折數檢查五個訓練子集的方向。MAE 是 25 場留出預測的 $R_{\mathrm{Phase3}}+\widehat{\Delta R}$ 與 Phase 4 V2 `r_fit` 的平均絕對距離。
+狀態：[working: descriptive]。目標固定為單一差值 $\Delta R=R_{\mathrm{fit}}-R_{\mathrm{Phase3}}$。每次只用一個因素和截距做普通最小平方法，外層仍是按 20 個不同低活動段分組的五折 20/5。下表相關係數先把共用同一校準段的事件平均成 20 組；正斜率折數檢查五個訓練子集的方向。MAE 是 25 場留出預測的 $R_{\mathrm{Phase3}}+\widehat{\Delta R}$ 與 Phase 4 B `r_fit` 的平均絕對距離。
 
 | 單一因素 | 20 組相關係數 | 正斜率折數 | 留出 MAE |
 | --- | ---: | ---: | ---: |
@@ -286,7 +286,7 @@ GPR 直接預測單一差值 $\Delta R=R_{\mathrm{fit}}-R_{\mathrm{Phase3}}$，�
 
 ## 第十九輪：GPR 平滑度檢查
 
-狀態：[done: exploratory]。固定第十七輪的三因素與 [Phase 4 V2 $R_k$ 快照](../data/sqlite/phase4_v2_r_targets_v1.sqlite)。上一輪 GPR 訓練誤差低、五場誤差高；本輪只檢查是否因 RBF 曲線太局部。振幅固定 0.10，長度尺度試 1、2、4；雜訊標準差試 0.10、0.20，共六組。每個外層 20/5 切分先在那 20 場內做四次 15/5 分組評分，選一組設定，再以 20 場重新擬合，最後算外層 5 場。三因素不變，共用校準段不拆開。
+狀態：[done: exploratory]。固定第十七輪的三因素與 [Phase 4 B $R_k$ 快照](../data/sqlite/phase4_v2_r_targets_v1.sqlite)。上一輪 GPR 訓練誤差低、五場誤差高；本輪只檢查是否因 RBF 曲線太局部。振幅固定 0.10，長度尺度試 1、2、4；雜訊標準差試 0.10、0.20，共六組。每個外層 20/5 切分先在那 20 場內做四次 15/5 分組評分，選一組設定，再以 20 場重新擬合，最後算外層 5 場。三因素不變，共用校準段不拆開。
 
 | 方法 | 五折訓練 RMSE 平均 | 五折 5 場 RMSE 平均 |
 | --- | ---: | ---: |

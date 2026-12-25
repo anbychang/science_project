@@ -27,7 +27,7 @@ from calc_trial6_daylight import day_flags
 
 ROOT = Path("phases/phase5-trial6")
 SOURCE = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite")
-QUIET = Path("phases/phase4/data/sqlite/swarm_a_phase3_quiet_density_v1.sqlite")
+QUIET = Path("phases/phase4-a/data/sqlite/swarm_a_phase3_quiet_density.sqlite")
 ANCHORS = Path("phases/phase5-trial1/data/sqlite/swarm_a_phase4_trial4_altitude_gpr_v1.sqlite")
 OUTPUT = ROOT / "data/sqlite/swarm_a_trial6_day_fraction.sqlite"
 AUDIT = ROOT / "data/analysis/trial6_feature_audit.csv"

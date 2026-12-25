@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `phases/phase5-trial1/data/sqlite/swarm_a_phase4_trial4_altitude_gpr_v1.sqlite` | 25 場、2,295 個每圈錨點的 `storm_id,time_us,rho_l2_phase_kg_m3,rho_trial4_phase_kg_m3,residual_log_density` | 只取固定 Trial4 基線與 L2；不使用 Trial1 GPR 預測 |
 | `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite` | 事件分鐘、相位 `u_rel_rad`、原生配對數 | 唯讀；保持原相位窗口 |
-| `phases/phase4/data/sqlite/swarm_a_phase3_quiet_density_v1.sqlite` | 逐分鐘有效配對數 | 唯讀；核對原生樣本選擇 |
+| `phases/phase4-a/data/sqlite/swarm_a_phase3_quiet_density_v1.sqlite` | 逐分鐘有效配對數 | 唯讀；核對原生樣本選擇 |
 | `phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json` 與 ZIP | 每 30 秒時間、位置、L2 有效樣本 | 唯讀；計算日側比例 |
 
 一筆錨點代表中心相位 $u\pm\pi$ 約一圈的平均。既有 Trial4 參數 $R_k,\tau_k,G$ 不重估。目標仍是整圈對數殘差：

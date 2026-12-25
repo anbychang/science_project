@@ -7,8 +7,8 @@ from contextlib import closing
 from pathlib import Path
 
 
-PHASE = Path("phases/phase4/data/sqlite/swarm_a_phase3_h_tau_phase_v1.sqlite")
-DENSITY = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
+PHASE = Path("phases/phase4-a/data/sqlite/swarm_a_phase3_h_tau_phase.sqlite")
+DENSITY = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 
 
 def read_only(path: Path) -> sqlite3.Connection:

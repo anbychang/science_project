@@ -1,6 +1,6 @@
 # Swarm-A Phase 4：25 場密度模型修正報告
 
-符號對照：本報告 A／C 模型的 $R_k$ 固定為 Phase 3 暴前 $R_{\mathrm{P3},k}$；B 模型的 $R_k$ 是 B 的自由估計值；D-model 的 $R_k,G,\tau_k$ 在[共用變數表](../../../VARIABLES.md)分別記為 $R_{\mathrm{P41},k},G_{\mathrm{V1}},\tau_k^{\mathrm{V1}}$。V2 同名字母屬另一版擬合，不跨版代入。
+符號對照：本報告 A／C 模型的 $R_k$ 固定為 Phase 3 暴前 $R_{\mathrm{P3},k}$；B 模型的 $R_k$ 是 B 的自由估計值；D-model 的 $R_k,G,\tau_k$ 在[共用變數表](../../../VARIABLES.md)分別記為 $R_{\mathrm{P41},k},G_{\mathrm{P4A}},\tau_k^{\mathrm{P4A}}$。Phase 4 B 同名字母屬另一版擬合，不跨版代入。
 
 ## 先看最重要的結果
 
@@ -57,9 +57,9 @@ Phase 3 的資料和舊設定
 下面是模型公式。看不懂可以先跳過；它只是把上面的做法寫成數學。
 
 $$
-\widehat\rho_{k,i}^{\mathrm{V1}}
+\widehat\rho_{k,i}^{\mathrm{P4A}}
 =\bar\rho_{\mathrm{MSIS,q},k,i}\,R_{\mathrm{P41},k}
-\exp\!\left(G_{\mathrm{V1}}\bar H_{\tau_k^{\mathrm{V1}},k,i}\right),
+\exp\!\left(G_{\mathrm{P4A}}\bar H_{\tau_k^{\mathrm{P4A}},k,i}\right),
 $$
 
 公式裡，$k$ 是事件，$i$ 是該場有效的 UTC 分鐘錨點；上橫線表示中心 $u\pm\pi$ 相位窗口內、依原生配對數加權的平均。窗口包含錨點後的樣本，`time_us` 只標示錨點，不表示該密度在此刻已可取得。$H_{\tau_k}$ 是 SME 先做記憶濾波，再做上述相位平均後的值。令
@@ -74,12 +74,12 @@ $$
 模型要讓下面這個誤差越小越好：
 
 $$
-L_{\mathrm{V1}}=\frac{1}{25}\sum_{k=1}^{25}
+L_{\mathrm{P4A}}=\frac{1}{25}\sum_{k=1}^{25}
 \frac{1}{N_k}\sum_{i=1}^{N_k}
-\left[y_{k,i}-\ln R_{\mathrm{P41},k}-G_{\mathrm{V1}}\bar H_{\tau_k^{\mathrm{V1}},k,i}\right]^2.
+\left[y_{k,i}-\ln R_{\mathrm{P41},k}-G_{\mathrm{P4A}}\bar H_{\tau_k^{\mathrm{P4A}},k,i}\right]^2.
 $$
 
-這裡 $N_k$ 是第 $k$ 場有效分鐘數，$L_{\mathrm{V1}}$ 是事件等權對數 MSE；RMSE 為 $\sqrt{L_{\mathrm{V1}}}$。全部用自然對數。SQLite 的 `log()` 是以 10 為底，不能直接拿來算這個殘差。
+這裡 $N_k$ 是第 $k$ 場有效分鐘數，$L_{\mathrm{P4A}}$ 是事件等權對數 MSE；RMSE 為 $\sqrt{L_{\mathrm{P4A}}}$。全部用自然對數。SQLite 的 `log()` 是以 10 為底，不能直接拿來算這個殘差。
 
 ## 1. Phase 4 到底調了什麼
 
@@ -200,7 +200,7 @@ Phase 4 是 Phase 3 M1 的修正版。後面的密度分析要讀 D-model，不�
 
 這些核對只證明程式、來源和輸出彼此對得上。它不能證明物理因果，也不能證明模型對沒看過的事件或即時預報有用。
 
-Phase 4 用自己的 SQLite：`data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite`。它不改任何凍結來源，也不把 Phase 3 SQLite 當成自己的結果。
+Phase 4 用自己的 SQLite：`data/sqlite/swarm_a_phase4_a_storm_tau.sqlite`。它不改任何凍結來源，也不把 Phase 3 SQLite 當成自己的結果。
 
 - `trial4_joint_fit_minute`：214,907 筆每分鐘結果，key 是 `{storm_id, time_us}`。
 - `trial4_25storm_overview`：25 場摘要。
@@ -222,7 +222,7 @@ SQLite `integrity_check` 是 `ok`，每場分鐘數也都對得上。
 | `trial4_joint_fit_events` | 每個模型的 $R_{\mathrm{RQ}}$、$R_{\mathrm{fit}}$、$\tau$、1% 範圍、上界旗標 |
 | `trial4_joint_fit_iterations` | B、C、D 每輪 $G$ 與改變的 $\tau_k$ 數量 |
 | `trial4_25storm_overview` | D-model 每場的密度誤差、R、tau、1% 範圍與 M0 比較 |
-| `data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite` | 214,907 個 D-model minute rows、參數、總覽與 metadata |
+| `data/sqlite/swarm_a_phase4_a_storm_tau.sqlite` | 214,907 個 D-model minute rows、參數、總覽與 metadata |
 | [計算核心](../code/calc_trial4_joint_fit.py) | 交替更新、格點搜尋、限制與等權計分 |
 | [重算入口](../code/prep_trial4_joint_fit.py) | 唯讀載入 Phase 3、建立 $H_\tau$、輸出 SQLite |
 | [資料血緣](../docs/lineage/trial4_joint_fit_tau15.md) | P4.1–P4.5 的來源、SQLite key、資料契約與範例列 |

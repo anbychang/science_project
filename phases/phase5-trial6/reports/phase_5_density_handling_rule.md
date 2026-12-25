@@ -74,6 +74,6 @@ $$
 
 ## 證據
 
-- [Phase 4 報告](../../phase4/reports/trial4_joint_fit_tau15_report.md)
+- [Phase 4 報告](../../phase4-a/reports/trial4_joint_fit_tau15_report.md)
 - [Phase 5 Trial1--Trial5 特徵與跨場結果](../../phase5-trial2/reports/phase_5_feature_contribution_summary.md)
 - [Phase 5 Trial6 補值、壓力測試與事前規則](trial6_within_storm_ridge_report.md)

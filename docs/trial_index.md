@@ -1,6 +1,6 @@
 # Trial 索引
 
-狀態：[done]。本頁是所有 Trial 的入口，不把不同資料、不同校準機會或資料內／held-out 分數混成同一場競賽。現行下游密度基線是 `Phase 4 v2 shared-tau D-model`；Phase 4 v1 只保留給舊 Phase 5 的歷史追溯。Phase 5 的採用條件與各 Trial 決定見[總入口](../phases/phase5/README.md)。
+狀態：[done]。本頁是所有 Trial 的入口，不把不同資料、不同校準機會或資料內／held-out 分數混成同一場競賽。現行下游密度基線是 `Phase 4 B shared-tau D-model`；Phase 4 A 只保留給舊 Phase 5 的歷史追溯。Phase 5 的採用條件與各 Trial 決定見[總入口](../phases/phase5/README.md)。
 
 ## 狀態定義
 
@@ -19,14 +19,14 @@
 
 | 位置 | 狀態 | 問題與結果 | 報告 |
 | --- | --- | --- | --- |
-| `phase4/` | [retained: descriptive] | v1 每場自由 $R_{\mathrm{P41},k},\tau_k$ 的 D-model，RMSE 0.109953；既有 Phase 5 仍讀 v1 | [joint-fit 報告](../phases/phase4/reports/trial4_joint_fit_tau15_report.md)、[資料血緣](../phases/phase4/docs/lineage/trial4_joint_fit_tau15.md) |
-| `phase4-v2/` | [retained] | 4.75 小時共同響應的軌道相位平均研究；25 場、214,907 筆結果 | [保存報告](../phases/phase4-v2/reports/shared_tau_grid_report.md)、[資料血緣](../phases/phase4-v2/docs/lineage/phase4_v2_shared_tau.md) |
+| `phase4-a/` | [retained: descriptive] | Phase 4 A：每場自由 $R_{\mathrm{P41},k},\tau_k$ 的 D-model，RMSE 0.109953；既有 Phase 5 仍讀 Phase 4 A | [joint-fit 報告](../phases/phase4-a/reports/trial4_joint_fit_tau15_report.md)、[資料血緣](../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md) |
+| `phase4-b/` | [retained] | Phase 4 B：4.75 小時共同響應的軌道相位平均研究；25 場、214,907 筆結果 | [保存報告](../phases/phase4-b/reports/shared_tau_grid_report.md)、[資料血緣](../phases/phase4-b/docs/lineage/shared_tau.md) |
 
 ## Phase 5 V2
 
 | 位置 | 狀態 | 問題與結果 | 報告 |
 | --- | --- | --- | --- |
-| `phase5-v2/` | [done: exploratory] | Phase 4 V2 `r_fit` 為目標；23 因素 A* 風格搜尋選固定三因素 Ridge，五次 20/5 訓練／搜尋 $R$ RMSE 平均 0.100904／0.115458；25 場 5×5 圖只畫 L2、Ridge、同場擬合 $\tau_k$／$R_{\mathrm{P41},k}$。算分事件參與選模，無獨立外測 | [Ridge 報告](../phases/phase5-v2/reports/storm_r_ridge_report.md)、[密度圖](../phases/phase5-v2/figures/ridge_density_25_storms_5x5_v3.png)、[資料血緣](../phases/phase5-v2/docs/lineage/storm_r_ridge.md) |
+| `phase5-v2/` | [done: exploratory] | Phase 4 B `r_fit` 為目標；23 因素 A* 風格搜尋選固定三因素 Ridge，五次 20/5 訓練／搜尋 $R$ RMSE 平均 0.100904／0.115458；25 場 5×5 圖只畫 L2、Ridge、同場擬合 $\tau_k$／$R_{\mathrm{P41},k}$。算分事件參與選模，無獨立外測 | [Ridge 報告](../phases/phase5-v2/reports/storm_r_ridge_report.md)、[密度圖](../phases/phase5-v2/figures/ridge_density_25_storms_5x5_v3.png)、[資料血緣](../phases/phase5-v2/docs/lineage/storm_r_ridge.md) |
 
 ## Phase5 殘差模型試驗
 
@@ -62,4 +62,4 @@ Phase5 historical Trial9 -> Phase4 v1 + previous-orbit L2 to pooled GPR
 Phase5 final ─────────────> no GPR correction selected without target L2
 ```
 
-Phase 4 v1 與 v2 D-model 都是資料內回溯擬合，不是 forecast。Phase 5 的無同場 L2 留場測試只檢查 GPR 殘差層；Phase 3 歷史 M1 的每場倍率也曾使用 L2，因此沒有端到端無 L2 密度預報成績。
+Phase 4 A 與 v2 D-model 都是資料內回溯擬合，不是 forecast。Phase 5 的無同場 L2 留場測試只檢查 GPR 殘差層；Phase 3 歷史 M1 的每場倍率也曾使用 L2，因此沒有端到端無 L2 密度預報成績。

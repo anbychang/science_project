@@ -29,13 +29,13 @@ from calc_trial4_joint_fit import (
 
 
 PREDICTIONS = Path(
-    "phases/phase4/data/sqlite/"
+    "phases/phase4-a/data/sqlite/"
     "swarm_a_phase3_prediction_tau465_exploratory.sqlite"
 )
 SNAPSHOT_AUDIT = Path(
-    "phases/phase4/data/sqlite/swarm_a_phase4_snapshot_audit_v1.sqlite"
+    "phases/phase4-a/data/sqlite/swarm_a_phase4_a_snapshot_audit.sqlite"
 )
-FIT_OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
+FIT_OUTPUT = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 SME_REFERENCE_NT = 65.0
 
 

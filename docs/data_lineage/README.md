@@ -15,8 +15,8 @@
 
 以下文件依各自研究版本解讀，不代表已改接新版 Phase 1／2。
 
-- [Phase 4 v1 joint-fit 資料血緣](../../phases/phase4/docs/lineage/trial4_joint_fit_tau15.md)
-- [Phase 4 v2 shared-tau 資料血緣](../../phases/phase4-v2/docs/lineage/phase4_v2_shared_tau.md)
+- [Phase 4 A joint-fit 資料血緣](../../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md)
+- [Phase 4 B shared-tau 資料血緣](../../phases/phase4-b/docs/lineage/shared_tau.md)
 - [Phase 5 V2 Ridge 資料血緣](../../phases/phase5-v2/docs/lineage/storm_r_ridge.md)
 - [Phase 6 P6.2 M0 資料血緣](../../phases/phase6/docs/lineage/phase6_2_m0_error.md)
 - [Phase 6 P6.3 Ridge 資料血緣](../../phases/phase6/docs/lineage/phase6_3_ridge_decay.md)

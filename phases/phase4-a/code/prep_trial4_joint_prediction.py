@@ -16,9 +16,9 @@ from calc_trial4_joint_fit import EventFitData, event_response, tau_grid_hours
 from prep_trial4_joint_fit import SOURCE, load_density_rows, prepare_events
 
 
-OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
-EXAMPLE_FIGURE = Path("phases/phase4/figures/trial4_joint_fit_tau15_examples.png")
-OVERVIEW_FIGURE = Path("phases/phase4/figures/trial4_joint_fit_tau15_25storm_overview.png")
+OUTPUT = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
+EXAMPLE_FIGURE = Path("phases/phase4-a/figures/trial4_joint_fit_tau15_examples.png")
+OVERVIEW_FIGURE = Path("phases/phase4-a/figures/trial4_joint_fit_tau15_25storm_overview.png")
 ALGORITHM_VERSION = "trial4_joint_fit_tau15_v1"
 MODEL_NAME = "D_free_r_tau"
 EXPECTED_STORM_COUNT = 25

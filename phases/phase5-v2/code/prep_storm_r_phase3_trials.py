@@ -12,7 +12,7 @@ from prep_storm_r_feature_trials import fit_predict
 from prep_storm_r_gpr import ROOT, SOURCE
 
 
-PHASE3 = Path("phases/phase4/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite")
+PHASE3 = Path("phases/phase4-a/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite")
 OUTPUT = ROOT / "data/sqlite/storm_r_phase3_trials_v6.sqlite"
 ALGORITHM_VERSION = "storm_r_phase3_trials_v6"
 RANDOM_SEED = 42

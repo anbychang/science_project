@@ -1,6 +1,6 @@
 # Phase 4 joint-fit 方法與診斷備忘
 
-符號對照：Phase 3 固定輸入是 $R_{\mathrm{P3},k}$；本文件 joint-fit 的局部 $R_k$ 是 Phase 4 V1 D-model 的 $R_{\mathrm{P41},k}$。SQLite 欄名不變。
+符號對照：Phase 3 固定輸入是 $R_{\mathrm{P3},k}$；本文件 joint-fit 的局部 $R_k$ 是 Phase 4 A D-model 的 $R_{\mathrm{P41},k}$。SQLite 欄名不變。
 
 ## 決定
 

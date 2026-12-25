@@ -5,7 +5,7 @@ from contextlib import closing
 from pathlib import Path
 
 
-SOURCE = Path("phases/phase4-v2/data/sqlite/swarm_a_phase4_v2_shared_tau.sqlite")
+SOURCE = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite")
 ALGORITHM_VERSION = "phase4_v2_tau_fixed_r_475_v1"
 EXPECTED_EVENTS = 25
 EXPECTED_MINUTES = 214_907

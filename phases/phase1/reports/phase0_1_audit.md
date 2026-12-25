@@ -149,4 +149,4 @@ Brouwer-Lyddane 只做到 J2 的一階修正，2 倍頻殘差符合二階 J2 項
 | 分鐘表 | Anby 決定不重建。正式表仍是舊的 51 欄：Ap 7 欄不是 MSIS 輸入、開頭 3,600 分鐘沒有配對密度、沒有測站數。它的 metadata 記的 GFZ 檔已被較長的新檔取代 |
 | 真實資料回歸測試 | 現行程式的輸出是 52 欄、Ap 定義不同，跟正式表比對一定失敗；重建分鐘表之前不要執行 |
 | 重建 Phase 2–4 | 只有在分鐘表重建後才需要；它們的建庫程式目前仍拒絕覆蓋舊檔 |
-| 下游失效的路徑 | Phase 6 的 12 個程式預設讀 `phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite`，檔案不存在。Phase 5 V2 的平靜窗口試驗讀 `swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite`，檔案不存在。Phase 5 Trial1、Trial6 匯入不存在的 `phases/phase2/code/prep_24_density_t0_phase.py`；Phase 5 Trial1、Phase 4 V2、Phase 3 Trial2 匯入不存在的 `phases/phase3/code/prep_h_tau_phase.py` |
+| 下游失效的路徑 | Phase 6 的 12 個程式預設讀 `phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite`，檔案不存在。Phase 5 V2 的平靜窗口試驗讀 `swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite`，檔案不存在。Phase 5 Trial1、Trial6 匯入不存在的 `phases/phase2/code/prep_24_density_t0_phase.py`；Phase 5 Trial1、Phase 4 B、Phase 3 Trial2 匯入不存在的 `phases/phase3/code/prep_h_tau_phase.py` |

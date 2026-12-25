@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 TRIAL4_ROOT = Path(__file__).resolve().parents[1]
-DATABASE = TRIAL4_ROOT / "data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite"
+DATABASE = TRIAL4_ROOT / "data/sqlite/swarm_a_phase4_a_storm_tau.sqlite"
 EXPECTED_STORM_COUNT = 25
 EXPECTED_MINUTE_COUNT = 214_907
 

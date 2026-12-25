@@ -14,14 +14,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-sys.path.insert(0, str(Path("phases/phase4/code").resolve()))
+sys.path.insert(0, str(Path("phases/phase4-a/code").resolve()))
 from calc_h_tau import filtered_sme, phase_weighted_mean  # noqa: E402
 from prep_h_tau_phase import load_event, load_sme  # noqa: E402
 from prep_trial7_moving_average_figure import centered_mean  # noqa: E402
 
 
-TRIAL4 = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
-QUIET = Path("phases/phase4/data/sqlite/swarm_a_phase3_quiet_density_v1.sqlite")
+TRIAL4 = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
+QUIET = Path("phases/phase4-a/data/sqlite/swarm_a_phase3_quiet_density.sqlite")
 ACTIVITY = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite")
 OUTPUT = Path("phases/phase5-trial7/data/analysis/trial7_s20240511t0214_raw_minute.csv")
 FIGURE = Path("phases/phase5-trial7/figures/trial7_s20240511t0214_raw_minute.png")

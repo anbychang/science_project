@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 
 ROOT = Path("phases/phase5-trial1")
 SOURCE = ROOT / "data/sqlite/swarm_a_phase4_trial4_altitude_gpr_v1.sqlite"
-TRIAL4 = Path("phases/phase4/data/sqlite/swarm_a_trial4_joint_fit_tau15.sqlite")
+TRIAL4 = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 FIGURES = ROOT / "figures/orbit_residual_25storm"
 HOUR_US = 3_600_000_000
 

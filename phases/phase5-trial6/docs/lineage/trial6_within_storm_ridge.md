@@ -6,7 +6,7 @@
 
 ```text
 phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite
-phases/phase4/data/sqlite/swarm_a_phase3_quiet_density_v1.sqlite
+phases/phase4-a/data/sqlite/swarm_a_phase3_quiet_density_v1.sqlite
 phases/phase5-trial1/data/sqlite/swarm_a_phase4_trial4_altitude_gpr_v1.sqlite
 phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json
 phases/phase5-trial6/data/sqlite/swarm_a_trial6_day_fraction.sqlite

@@ -1,20 +1,20 @@
 # Phase 5 V2 Ridge 資料血緣
 
-符號對照：Phase 3 原本倍率是 $R_{\mathrm{P3},k}$，Phase 4 V2 回溯目標是 $R_{\mathrm{P4},k}$；圖中 Ridge 留出估計是 $\widehat R_k^{\mathrm{LOO}}$。SQLite `r_phase3`、`r_fit`、`r_pred` 欄名不變。
+符號對照：Phase 3 原本倍率是 $R_{\mathrm{P3},k}$，Phase 4 B 回溯目標是 $R_{\mathrm{P4},k}$；圖中 Ridge 留出估計是 $\widehat R_k^{\mathrm{LOO}}$。SQLite `r_phase3`、`r_fit`、`r_pred` 欄名不變。
 
-狀態：[done: exploratory]。目標取自 Phase 4 V2 共同 $\tau$ 的回溯擬合值，Phase 3 原本 $R_k$ 是歷史輸入。Phase 4 V2 與 Phase 3 來源庫唯讀；Phase 5 V2 的兩個 SQLite 是獨立衍生輸出，不改上游 checkpoint。
+狀態：[done: exploratory]。目標取自 Phase 4 B 共同 $\tau$ 的回溯擬合值，Phase 3 原本 $R_k$ 是歷史輸入。Phase 4 B 與 Phase 3 來源庫唯讀；Phase 5 V2 的兩個 SQLite 是獨立衍生輸出，不改上游 checkpoint。
 
 | 角色 | SQLite 路徑 |
 | --- | --- |
-| Phase 4 V2 目標來源 | `phases/phase4-v2/data/sqlite/swarm_a_phase4_v2_shared_tau.sqlite` |
-| Phase 3 原本 $R_k$ 來源 | `phases/phase4/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite` |
-| Phase 4 V2 目標快照 | `phases/phase5-v2/data/sqlite/phase4_v2_r_targets_v2.sqlite` |
+| Phase 4 B 目標來源 | `phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite` |
+| Phase 3 原本 $R_k$ 來源 | `phases/phase4-a/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite` |
+| Phase 4 B 目標快照 | `phases/phase5-v2/data/sqlite/phase4_v2_r_targets_v2.sqlite` |
 | Ridge 研究輸出 | `phases/phase5-v2/data/sqlite/storm_r_ridge_v21.sqlite` |
 | 密度比較輸出 | `phases/phase5-v2/data/sqlite/storm_r_ridge_density_v1.sqlite` |
 
 磁場分鐘值另讀 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_2_v2.sqlite`；太陽活動讀 `phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite`；`ap` 原始輸入讀 `phases/phase0/data/raw/geomagnetic/gfz_ap_2023-06-28_2026-06-30.json`，只取 2023-07-01 至 2026-06-30；這段與原先的 `gfz_ap_2023-07-01_2026-06-30.json` 逐格相同（2026-12-24 核對）。這些來源均不寫入。
 
-#### [P5V2.1] Phase 4 V2 事件 R -> 目標快照 [done]
+#### [P5V2.1] Phase 4 B 事件 R -> 目標快照 [done]
 
 ```text
 prep_phase4_v2_r_targets.py -> load_targets(), save_targets()
@@ -219,7 +219,7 @@ rho_ridge = rho_msis_quiet_v2 * r_pred_heldout * exp(G_v2 * H_v2)。
 ```
 
 ```text
-trial4_joint_fit_minute (Phase 4 V1 derived；欄位節錄)
+trial4_joint_fit_minute (Phase 4 A derived；欄位節錄)
 [
   {
     storm_id: S20230805T0546,
@@ -231,7 +231,7 @@ trial4_joint_fit_minute (Phase 4 V1 derived；欄位節錄)
   ...
 ]
 
-phase4_v2_minute (Phase 4 V2 derived；欄位節錄)
+phase4_v2_minute (Phase 4 B derived；欄位節錄)
 [
   {
     storm_id: S20230805T0546,
