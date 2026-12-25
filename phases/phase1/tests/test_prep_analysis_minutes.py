@@ -96,25 +96,14 @@ class EnvironmentTests(unittest.TestCase):
                            "FROM minute_environment").fetchone()
             self.assertEqual(tuple(row),(6e-12,2e-12,2,2))
 
-    def test_ap_columns_are_the_msis_inputs(self):
-        """Input: three days of ap slots. Output: each minute stores the ap values MSIS uses, and no partial history."""
-        from datetime import datetime, timedelta, timezone
-        from phases.phase0.code.calculation.density.calc_msis_density import ap_drivers
-        start = datetime.fromtimestamp(prep.START_US / 1_000_000, timezone.utc)
-        slots = {start - timedelta(hours=3 * k): float(k) for k in range(1, 25)}
-        slots[start] = 99.0
-        minutes = [prep.START_US - prep.MINUTE_US, prep.START_US, prep.START_US + 179 * prep.MINUTE_US]
+    def test_unpaired_minute_rejects_a_density_value(self):
+        """Input: an unpaired minute with a density, before a valid minute. Output: stop."""
         with closing(sqlite3.connect(':memory:')) as db:
             prep.create_tables(db)
-            db.executemany("INSERT INTO minute_environment (minute_time_us,sme_station_count) VALUES (?,0)",
-                           [(m,) for m in minutes])
-            prep.insert_ap(db, slots)
-            rows = db.execute("SELECT minute_time_us," + ",".join(prep.AP_FIELDS) +
-                              " FROM minute_environment ORDER BY 1").fetchall()
-        for time_us, *ap in rows:
-            expected = ap_drivers(datetime.fromtimestamp(time_us / 1_000_000, timezone.utc), slots)
-            self.assertEqual(ap, expected["ap_values"] if expected else [None] * 7)
-        self.assertEqual(rows[1][2], 1.0)  # ap_now at the slot start is the slot that just ended.
+            db.executemany("INSERT INTO minute_environment VALUES (?,10,80,?,?,2,?)",
+                           [(prep.START_US,4e-12,None,0),(prep.START_US+prep.MINUTE_US,4e-12,2e-12,2)])
+            with self.assertRaisesRegex(ValueError,"Unpaired density"):
+                prep.verify_environment(db,bounds=(prep.START_US,prep.START_US+2*prep.MINUTE_US))
 
     def test_environment_reads_phase0_driver_sqlite(self):
         """Input: attached driver tables. Output: SME clock rows and MSIS weather maps."""
@@ -165,7 +154,7 @@ class EnvironmentTests(unittest.TestCase):
                                 (prep.START_US+prep.MINUTE_US,20,75,None,None,1,0)])
                 db.execute("INSERT INTO environment_metadata VALUES ('method_version',?)",(prep.METHOD,))
             result=prep.build_features(out,base,env,(prep.START_US,prep.START_US+2*prep.MINUTE_US))
-            self.assertEqual(result['columns'],52)
+            self.assertEqual(result['columns'],46)
             with closing(sqlite3.connect(out)) as db:
                 fields={r[1] for r in db.execute('PRAGMA table_info(swarm_a_minute_features)')}
                 self.assertFalse(fields & {'latitude_deg','longitude_deg','altitude_m','rho_l2_orbitmean_kg_m3'})

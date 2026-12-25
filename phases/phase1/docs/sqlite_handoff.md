@@ -38,7 +38,7 @@
 | `usable` | mean 計算有效標記，0／1 |
 | `sym_h_nt`, `ae_nt`, `sme_nt` | 三種分鐘地磁指標，nT |
 | `f107_sfu`, `f107a_sfu`, `f107a_last81_sfu` | 太陽活動指標 F10.7 與其 81 天平均，sfu |
-| `ap_daily`, `ap_now`, `ap_3h`, `ap_6h`, `ap_9h`, `ap_12_to_33h_avg`, `ap_36_to_57h_avg` | 背景 Ap，不是 MSIS 用的 Ap，見下方說明 |
+| `ap_daily`, `ap_now`, `ap_3h`, `ap_6h`, `ap_9h`, `ap_12_to_33h_avg`, `ap_36_to_57h_avg` | 從目前 3 小時格往回取的 ap，不是 MSIS 用的 ap，見下方說明 |
 | `rho_l2_kg_m3` | 成功與模型配對的觀測分鐘平均，kg/m^3 |
 | `rho_msis_kg_m3` | 同組配對的模型分鐘平均，kg/m^3 |
 | `l2_sample_count` | 有效原生觀測數，0 至 2 |
@@ -63,17 +63,14 @@ mean_equinoctial_hx = tan(i / 2) * cos(W)
 mean_equinoctial_hy = tan(i / 2) * sin(W)
 ```
 
-### 7 個 Ap 欄的問題
+### 7 個 Ap 欄怎麼用
 
-正式表的背景 Ap 欄存的是目前所在格和當日值。MSIS 實際用的是前一個已完成的格和前一日的值。所以不能把這 7 欄當成模型輸入。
+ap 是全球地磁活動指數，每 3 小時一個值。正式表的 7 欄都從分鐘所在的 3 小時格開始往回取。以 11:30 為例，`ap_now` 是 09:00–12:00 的值，`ap_3h` 是 06:00–09:00 的值。
 
-現行程式已改正，下次重建分鐘表時生效：
+- **判斷當時平不平靜，用 `ap_now`。** Phase 3 就是這樣用。
+- **不能把這 7 欄當成 MSIS 的輸入。** 建表時，MSIS 直接從 Phase 0 的 `gfz_ap` 取值，而且只用已經完成的格：11:30 從 06:00–09:00 開始往回取，日平均用前一日。
 
-- 7 個 Ap 欄改存 MSIS 在分鐘起點 `t` 用的值，由 GFZ ap 依同一規則計算。
-- 每天有 8 個 3 小時格起點的分鐘，`t−30秒` 那筆樣本用的是前一組 Ap。其他分鐘的兩筆樣本都與表中的值相同。
-- 另加 `sme_station_count`（測站數），共 52 欄。
-
-**重建後，`method_version` 不會改變。** 所以下游不會因為 Ap 定義不同而自動停止。要分辨新舊表，看欄數（51 或 52），或看 `feature_metadata` 有沒有 `ap_columns`；只有新表有這一列。Phase 3 必須先改讀正確的 ap，才能用新表重建。
+Phase 2–4 只用到 `ap_now`。所以現行程式只輸出這一欄，意義和正式表相同；其他 6 欄需要時，可以從 Phase 0 重算。程式另加 `sme_station_count`（測站數），共 46 欄。下次重建分鐘表時生效。
 
 ## 各欄的時間窗
 
@@ -144,7 +141,7 @@ ORDER BY minute_time_us;
 
 | 限制名稱 | 欄位 | 時間 | 原因 |
 | --- | --- | --- | --- |
-| `ap_not_msis_input` | 7 個 Ap 欄 | 三年 | 不是 MSIS 用的 Ap；分鐘表重建後才可用 |
+| `ap_not_msis_input` | 7 個 Ap 欄 | 三年 | 從目前的格開始取，不是 MSIS 用的 ap |
 | `ae_real_time` | `ae_nt` | 三年 | 京都即時速報值 |
 | `sme_few_stations` | `sme_nt` | 2026-04-30 起 | 測站不足，2026-05-07 02:35 以後沒有資料 |
 | `mean_short_period` | `mean_*` | 三年 | 約 60 m 的短週期殘差，要先做軌道平均 |

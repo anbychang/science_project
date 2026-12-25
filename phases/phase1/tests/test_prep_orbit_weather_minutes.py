@@ -71,7 +71,8 @@ class MinuteFeaturesTest(unittest.TestCase):
                 rows = list(db.execute(f"SELECT minute_time_us, x_m, usable, sym_h_nt, "
                                        f"f107_sfu FROM {TABLE} ORDER BY minute_time_us"))
             self.assertEqual(count, 2)
-            self.assertEqual(len(columns), 39)
+            self.assertEqual(len(columns), 40)
+            self.assertEqual([name for name in WEATHER_FIELDS if name.startswith("ap_")], ["ap_now"])
             self.assertFalse({"pod_time_us", "weather_time_us", "latitude_deg", "rho_l2_kg_m3"} & columns)
             self.assertEqual(rows, [(0, 15, 1, -10, 100),
                                     (60_000_000, 62, 0, None, 100)])

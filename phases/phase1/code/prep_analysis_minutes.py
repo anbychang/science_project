@@ -9,7 +9,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from phases.phase0.code.calculation.density.calc_msis_density import ap_drivers, calculate_msis_density, sample_drivers
+from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density, sample_drivers
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import msis_weather
 from phases.phase1.code.prep_orbit_mean_10s import RAW, START_US, STOP_US
@@ -22,11 +22,10 @@ DRIVER_METHOD = "phase0_model_drivers_v1"
 MEAN = Path("phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite")
 OUTPUT = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
 UNIFIED_METHOD = "phase1_unified_paired_minutes_3y_v2"  # Phase 2-4 check this name.
-AP_FIELDS = ("ap_daily","ap_now","ap_3h","ap_6h","ap_9h","ap_12_to_33h_avg","ap_36_to_57h_avg")
 PAIRED_FIELDS = ("sme_nt","sme_station_count","rho_l2_kg_m3","rho_msis_kg_m3","l2_sample_count","paired_sample_count")
 BOUNDS = (START_US, STOP_US)
 MAX_SAMPLES_PER_MINUTE = 2  # DNSAPOD has one sample every 30 s.
-UNIFIED_FIELDS = (*FIELDS, *AP_FIELDS, *PAIRED_FIELDS)
+UNIFIED_FIELDS = (*FIELDS, *PAIRED_FIELDS)
 
 
 def scope_text(bounds):
@@ -48,7 +47,6 @@ def create_tables(db):
     db.executescript("""
         CREATE TABLE minute_environment (
             minute_time_us INTEGER PRIMARY KEY,
-            """ + ",".join(f"{field} REAL" for field in AP_FIELDS) + """,
             sme_nt REAL,
             sme_station_count INTEGER NOT NULL,
             rho_l2_kg_m3 REAL,rho_msis_kg_m3 REAL,
@@ -71,16 +69,6 @@ def insert_sme(db, bounds=BOUNDS):
     db.execute("""INSERT INTO minute_environment (minute_time_us,sme_nt,sme_station_count)
         SELECT time_us,sme_nt,sme_station_count FROM drivers.supermag_sme
         WHERE time_us>=? AND time_us<? ORDER BY time_us""", bounds)
-
-
-def insert_ap(db, ap_slots):
-    """Input: environment table with its clock, GFZ slots. Output: the seven MSIS ap values at each minute."""
-    def values(time_us):
-        drivers = ap_drivers(datetime.fromtimestamp(time_us/1_000_000,timezone.utc),ap_slots)
-        return drivers["ap_values"] if drivers else [None]*len(AP_FIELDS)
-    minutes = [t for (t,) in db.execute("SELECT minute_time_us FROM minute_environment ORDER BY 1")]
-    db.executemany("UPDATE minute_environment SET "+",".join(f"{f}=?" for f in AP_FIELDS)
-                   +" WHERE minute_time_us=?",([*values(t),t] for t in minutes))
 
 
 def load_weather(db):
@@ -159,11 +147,6 @@ def verify_environment(db, table="minute_environment", bounds=BOUNDS):
             raise ValueError("Invalid SME value.")
         if stations<0 or (sme is None)!=(stations==0):
             raise ValueError("Invalid SME station count.")
-    for (time_us,*ap) in db.execute(f"SELECT minute_time_us,{','.join(AP_FIELDS)} FROM {table}"):
-        if any(v is None for v in ap) and any(v is not None for v in ap):
-            raise ValueError("Partial MSIS ap history.")
-        if any(v is not None and (not math.isfinite(v) or v<0) for v in ap):
-            raise ValueError("Invalid MSIS ap value.")
         if paired==0:
             if l2 is not None or model is not None:
                 raise ValueError("Unpaired density must be NULL.")
@@ -210,13 +193,11 @@ def build_environment(output, raw=RAW, drivers=DRIVERS, bounds=BOUNDS):
         create_tables(db)
         insert_sme(db, bounds)
         weather = load_weather(db)
-        insert_ap(db, weather["ap_slots"])
         insert_density(db, weather, bounds)
         counts = verify_environment(db, bounds=bounds)
         metadata = {"method_version":METHOD,"scope_utc":scope_text(bounds),
                     "density_support":"[minute-30s,minute+30s);native_L2_MSIS_pairs",
-                    "weather":"existing_completed_Ap_slot_previous_daily_Ap;centered_F107A;missing_history_not_filled",
-                    "ap_columns":"MSIS_ap_inputs_at_minute_start"}
+                    "weather":"existing_completed_Ap_slot_previous_daily_Ap;centered_F107A;missing_history_not_filled"}
         metadata.update({name+"_sha256":value for name,value in hashes.items()})
         db.executemany("INSERT INTO environment_metadata VALUES (?,?)",metadata.items())
         return counts
@@ -225,7 +206,7 @@ def build_environment(output, raw=RAW, drivers=DRIVERS, bounds=BOUNDS):
 
 def unified_query():
     """Input: attached base/environment SQLite. Output: one value per unified minute field."""
-    fields=[f"b.{field}" for field in FIELDS]+[f"e.{field}" for field in (*AP_FIELDS,*PAIRED_FIELDS)]
+    fields=[f"b.{field}" for field in FIELDS]+[f"e.{field}" for field in PAIRED_FIELDS]
     return ("SELECT "+",".join(fields)+f" FROM base.{BASE_TABLE} b "
             "JOIN environment.minute_environment e USING(minute_time_us)")
 

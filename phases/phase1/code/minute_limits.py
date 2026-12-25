@@ -19,7 +19,7 @@ def utc_us(*day):
 START_US, STOP_US = utc_us(2023, 7, 1), utc_us(2026, 7, 1)
 LIMITS = (
     Limit("ap_not_msis_input", AP_COLUMNS, START_US, STOP_US,
-          "the 7 Ap columns are not the ap values MSIS used; rebuild the minute table first"),
+          "the Ap columns start at the current 3-hour slot; MSIS used completed slots only"),
     Limit("ae_real_time", ("ae_nt",), START_US, STOP_US,
           "AE is Kyoto real-time data (version 0), not provisional or final"),
     Limit("sme_few_stations", ("sme_nt",), utc_us(2026, 4, 30), STOP_US,

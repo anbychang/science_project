@@ -14,13 +14,13 @@ WEATHER_SLOT_US = 10_800_000_000
 DAY_US = 86_400_000_000
 POD_FIELDS = ("pod_frame", "x_m", "y_m", "z_m", "vx_m_s", "vy_m_s", "vz_m_s",
               "mean_frame", *MEAN_FIELDS, "u_rad", "usable")
-# Ap comes later from the MSIS driver rule, so the table and the model use the same values.
-WEATHER_FIELDS = ("f107_sfu", "f107a_sfu", "f107a_last81_sfu")
+# ap_now is the observed ap of the current 3-hour slot. MSIS reads its own ap history from Phase 0.
+WEATHER_FIELDS = ("f107_sfu", "f107a_sfu", "f107a_last81_sfu", "ap_now")
 FIELDS = ("minute_time_us", *POD_FIELDS, "sym_h_nt", "ae_nt", *WEATHER_FIELDS)
 
 
 def create_table(output):
-    """Input: output SQLite connection. Output: empty 39-column orbit and weather table."""
+    """Input: output SQLite connection. Output: empty 40-column orbit and weather table."""
     pod_types = ", ".join(
         f"{field} {'TEXT' if field.endswith('_frame') else 'INTEGER' if field == 'usable' else 'REAL'}"
         for field in POD_FIELDS
