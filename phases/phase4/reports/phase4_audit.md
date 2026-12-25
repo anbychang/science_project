@@ -101,11 +101,9 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 
 `R_4B` 來自軌道相位平均密度，`R_fit` 來自分鐘密度，所以兩者仍然不同。保存研究維持唯讀；要讓 Phase 5 改讀正式 Phase 4，須由 Anby 決定，並另建輸出。
 
-**保存研究無法重跑。** 下列程式的輸入或匯入的模組已不在原位：
+**Phase 4 A、B 已重建。** 2026-12-25 兩者改讀現行 Phase 1 分鐘表與 Phase 3 平靜密度，可以重跑；結果見兩份報告。下游還沒跟著重建，剩下的路徑問題如下：
 
-- Phase 4 A 的 `prep_h_tau_phase.py`、`prep_trial4_joint_fit.py` 與 `prep_trial4_joint_prediction.py` 都要讀 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite`，這個檔已不存在。輸出快照仍在 `phases/phase4-a/data/sqlite/`，可以讀，但不能重建。
-- Phase 4 B 的兩個輸入都不在原位：上述的 `swarm_a_phase2_sme_p2_6_final.sqlite`，以及 `phases/phase3/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite`。後者有一份快照在 `phases/phase4-a/data/sqlite/`，但 Phase 4 B 的程式不讀那裡。
-- Phase 4 B、Phase 3 Trial 2、Phase 5 Trial 1 仍從 `phases.phase3.code.prep_h_tau_phase` 匯入，這個模組已搬到 `phases/phase4-a/code/`，所以匯入會失敗。
+- Phase 3 Trial 2、Phase 5 Trial 1 仍從 `phases.phase3.code.prep_h_tau_phase` 匯入，這個模組已搬到 `phases/phase4-a/code/`，所以匯入會失敗。
 - Phase 3 Trial 1、Trial 2 與 Phase 5 Trial 10 讀 `phases/phase3/data/sqlite/swarm_a_phase3_h_tau_phase_v1.sqlite`。這個檔現在是 `phases/phase4-a/data/sqlite/swarm_a_phase3_h_tau_phase.sqlite`，舊路徑已不存在。
 
-這些都是保存研究，依規則不改。要重跑其中任何一份，先由 Anby 決定是否修正路徑。
+這些下游程式依規則不改。要重跑其中任何一份，先由 Anby 決定是否修正路徑。

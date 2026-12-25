@@ -1,4 +1,4 @@
-"""Prepare centered phase averages of the continuous SME response."""
+"""Save the orbit-phase SME response of every storm minute for 41 response times."""
 
 import os
 import sqlite3
@@ -8,56 +8,14 @@ from pathlib import Path
 
 import numpy as np
 
-from calc_h_tau import (
-    filtered_sme, phase_support, phase_weighted_mean,
-)
+from load_orbit_phase_inputs import load_orbit_phase_inputs, phase_response
+from phases.phase3.code.calc_sme_filter_and_orbit_average import sme_response
 
 
-SOURCE = Path("phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite")
 OUTPUT = Path(
     "phases/phase4-a/data/sqlite/swarm_a_phase3_h_tau_phase.sqlite"
 )
-MINUTE_US = 60_000_000
-SME_REFERENCE_NT = 65.0
 TAU_STEPS = 41
-
-
-def load_sme(database: sqlite3.Connection) -> tuple[np.ndarray, int]:
-    """Input: read-only P2.6 connection. Output: [continuous SME], first time_us."""
-    first_time_us, total = database.execute(
-        "SELECT min(time_us),count(*) FROM geomag_1min_v2"
-    ).fetchone()
-    sme = np.fromiter(
-        (float(value) if valid else np.nan for value, valid in database.execute(
-            "SELECT sme_nt,sme_valid FROM geomag_1min_v2 ORDER BY time_us")),
-        dtype=float, count=total,
-    )
-    valid_end = int(np.flatnonzero(np.isfinite(sme))[-1]) + 1
-    if not np.isfinite(sme[:valid_end]).all():
-        raise ValueError("SME has an internal gap before the last event.")
-    return sme[:valid_end], first_time_us
-
-
-def load_event(database: sqlite3.Connection, storm_id: str,
-               first_time_us: int) -> dict:
-    """Input: read-only P2.6, storm ID, SME origin. Output: minute phase support."""
-    rows = database.execute("""
-        SELECT feature.source_time_us,feature.u_rel_rad,density.paired_sample_count
-        FROM storm_minute_feature_v5 AS feature
-        JOIN storm_density_1min_v5 AS density
-          ON density.storm_id=feature.storm_id
-         AND density.source_time_us=feature.source_time_us
-        WHERE feature.storm_id=? ORDER BY feature.source_time_us
-    """, (storm_id,)).fetchall()
-    times = np.fromiter((row[0] for row in rows), dtype=np.int64)
-    phase = np.fromiter((row[1] for row in rows), dtype=float)
-    pairs = np.fromiter((row[2] for row in rows), dtype=np.int16)
-    elapsed_us = times - first_time_us
-    if np.any(elapsed_us % MINUTE_US) or np.any(np.diff(times) != MINUTE_US):
-        raise ValueError(f"Event minute keys are not consecutive: {storm_id}")
-    return {"storm_id": storm_id, "time_us": times, "u_rel_rad": phase,
-            "pair_count": pairs, "minute_index": elapsed_us // MINUTE_US,
-            "support": phase_support(phase, pairs), "columns": {}}
 
 
 def insert_event(database: sqlite3.Connection, event: dict) -> None:
@@ -125,7 +83,7 @@ def save_results(events: list[dict]) -> None:
                 ("sme_reference_nt", "65"),
                 ("tau_grid_hours", "index / 4, index=0..40"),
                 ("phase_window", "u +/- pi, paired native samples, centered"),
-                ("source", str(SOURCE)),
+                ("source", "Phase 1 minute SQLite and Phase 3 quiet-baseline SQLite"),
             ))
             for event in events:
                 with database:
@@ -159,29 +117,21 @@ def save_results(events: list[dict]) -> None:
 
 
 def main() -> None:
-    """Input: frozen P2.6 checkpoint. Output: Phase 3 response SQLite and QC table."""
-    if OUTPUT.exists():
-        raise FileExistsError("Phase 3 H-tau output already exists.")
-    uri = f"file:{SOURCE.resolve().as_posix()}?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True)) as database:
-        sme, first_time_us = load_sme(database)
-        storm_ids = [row[0] for row in database.execute(
-            "SELECT storm_id FROM storm_event_t0_phase_v5 ORDER BY t0_time_us")]
-        events = [load_event(database, storm_id, first_time_us)
-                  for storm_id in storm_ids]
-    if len(events) != 25:
-        raise ValueError(f"Expected 25 storms, found {len(events)}.")
+    """Input: Phase 1 and Phase 3 SQLite. Output: orbit-phase response SQLite and QC table."""
+    sme, storms = load_orbit_phase_inputs()
+    events = [{"storm_id": storm.storm_id, "time_us": storm.time_us,
+               "u_rel_rad": storm.u_rel_rad, "pair_count": storm.pair_count,
+               "support": storm.support, "columns": {}} for storm in storms]
     for tau_index in range(TAU_STEPS):
-        response = filtered_sme(sme, tau_index / 4) - SME_REFERENCE_NT
-        for event in events:
-            raw = response[event["minute_index"]]
-            event["columns"][f"h_phase_tau_{tau_index:02d}_nt"] = (
-                phase_weighted_mean(raw, event["pair_count"], event["support"]))
-            if tau_index in (0, 16, 40):
-                event["columns"][f"h_raw_tau_{tau_index:02d}_nt"] = raw
+        tau_hours = tau_index / 4
+        phase_means = phase_response(sme, storms, tau_hours, valid_only=False)
+        response = sme_response(sme, tau_hours) if tau_index in (0, 16, 40) else None
+        for event, storm, phase_mean in zip(events, storms, phase_means, strict=True):
+            event["columns"][f"h_phase_tau_{tau_index:02d}_nt"] = phase_mean
+            if response is not None:
+                event["columns"][f"h_raw_tau_{tau_index:02d}_nt"] = response[storm.minute_index]
     save_results(events)
     print(f"Saved {sum(len(event['time_us']) for event in events)} minute anchors")
-
 
 if __name__ == "__main__":
     main()

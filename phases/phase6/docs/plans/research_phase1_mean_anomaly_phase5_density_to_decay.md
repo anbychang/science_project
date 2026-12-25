@@ -152,7 +152,7 @@ phase5_orbit_prediction JOIN phase5_orbit_anchor (derived；欄位節錄)
 
 Phase 5 先從 Phase 4 分鐘表挑 `phase_is_valid_80pct=1` 的列，再對每個 integer grid \(k\) 保留最接近 \(u_{rel}=2\pi k\) 的分鐘；容許距離是 `0.02*pi`。[`load_phase5_trial4_orbits.py:19`](../../../phase5/code/load_phase5_trial4_orbits.py#L19) 是選點程式。相鄰 pair 只接受 `current_grid = previous_grid + 1`，不跨缺圈；見 [`prep_trial9_pooled_orbit_gpr.py:37`](../../../phase5-trial9/code/prep_trial9_pooled_orbit_gpr.py#L37)。
 
-每個 density 值本身不是該分鐘的 point sample。Phase 4 contract 明定 density 是以該分鐘為中心的 `u +/- pi` 相位平均。[`trial4_joint_fit_tau15.md:11`](../../../phase4-a/docs/lineage/trial4_joint_fit_tau15.md#L11) 記錄該契約；實作以 native paired sample count 加權，要求完整 phase window、paired coverage >= 80%，見 [`calc_h_tau.py:21`](../../../phase4-a/code/calc_h_tau.py#L21) 與 [`prep_quiet_msis.py:92`](../../../phase3/code/prep_quiet_msis.py#L92)。
+每個 density 值本身不是該分鐘的 point sample。Phase 4 contract 明定 density 是以該分鐘為中心的 `u +/- pi` 相位平均。[`trial4_joint_fit_tau15.md:11`](../../../phase4-a/docs/lineage/trial4_joint_fit_tau15.md#L11) 記錄該契約；實作以 native paired sample count 加權，要求完整 phase window、paired coverage >= 80%，見 [`calc_sme_filter_and_orbit_average.py:57`](../../../phase3/code/calc_sme_filter_and_orbit_average.py#L57) 與 [`prep_quiet_msis.py:92`](../../../phase3/code/prep_quiet_msis.py#L92)。
 
 所以一列的正確語意是：
 

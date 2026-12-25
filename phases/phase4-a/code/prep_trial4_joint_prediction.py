@@ -1,4 +1,4 @@
-"""Write Trial4's fitted density curves, SQLite tables, and figures."""
+"""Write the model D fitted density curves, SQLite tables, and figures."""
 
 import math
 import sqlite3
@@ -12,8 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from calc_trial4_joint_fit import EventFitData, event_response, tau_grid_hours
-from prep_trial4_joint_fit import SOURCE, load_density_rows, prepare_events
+from calc_trial4_joint_fit import event_response, tau_grid_hours
+from prep_trial4_joint_fit import prepare_events
 
 
 OUTPUT = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
@@ -61,7 +61,7 @@ class StormOverview:
 
     storm_id: str
     t0_time_us: int
-    symh_min_nt: int
+    symh_min_nt: float
     valid_phase_minutes: int
     r_rq: float
     r_fit: float
@@ -128,33 +128,19 @@ def tau_index(tau_hours: float) -> int:
     return int(matches[0])
 
 
-def load_event_metadata() -> dict[str, tuple[int, int]]:
-    """Input: frozen Phase 2 event SQLite. Output: {storm_id: (t0_us, SYM-H)}."""
-    uri = f"file:{SOURCE.resolve().as_posix()}?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True)) as database:
-        rows = database.execute("""
-            SELECT storm_id,t0_time_us,symh_min_nt
-            FROM storm_event_t0_phase_v5 ORDER BY t0_time_us
-        """).fetchall()
-    result = {storm_id: (int(t0_us), int(symh_min_nt))
-              for storm_id, t0_us, symh_min_nt in rows}
-    if len(result) != EXPECTED_STORM_COUNT:
-        raise ValueError("Frozen Phase 2 event metadata changed.")
-    return result
-
-
 def build_joint_output(parameters: FittedParameters) -> JointFitOutput:
     """Input: final D parameters. Output: Trial4 fitted minute series and overview."""
-    density_by_storm = load_density_rows()
-    events = prepare_events(density_by_storm)
-    metadata_by_storm = load_event_metadata()
-    if set(parameters.r_fit_by_storm) != set(density_by_storm):
-        raise ValueError("Trial4 D parameters and Phase 3 density storms differ.")
+    storms, events = prepare_events()
+    if set(parameters.r_fit_by_storm) != {storm.storm_id for storm in storms}:
+        raise ValueError("Model D parameters and Phase 3 storms differ.")
     series_rows = []
     overview_rows = []
-    for event in events:
+    for storm, event in zip(storms, events, strict=True):
         storm_id = event.storm_id
-        density = density_by_storm[storm_id]
+        density = {"rho_l2_phase_kg_m3": storm.rho_l2_phase_kg_m3,
+                   "rho_msis_quiet_phase_kg_m3": storm.rho_msis_quiet_phase_kg_m3,
+                   "rho_msis_full_phase_kg_m3": storm.rho_msis_full_phase_kg_m3,
+                   "time_us": storm.valid_time_us}
         r_fit = parameters.r_fit_by_storm[storm_id]
         tau_hours = parameters.tau_hours_by_storm[storm_id]
         response = event_response(event, tau_index(tau_hours))
@@ -180,7 +166,7 @@ def build_joint_output(parameters: FittedParameters) -> JointFitOutput:
             r_fit=r_fit,
             tau_hours=tau_hours,
         )
-        t0_time_us, symh_min_nt = metadata_by_storm[storm_id]
+        t0_time_us, symh_min_nt = storm.t0_time_us, storm.symh_min_nt
         series_rows.append(series)
         overview_rows.append(StormOverview(
             storm_id=storm_id,
@@ -239,7 +225,7 @@ def create_output_schema(database: sqlite3.Connection) -> None:
         CREATE TABLE trial4_25storm_overview (
             storm_id TEXT PRIMARY KEY,
             t0_time_us INTEGER NOT NULL UNIQUE,
-            symh_min_nt INTEGER NOT NULL,
+            symh_min_nt REAL NOT NULL,
             valid_phase_minutes INTEGER NOT NULL,
             r_rq REAL NOT NULL,
             r_fit REAL NOT NULL,
@@ -268,7 +254,7 @@ def save_sqlite(result: JointFitOutput) -> None:
                 ("gain_per_nt", str(result.gain_per_nt)),
                 ("tau_grid_hours", "0.0..15.0 step 0.1"),
                 ("evaluation", "retrospective; event-equal loss; centered phase"),
-                ("source", "frozen Phase 3 prediction SQLite and Phase 2 event SQLite"),
+                ("source", "Phase 1 minute SQLite and Phase 3 quiet-baseline SQLite"),
             )
             database.executemany(
                 "INSERT INTO trial4_joint_fit_metadata VALUES (?,?)", metadata_rows
@@ -396,9 +382,6 @@ def draw_overview(result: JointFitOutput) -> None:
 
 def ensure_outputs_are_new() -> None:
     """Input: planned prediction outputs. Output: raises before any overwrite."""
-    existing = [path for path in (EXAMPLE_FIGURE, OVERVIEW_FIGURE) if path.exists()]
-    if existing:
-        raise FileExistsError(f"Refusing to overwrite Trial4 outputs: {existing}")
     if not OUTPUT.exists():
         raise FileNotFoundError(f"Missing Trial4 fit SQLite: {OUTPUT}")
     with closing(sqlite3.connect(OUTPUT)) as database:
@@ -415,7 +398,7 @@ def ensure_outputs_are_new() -> None:
 
 
 def main() -> None:
-    """Input: frozen Phase 2/3 data and fit SQLite. Output: prediction SQLite and PNGs."""
+    """Input: Phase 1 and Phase 3 SQLite and fit SQLite. Output: prediction SQLite and PNGs."""
     ensure_outputs_are_new()
     result = build_joint_output(load_fitted_parameters())
     save_sqlite(result)

@@ -10,13 +10,11 @@ TAU_STEP_HOURS = 0.1
 TAU_MIN_HOURS = 0.0
 TAU_MAX_HOURS = 15.0
 INITIAL_TAU_HOURS = 2.5
-BASELINE_TAU_HOURS = 4.65
 MAX_R_VALUE = 2.0
 MAX_OUTER_ITERATIONS = 20
 MAX_GAIN_ITERATIONS = 100
 GAIN_TOLERANCE = 1e-12
 TAU_TIE_TOLERANCE = 1e-12
-BASELINE_TAU_INDEX = -1
 
 
 @dataclass(frozen=True)
@@ -26,7 +24,6 @@ class EventFitData:
     storm_id: str
     log_density_anomaly: np.ndarray
     r_rq: float
-    h_baseline_nt: np.ndarray
     h_tau_grid_nt: np.ndarray
 
 
@@ -69,8 +66,6 @@ def initial_state(events: list[EventFitData], gain_per_nt: float) -> FitState:
 
 def event_response(event: EventFitData, tau_index: int) -> np.ndarray:
     """Input: event fit data and tau-grid index. Output: [phase H in nT]."""
-    if tau_index == BASELINE_TAU_INDEX:
-        return event.h_baseline_nt
     return event.h_tau_grid_nt[tau_index]
 
 
@@ -120,6 +115,19 @@ def update_offsets_and_gain(events: list[EventFitData], state: FitState) -> FitS
 def update_gain_at_fixed_r(events: list[EventFitData], state: FitState) -> FitState:
     """Input: [event fit data], fit state. Output: shared positive gain at fixed R."""
     return update_gain(events, state)
+
+
+def shared_tau_at_fixed_r(events: list[EventFitData]) -> FitState:
+    """Fix R at the quiet R; pick the one grid tau and the gain with the lowest loss."""
+    log_r = np.log([event.r_rq for event in events])
+    best = None
+    for tau_index in range(len(tau_grid_hours())):
+        state = FitState(log_r, np.full(len(events), tau_index, dtype=np.int16), 1.0)
+        state = update_gain(events, state)
+        loss = model_score(events, state)["event_equal_mse_log_density"]
+        if best is None or loss < best[0] - TAU_TIE_TOLERANCE:
+            best = (loss, state)
+    return best[1]
 
 
 def select_tau_indices(events: list[EventFitData], state: FitState) -> FitState:

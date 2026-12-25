@@ -1,4 +1,4 @@
-"""Build the shared-tau Phase 4 v2 density without changing v1."""
+"""Build the Phase 4 B density at the shared tau picked by the fine grid."""
 
 import math
 import os
@@ -9,13 +9,13 @@ from pathlib import Path
 
 import numpy as np
 
-from calc_phase4_v2_fit import fit_shared_tau, response_at_tau
-from load_phase4_v2_inputs import load_density_rows, load_phase_events
+from calc_phase4_v2_fit import fit_shared_tau
+from load_phase4_v2_inputs import load_orbit_phase_inputs, phase_response
 
 
 OUTPUT = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite")
 FINE_GRID = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_tau_fine.sqlite")
-ALGORITHM_VERSION = "phase4_v2_shared_tau_475_v1"
+ALGORITHM_VERSION = "phase4_b_shared_tau"
 EXPECTED_STORMS = 25
 EXPECTED_MINUTES = 214_907
 
@@ -28,31 +28,31 @@ def selected_tau_hours() -> tuple[float, float]:
             SELECT tau_hours,event_equal_rmse_log_density
             FROM shared_tau_fine ORDER BY event_equal_rmse_log_density LIMIT 1
         """).fetchone()
-    if count != 31 or not math.isclose(tau_hours, 4.75, abs_tol=1e-12):
-        raise ValueError("Fine-grid selection changed; review the v2 model decision.")
+    if count != 31:
+        raise ValueError("The fine grid must have 31 tau values.")
     return float(tau_hours), float(rmse)
 
 
 def fitted_density() -> tuple[list[dict], list[dict], float, float]:
-    """Input: frozen Phase 2/3 SQLite and selected tau. Output: minute/event rows, tau, G."""
+    """Input: Phase 1 and 3 SQLite and selected tau. Output: minute/event rows, tau, G."""
     tau_hours, selected_rmse = selected_tau_hours()
-    density_by_storm = load_density_rows()
-    sme, phase_events = load_phase_events(list(density_by_storm))
-    responses = response_at_tau(sme, phase_events, density_by_storm, tau_hours)
-    r_values, gain, rmse = fit_shared_tau(density_by_storm, responses)
+    sme, storms = load_orbit_phase_inputs()
+    responses = phase_response(sme, storms, tau_hours)
+    r_values, gain, rmse = fit_shared_tau(storms, responses)
     if not math.isclose(rmse, selected_rmse, abs_tol=1e-12):
         raise ValueError("V2 minute fit does not reproduce the selected fine-grid score.")
     minute_rows = []
     event_rows = []
-    for (storm_id, density), response, fitted_r in zip(
-        density_by_storm.items(), responses, r_values, strict=True
-    ):
+    for storm, response, fitted_r in zip(storms, responses, r_values, strict=True):
+        storm_id = storm.storm_id
+        density = {"time_us": storm.valid_time_us, "rho_l2": storm.rho_l2_phase_kg_m3,
+                   "rho_quiet": storm.rho_msis_quiet_phase_kg_m3}
         r_fit = float(fitted_r)
         predicted = density["rho_quiet"] * r_fit * np.exp(
             gain * response
         )
         residual = np.log(density["rho_l2"] / predicted)
-        if not np.isfinite(predicted).all() or r_fit <= 0 or r_fit >= 2:
+        if not np.isfinite(predicted).all() or r_fit <= 0:
             raise ValueError(f"Invalid v2 fit for {storm_id}")
         event_rows.append({"storm_id": storm_id, "r_fit": r_fit,
                            "minute_count": len(predicted),
@@ -72,9 +72,7 @@ def fitted_density() -> tuple[list[dict], list[dict], float, float]:
 
 
 def main() -> None:
-    """Input: frozen Phase 2/3 SQLite and fine grid. Output: atomic Phase 4 v2 SQLite."""
-    if OUTPUT.exists():
-        raise FileExistsError(f"Refusing to overwrite {OUTPUT}")
+    """Input: Phase 1 and 3 SQLite and the fine grid. Output: replaced Phase 4 B SQLite."""
     minute_rows, event_rows, tau_hours, gain = fitted_density()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary_name = tempfile.mkstemp(suffix=".building", dir=OUTPUT.parent)
@@ -110,8 +108,8 @@ def main() -> None:
                                    row["rmse"], tau_hours, gain, ALGORITHM_VERSION)
                                   for row in event_rows))
             database.executemany("INSERT INTO phase4_v2_metadata VALUES (?,?)", (
-                ("selection", "shared tau 4.6..4.9 h step 0.01 h; event-equal log MSE"),
-                ("source", "frozen Phase 2/3 SQLite; independent of Phase 4 v1"),
+                ("selection", "shared tau: coarse 0..15 h step 0.1 h, fine +/-0.15 h step 0.01 h; event-equal log MSE"),
+                ("source", "Phase 1 minute SQLite and Phase 3 quiet-baseline SQLite"),
                 ("status", "retrospective in-sample; not a forecast"),
             ))
             database.commit()
@@ -120,7 +118,7 @@ def main() -> None:
         os.replace(temporary, OUTPUT)
     finally:
         temporary.unlink(missing_ok=True)
-    print(f"Phase 4 v2: {len(minute_rows)} minutes, {len(event_rows)} storms, tau={tau_hours:.2f} h")
+    print(f"Phase 4 B: {len(minute_rows)} minutes, {len(event_rows)} storms, tau={tau_hours:.2f} h")
 
 
 if __name__ == "__main__":

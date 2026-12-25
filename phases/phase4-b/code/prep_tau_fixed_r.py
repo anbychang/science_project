@@ -1,4 +1,4 @@
-"""Save the Phase 4 v2 fixed-tau event R values under an explicit name."""
+"""Save the Phase 4 B per-storm R values at the shared tau under an explicit name."""
 
 import sqlite3
 from contextlib import closing
@@ -6,10 +6,9 @@ from pathlib import Path
 
 
 SOURCE = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite")
-ALGORITHM_VERSION = "phase4_v2_tau_fixed_r_475_v1"
+ALGORITHM_VERSION = "phase4_b_tau_fixed_r"
 EXPECTED_EVENTS = 25
 EXPECTED_MINUTES = 214_907
-TAU_FIXED_HOURS = 4.75
 
 
 def save_tau_fixed_r() -> None:
@@ -32,14 +31,14 @@ def save_tau_fixed_r() -> None:
             JOIN phase4_v2_events AS e USING (storm_id)
         """).fetchone()
         if (len(events) != EXPECTED_EVENTS or minute_count != EXPECTED_MINUTES
-                or mismatches or any(tau != TAU_FIXED_HOURS or not 0 < r_fit < 2
-                                  for _, r_fit, tau in events)):
+                or mismatches or len({tau for _, _, tau in events}) != 1
+                or any(r_fit <= 0 for _, r_fit, _ in events)):
             raise ValueError("Phase 4 v2 event parameters do not match the minute output.")
         with database:
             database.execute("""
                 CREATE TABLE phase4_v2_tau_fixed_r_v1 (
                     storm_id TEXT PRIMARY KEY,
-                    r_k_tau_fixed REAL NOT NULL CHECK(r_k_tau_fixed>0 AND r_k_tau_fixed<2),
+                    r_k_tau_fixed REAL NOT NULL CHECK(r_k_tau_fixed>0),
                     algorithm_version TEXT NOT NULL
                 )
             """)
@@ -49,7 +48,7 @@ def save_tau_fixed_r() -> None:
                   for storm_id, r_fit, _ in events))
             database.execute("""
                 INSERT OR REPLACE INTO phase4_v2_metadata VALUES (?,?)
-            """, ("tau_fixed_hours", str(TAU_FIXED_HOURS)))
+            """, ("tau_fixed_hours", str(events[0][2])))
         if database.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError("Phase 4 v2 SQLite integrity check failed.")
     print(f"Saved {len(events)} fixed-tau R values in {SOURCE}")

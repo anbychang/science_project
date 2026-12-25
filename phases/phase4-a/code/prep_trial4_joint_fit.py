@@ -1,4 +1,4 @@
-"""Run the Trial4 event-offset and event-tau descriptive fit."""
+"""Fit the four Phase 4 A models (A to D) to the orbit-phase density of the 25 storms."""
 
 import math
 import os
@@ -9,11 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from calc_h_tau import filtered_sme, phase_weighted_mean
-from prep_h_tau_phase import SOURCE, load_event, load_sme
 from calc_trial4_joint_fit import (
-    BASELINE_TAU_INDEX,
-    BASELINE_TAU_HOURS,
     MAX_R_VALUE,
     EventFitData,
     FitResult,
@@ -21,131 +17,42 @@ from calc_trial4_joint_fit import (
     fit_variable_tau,
     initial_state,
     model_score,
-    select_tau_indices,
+    shared_tau_at_fixed_r,
     tau_grid_hours,
     update_gain_at_fixed_r,
     update_offsets_and_gain,
 )
+from load_orbit_phase_inputs import load_orbit_phase_inputs, phase_response
 
 
-PREDICTIONS = Path(
-    "phases/phase4-a/data/sqlite/"
-    "swarm_a_phase3_prediction_tau465_exploratory.sqlite"
-)
-SNAPSHOT_AUDIT = Path(
-    "phases/phase4-a/data/sqlite/swarm_a_phase4_a_snapshot_audit.sqlite"
-)
 FIT_OUTPUT = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
-SME_REFERENCE_NT = 65.0
+SHARED_TAU_MODELS = ("A_phase3_baseline", "B_free_r")
 
 
-def load_initial_gain() -> float:
-    """Input: Phase 4 snapshot-audit SQLite. Output: positive G at 4.65 h."""
-    uri = f"file:{SNAPSHOT_AUDIT.resolve().as_posix()}?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True)) as database:
-        matches = [row[0] for row in database.execute("""
-            SELECT gain_per_nt FROM phase3_tau_grid_005h_exploratory
-            WHERE abs(tau_hours - ?) < 1e-12
-        """, (BASELINE_TAU_HOURS,))]
-    if len(matches) != 1 or matches[0] <= 0:
-        raise ValueError("Expected one positive Phase 3 gain at tau=4.65 h.")
-    return matches[0]
-
-
-def load_density_rows() -> dict[str, dict]:
-    """Input: frozen Phase 3 prediction SQLite. Output: {storm_id: density arrays}."""
-    uri = f"file:{PREDICTIONS.resolve().as_posix()}?mode=ro"
-    grouped: dict[str, list[tuple]] = {}
-    with closing(sqlite3.connect(uri, uri=True)) as database:
-        rows = database.execute("""
-            SELECT prediction.storm_id,prediction.time_us,
-                   prediction.rho_l2_phase_kg_m3,
-                   prediction.rho_msis_quiet_phase_kg_m3,
-                   prediction.rho_msis_full_phase_kg_m3,
-                   prediction.h_phase_nt,overview.r_candidate
-            FROM phase3_prediction_minute AS prediction
-            JOIN phase3_25storm_overview AS overview
-              ON overview.storm_id=prediction.storm_id
-            ORDER BY overview.t0_time_us,prediction.time_us
-        """).fetchall()
-    for row in rows:
-        grouped.setdefault(row[0], []).append(row[1:])
-    if len(grouped) != 25 or not rows:
-        raise ValueError("Phase 3 prediction SQLite must contain 25 nonempty storms.")
-    result = {}
-    for storm_id, storm_rows in grouped.items():
-        time_us = np.array([row[0] for row in storm_rows], dtype=np.int64)
-        l2_density = np.array([row[1] for row in storm_rows], dtype=float)
-        quiet_density = np.array([row[2] for row in storm_rows], dtype=float)
-        full_density = np.array([row[3] for row in storm_rows], dtype=float)
-        baseline_response = np.array([row[4] for row in storm_rows], dtype=float)
-        r_rq = float(storm_rows[0][5])
-        if (not np.isfinite(l2_density).all() or not np.isfinite(quiet_density).all()
-                or not np.isfinite(full_density).all()
-                or not np.isfinite(baseline_response).all() or r_rq <= 0
-                or np.any(l2_density <= 0) or np.any(quiet_density <= 0)):
-            raise ValueError(f"Invalid Phase 3 density row for {storm_id}.")
-        result[storm_id] = {
-            "time_us": time_us,
-            "rho_l2_phase_kg_m3": l2_density,
-            "rho_msis_quiet_phase_kg_m3": quiet_density,
-            "rho_msis_full_phase_kg_m3": full_density,
-            "log_density_anomaly": np.log(l2_density / quiet_density),
-            "h_baseline_nt": baseline_response,
-            "r_rq": r_rq,
-        }
-    return result
-
-
-def prepare_events(density_by_storm: dict[str, dict]) -> list[EventFitData]:
-    """Input: {storm_id: density arrays}. Output: [event data with 0.1-hour H grid]."""
-    uri = f"file:{SOURCE.resolve().as_posix()}?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True)) as database:
-        sme, first_time_us = load_sme(database)
-        phase_events = [load_event(database, storm_id, first_time_us)
-                        for storm_id in density_by_storm]
+def prepare_events() -> tuple[list, list[EventFitData]]:
+    """Input: Phase 1 and Phase 3 SQLite. Output: [storm phase data], [event data with 0.1-hour H grid]."""
+    sme, storms = load_orbit_phase_inputs()
     grid = tau_grid_hours()
-    response_grids = [np.empty((len(grid), len(density_by_storm[event["storm_id"]]["time_us"])))
-                      for event in phase_events]
+    response_grids = [np.empty((len(grid), int(storm.valid.sum()))) for storm in storms]
     for tau_index, tau_hours in enumerate(grid):
-        response = filtered_sme(sme, float(tau_hours)) - SME_REFERENCE_NT
-        for event_index, phase_event in enumerate(phase_events):
-            support = phase_event["support"]
-            phase_response = phase_weighted_mean(
-                response[phase_event["minute_index"]], phase_event["pair_count"], support
-            )
-            valid_times = phase_event["time_us"][support["valid"]]
-            density = density_by_storm[phase_event["storm_id"]]
-            if not np.array_equal(valid_times, density["time_us"]):
-                raise ValueError(f"Phase 3 time keys differ: {phase_event['storm_id']}")
-            response_grids[event_index][tau_index] = phase_response[support["valid"]]
+        for response_grid, response in zip(
+            response_grids, phase_response(sme, storms, float(tau_hours)), strict=True
+        ):
+            response_grid[tau_index] = response
     events = [
-        EventFitData(
-            storm_id=phase_event["storm_id"],
-            log_density_anomaly=density_by_storm[phase_event["storm_id"]]["log_density_anomaly"],
-            r_rq=density_by_storm[phase_event["storm_id"]]["r_rq"],
-            h_baseline_nt=density_by_storm[phase_event["storm_id"]]["h_baseline_nt"],
-            h_tau_grid_nt=response_grid,
-        )
-        for phase_event, response_grid in zip(phase_events, response_grids, strict=True)
+        EventFitData(storm_id=storm.storm_id, log_density_anomaly=storm.log_density_anomaly,
+                     r_rq=storm.r_quiet, h_tau_grid_nt=response_grid)
+        for storm, response_grid in zip(storms, response_grids, strict=True)
     ]
-    if sum(len(event.log_density_anomaly) for event in events) != 214_907:
-        raise ValueError("Joint fit did not load every valid Phase 3 prediction row.")
-    return events
+    if not all(np.isfinite(grid_values).all() for grid_values in response_grids):
+        raise ValueError("Every valid phase minute needs a warmed SME response.")
+    return storms, events
 
 
-def baseline_state(events: list[EventFitData], gain_per_nt: float) -> FitState:
-    """Input: [event fit data], original G. Output: frozen Phase 3 parameter state."""
-    return FitState(
-        log_r_by_event=np.log([event.r_rq for event in events]),
-        tau_index_by_event=np.full(len(events), BASELINE_TAU_INDEX, dtype=np.int16),
-        gain_per_nt=gain_per_nt,
-    )
-
-
-def fit_models(events: list[EventFitData], gain_per_nt: float) -> dict[str, FitResult]:
-    """Input: [event fit data], original G. Output: {model name: fit result}."""
-    baseline = baseline_state(events, gain_per_nt)
+def fit_models(events: list[EventFitData]) -> dict[str, FitResult]:
+    """Input: [event fit data]. Output: {model name: fit result}."""
+    baseline = shared_tau_at_fixed_r(events)
+    gain_per_nt = baseline.gain_per_nt
     offsets = update_offsets_and_gain(events, baseline)
     tau_fixed_r = fit_variable_tau(events, initial_state(events, gain_per_nt),
                                     update_gain_at_fixed_r)
@@ -180,11 +87,10 @@ def event_rows(events: list[EventFitData], fits: dict[str, FitResult]) -> list[d
             events, state.log_r_by_event, state.tau_index_by_event, strict=True
         ):
             r_fit = math.exp(log_r)
-            if tau_index == BASELINE_TAU_INDEX:
-                tau_hours = BASELINE_TAU_HOURS
-                tau_low, tau_high = BASELINE_TAU_HOURS, BASELINE_TAU_HOURS
+            tau_hours = float(grid[tau_index])
+            if model_name in SHARED_TAU_MODELS:
+                tau_low, tau_high = tau_hours, tau_hours
             else:
-                tau_hours = float(grid[tau_index])
                 tau_low, tau_high = tau_range_within_one_percent(
                     event, log_r, state.gain_per_nt
                 )
@@ -227,8 +133,6 @@ def iteration_rows(fits: dict[str, FitResult]) -> list[dict]:
 
 def save_fit_tables(models: list[dict], events: list[dict], iterations: list[dict]) -> None:
     """Input: model, event, and iteration rows. Output: atomic fit-parameter SQLite."""
-    if FIT_OUTPUT.exists():
-        raise FileExistsError(f"Refusing to overwrite existing output: {FIT_OUTPUT}")
     FIT_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary_name = tempfile.mkstemp(
         prefix="trial4_joint_fit_tau15.", suffix=".building", dir=FIT_OUTPUT.parent
@@ -310,9 +214,9 @@ def validate_fits(events: list[EventFitData], fits: dict[str, FitResult]) -> Non
 
 
 def main() -> None:
-    """Input: frozen Phase 2/3 data. Output: Trial4 joint-fit parameter SQLite."""
-    events = prepare_events(load_density_rows())
-    fits = fit_models(events, load_initial_gain())
+    """Input: Phase 1 and Phase 3 SQLite. Output: Phase 4 A fit-parameter SQLite."""
+    _, events = prepare_events()
+    fits = fit_models(events)
     validate_fits(events, fits)
     models = model_rows(events, fits)
     save_fit_tables(models, event_rows(events, fits), iteration_rows(fits))
@@ -322,6 +226,27 @@ def main() -> None:
           f"RMSE={score['event_equal_rmse_log_density']:.6f}, "
           f"G={score['gain_per_nt']:.9f}")
 
+
+
+def model_a_curves() -> tuple[list, dict[str, dict]]:
+    """Input: Phase 1 and 3 SQLite and the fit SQLite. Output: storms, {storm_id: model A H and density}."""
+    uri = f"file:{FIT_OUTPUT.resolve().as_posix()}?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as database:
+        gain, = database.execute(
+            "SELECT gain_per_nt FROM trial4_joint_fit_models WHERE model='A_phase3_baseline'"
+        ).fetchone()
+        tau_hours = {tau for tau, in database.execute(
+            "SELECT tau_hours FROM trial4_joint_fit_events WHERE model='A_phase3_baseline'")}
+    if len(tau_hours) != 1:
+        raise ValueError("Model A must use one shared tau.")
+    sme, storms = load_orbit_phase_inputs()
+    responses = phase_response(sme, storms, tau_hours.pop())
+    return storms, {
+        storm.storm_id: {"h_phase_nt": response,
+                         "rho_model_a_kg_m3": storm.rho_msis_quiet_phase_kg_m3 * storm.r_quiet
+                         * np.exp(gain * response)}
+        for storm, response in zip(storms, responses, strict=True)
+    }
 
 if __name__ == "__main__":
     main()

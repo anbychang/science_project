@@ -1,8 +1,7 @@
-"""Create per-storm residual panels from the frozen Phase 3 prediction output."""
+"""Create per-storm residual panels of the observed density against model A."""
 
 import math
 import sqlite3
-from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 
@@ -12,11 +11,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from prep_trial4_joint_fit import model_a_curves
 
-SOURCE = Path(
-    "phases/phase4-a/data/sqlite/"
-    "swarm_a_phase3_prediction_tau465_exploratory.sqlite"
-)
+
 OUTPUT = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
 FIGURE = Path("phases/phase4-a/figures/trial4_25storm_residual_panels.png")
 PLOT_STEP_MINUTES = 30
@@ -25,37 +22,18 @@ BACKGROUND_RATIO_LIMIT = 1.10
 RESPONSE_CORRELATION_LIMIT = 0.30
 
 
-def load_event_series(source_path: Path) -> dict[str, dict[str, np.ndarray]]:
-    """Input: Phase 3 prediction SQLite path. Output: {storm_id: residual series}."""
-    uri = f"file:{source_path.resolve().as_posix()}?mode=ro"
-    rows_by_storm: dict[str, list[tuple]] = defaultdict(list)
-    with closing(sqlite3.connect(uri, uri=True)) as database:
-        rows = database.execute("""
-            SELECT prediction.storm_id,prediction.time_us,overview.t0_time_us,
-                   prediction.h_phase_nt,
-                   ln(prediction.rho_l2_phase_kg_m3
-                      / prediction.rho_m1_pooled_phase_kg_m3)
-            FROM phase3_prediction_minute AS prediction
-            JOIN phase3_25storm_overview AS overview
-              ON overview.storm_id=prediction.storm_id
-            ORDER BY overview.t0_time_us,prediction.time_us
-        """).fetchall()
-    if not rows:
-        raise ValueError("Phase 3 prediction table is empty.")
-    for storm_id, time_us, t0_time_us, response_nt, residual in rows:
-        if not math.isfinite(response_nt) or not math.isfinite(residual):
-            raise ValueError(f"Non-finite residual input for {storm_id}.")
-        rows_by_storm[storm_id].append((time_us, t0_time_us, response_nt, residual))
-    if len(rows_by_storm) != 25:
-        raise ValueError(f"Expected 25 storms, found {len(rows_by_storm)}.")
+def load_event_series() -> dict[str, dict[str, np.ndarray]]:
+    """Input: Phase 1, 3 and Phase 4 A SQLite. Output: {storm_id: model A residual series}."""
+    storms, model_a = model_a_curves()
     return {
-        storm_id: {
-            "time_us": np.array([row[0] for row in storm_rows], dtype=np.int64),
-            "t0_time_us": np.full(len(storm_rows), storm_rows[0][1], dtype=np.int64),
-            "h_phase_nt": np.array([row[2] for row in storm_rows], dtype=float),
-            "residual_ln": np.array([row[3] for row in storm_rows], dtype=float),
+        storm.storm_id: {
+            "time_us": storm.valid_time_us,
+            "t0_time_us": np.full(int(storm.valid.sum()), storm.t0_time_us, dtype=np.int64),
+            "h_phase_nt": model_a[storm.storm_id]["h_phase_nt"],
+            "residual_ln": np.log(storm.rho_l2_phase_kg_m3
+                                  / model_a[storm.storm_id]["rho_model_a_kg_m3"]),
         }
-        for storm_id, storm_rows in rows_by_storm.items()
+        for storm in storms
     }
 
 
@@ -129,8 +107,6 @@ def save_summary(rows: list[dict]) -> None:
 
 def draw_panels(events: dict[str, dict[str, np.ndarray]], rows: list[dict]) -> None:
     """Input: {storm_id: series} and screening rows. Output: 25 residual panels PNG."""
-    if FIGURE.exists():
-        raise FileExistsError(f"Refusing to overwrite existing figure: {FIGURE}")
     row_by_storm = {row["storm_id"]: row for row in rows}
     figure, axes = plt.subplots(5, 5, figsize=(19, 16), sharex=True,
                                 constrained_layout=True)
@@ -145,7 +121,7 @@ def draw_panels(events: dict[str, dict[str, np.ndarray]], rows: list[dict]) -> N
             / MICROSECONDS_PER_DAY
         )
         axis.plot(days_from_t0[selected], series["residual_ln"][selected],
-                  color="#111827", linewidth=0.8, label="ln(L2 / M1)")
+                  color="#111827", linewidth=0.8, label="ln(L2 / model A)")
         axis.axhline(0, color="#9ca3af", linewidth=0.6)
         axis.axhline(summary["mean_residual_ln"], color="#dc2626",
                      linewidth=0.8, linestyle="--", label="storm mean")
@@ -165,9 +141,9 @@ def draw_panels(events: dict[str, dict[str, np.ndarray]], rows: list[dict]) -> N
     for axis in axes[-1]:
         axis.set_xlabel("Days from t0")
     for axis in axes[:, 0]:
-        axis.set_ylabel("ln(L2 / M1)")
+        axis.set_ylabel("ln(L2 / model A)")
     figure.suptitle(
-        "Trial4 screening: residual (black), storm mean (red), H (blue)",
+        "Model A residual (black), storm mean (red), H (blue)",
         fontsize=13,
     )
     FIGURE.parent.mkdir(parents=True, exist_ok=True)
@@ -176,14 +152,12 @@ def draw_panels(events: dict[str, dict[str, np.ndarray]], rows: list[dict]) -> N
 
 
 def main() -> None:
-    """Input: frozen Phase 3 prediction SQLite. Output: Trial4 SQLite and PNG."""
-    if not SOURCE.exists():
-        raise FileNotFoundError(f"Missing frozen Phase 3 input: {SOURCE}")
-    events = load_event_series(SOURCE)
+    """Input: Phase 1, 3 and Phase 4 A SQLite. Output: residual-screen table and PNG."""
+    events = load_event_series()
     rows = [summarize_event(storm_id, series)
             for storm_id, series in events.items()]
     if sum(row["valid_phase_minutes"] for row in rows) != 214_907:
-        raise ValueError("Residual screening lost Phase 3 prediction rows.")
+        raise ValueError("Residual screening lost valid phase minutes.")
     save_summary(rows)
     draw_panels(events, rows)
     print(f"Saved residual screens for {len(rows)} storms")

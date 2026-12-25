@@ -5,31 +5,37 @@ from pathlib import Path
 
 import numpy as np
 
-from calc_phase4_v2_fit import fit_shared_tau, response_at_tau
-from load_phase4_v2_inputs import load_density_rows, load_phase_events
+from calc_phase4_v2_fit import fit_shared_tau
+from load_phase4_v2_inputs import load_orbit_phase_inputs, phase_response
 
 
+COARSE_GRID = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_tau_grid.sqlite")
 OUTPUT = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_tau_fine.sqlite")
-FINE_TAU_HOURS = np.arange(460, 491) / 100
+
+
+def fine_tau_hours() -> np.ndarray:
+    """Input: coarse-grid SQLite. Output: 31 tau values, 0.01 h apart, centered on the coarse best."""
+    with sqlite3.connect(f"file:{COARSE_GRID.resolve().as_posix()}?mode=ro", uri=True) as database:
+        best, = database.execute("""
+            SELECT tau_hours FROM shared_tau_grid ORDER BY event_equal_rmse_log_density LIMIT 1
+        """).fetchone()
+    return (round(best * 100) + np.arange(-15, 16)) / 100
 
 
 def fit_fine_grid() -> list[tuple[float, float, float]]:
-    """Input: frozen Phase 2/3 SQLite. Output: [(tau h, G 1/nT, log RMSE), ...]."""
-    density_by_storm = load_density_rows()
-    sme, phase_events = load_phase_events(list(density_by_storm))
+    """Input: Phase 1 and 3 SQLite. Output: [(tau h, G 1/nT, log RMSE), ...]."""
+    sme, storms = load_orbit_phase_inputs()
     results = []
-    for tau_hours in FINE_TAU_HOURS:
-        responses = response_at_tau(sme, phase_events, density_by_storm, float(tau_hours))
-        _, gain, rmse = fit_shared_tau(density_by_storm, responses)
+    for tau_hours in fine_tau_hours():
+        _, gain, rmse = fit_shared_tau(storms, phase_response(sme, storms, float(tau_hours)))
         results.append((float(tau_hours), gain, rmse))
     return results
 
 
 def main() -> None:
-    """Input: frozen Phase 2/3 SQLite. Output: new SQLite fine shared-tau grid."""
-    if OUTPUT.exists():
-        raise FileExistsError(f"Refusing to overwrite {OUTPUT}")
+    """Input: Phase 1 and 3 SQLite. Output: replaced SQLite fine shared-tau grid."""
     results = fit_fine_grid()
+    OUTPUT.unlink(missing_ok=True)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(OUTPUT) as database:
         database.execute("""CREATE TABLE shared_tau_fine (

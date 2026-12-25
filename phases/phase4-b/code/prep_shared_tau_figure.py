@@ -24,22 +24,20 @@ def load_scores(database_name: str, table_name: str) -> list[tuple[float, float]
 
 
 def main() -> None:
-    """Input: V2 coarse/fine SQLite. Output: two-panel RMSE PNG under figures/."""
+    """Input: Phase 4 B coarse/fine SQLite. Output: two-panel RMSE PNG under figures/."""
     coarse = load_scores("swarm_a_phase4_b_tau_grid.sqlite", "shared_tau_grid")
     fine = load_scores("swarm_a_phase4_b_tau_fine.sqlite", "shared_tau_fine")
     if len(coarse) != 151 or len(fine) != 31:
         raise ValueError("Expected 151 coarse and 31 fine tau candidates.")
     coarse_best = min(coarse, key=lambda row: row[1])
     fine_best = min(fine, key=lambda row: row[1])
-    if coarse_best[0] != 4.8 or fine_best[0] != 4.75:
-        raise ValueError("The selected tau changed; review the report first.")
 
     plt.rcParams.update({"font.size": 11, "axes.spines.top": False,
                          "axes.spines.right": False})
     figure, axes = plt.subplots(1, 2, figsize=(12, 4.6), layout="constrained")
     for axis, scores, best, title, marker_size in (
         (axes[0], coarse, coarse_best, "Coarse search: 0 to 15 h", 9),
-        (axes[1], fine, fine_best, "Fine search: 4.6 to 4.9 h", 20),
+        (axes[1], fine, fine_best, f"Fine search: {fine[0][0]:.2f} to {fine[-1][0]:.2f} h", 20),
     ):
         tau, rmse = zip(*scores)
         axis.plot(tau, rmse, color="#2067a7", linewidth=1.8)
@@ -54,9 +52,9 @@ def main() -> None:
                   transform=axis.transAxes, ha="right", va="top",
                   bbox={"facecolor": "white", "edgecolor": "#d8dfe5", "alpha": 0.95})
     axes[0].set_xlim(0, 15)
-    axes[1].set_xlim(4.6, 4.9)
+    axes[1].set_xlim(fine[0][0], fine[-1][0])
     axes[1].yaxis.set_major_formatter(FormatStrFormatter("%.6f"))
-    figure.suptitle("Phase 4 V2: fixed shared tau selection", fontsize=15, fontweight="bold")
+    figure.suptitle("Phase 4 B: shared tau selection", fontsize=15, fontweight="bold")
     figure.supxlabel("Each candidate refits 25 event R values and one shared G; in-sample score.",
                      fontsize=9, color="#4c5661")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

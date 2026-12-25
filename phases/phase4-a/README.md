@@ -4,7 +4,7 @@
 
 ## 這個研究做什麼
 
-Phase 4 A 讓 25 場磁暴各自擬合密度倍率 `R_4A[k]` 與響應時間 `tau_4A[k]`，共用一個增益 `G_4A`。`k` 是第幾場磁暴。輸入是本目錄保存的 Phase 3 快照與 Phase 2 SME，輸出是軌道相位平均密度。模型 D 的 25 場等權 RMSE 為 0.109953。報告比較四個模型 A 至 D：分別放開倍率、響應時間，或兩者都放開，看誤差從哪裡來。模型 D 就是 Phase 4 A 的最後版本。
+Phase 4 A 讓 25 場磁暴各自擬合密度倍率 `R_4A[k]` 與響應時間 `tau_4A[k]`，共用一個增益 `G_4A`。`k` 是第幾場磁暴。輸入是現行 Phase 1 的分鐘表與 Phase 3 的平靜密度、平靜期 R，輸出是軌道相位平均密度。2026-12-25 改讀這兩個來源後重建。模型 D 的 25 場等權 RMSE 為 0.109953。報告比較四個模型 A 至 D：分別放開倍率、響應時間，或兩者都放開，看誤差從哪裡來。模型 D 就是 Phase 4 A 的最後版本。
 
 ## 保存檔案
 
@@ -13,14 +13,13 @@ Phase 4 A 讓 25 場磁暴各自擬合密度倍率 `R_4A[k]` 與響應時間 `ta
 | 檔案 | 內容 |
 | --- | --- |
 | `swarm_a_phase4_a_storm_tau.sqlite` | 擬合結果。表名沿用舊名，例如 `trial4_joint_fit_minute`、`trial4_25storm_overview`。 |
-| `swarm_a_phase4_a_snapshot_audit.sqlite` | 快照核對紀錄 |
-| `swarm_a_phase3_h_tau_phase.sqlite`、`swarm_a_phase3_quiet_density.sqlite`、`swarm_a_phase3_prediction_tau465_exploratory.sqlite` | 舊 Phase 3 產品的唯讀快照 |
+| `swarm_a_phase3_h_tau_phase.sqlite` | 41 個 tau 的相位平均 SME 響應，每個磁暴分鐘一列。檔名沿用舊名，供 Phase 5 讀取。 |
 
 ## 使用前要知道
 
 - **這不是預報能力。** 結果是同場回溯擬合。
-- **目前無法完整重跑。** 缺少的輸入見[報告第 9 節](reports/trial4_joint_fit_tau15_report.md#9-資料與重算)。
-- **這些檔案維持唯讀。** 既有 Phase 3 Trial 5、Phase 5、Phase 5 Trial、Phase 5 V2 與 Phase 6 讀取這些檔案。它們都是凍結結果，不改接到正式 Phase 4。
+- **可以重跑。** 步驟見[報告第 9 節](reports/trial4_joint_fit_tau15_report.md#9-資料與重算)。
+- **下游還沒跟著重建。** Phase 3 Trial 5、Phase 5、Phase 5 Trial、Phase 5 V2 與 Phase 6 讀這些檔案。它們存下的結果是用重建前的檔案算的。
 
 ## 要看細節
 

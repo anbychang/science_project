@@ -14,25 +14,22 @@ from calc_trial4_joint_fit import (
     EventFitData,
     FitState,
     select_tau_indices,
+    shared_tau_at_fixed_r,
     tau_grid_hours,
     update_offsets,
 )
-import calc_h_tau
-import prep_h_tau_phase
-from prep_trial4_joint_fit import PREDICTIONS, SNAPSHOT_AUDIT
 
 
-def test_joint_fit_reads_trial4_input_snapshots() -> None:
-    """Input: Trial4 entry-point paths. Output: Trial4-owned source snapshots."""
-    assert PREDICTIONS.parent.parent.name == "data"
-    assert PREDICTIONS.parents[2].name == "phase4-a"
-    assert SNAPSHOT_AUDIT.parents[2].name == "phase4-a"
-
-
-def test_joint_fit_uses_trial4_local_phase_response_code() -> None:
-    """Input: Trial4 response loader. Output: local calculator and local output path."""
-    assert prep_h_tau_phase.filtered_sme is calc_h_tau.filtered_sme
-    assert prep_h_tau_phase.OUTPUT.parents[2].name == "phase4-a"
+def test_model_a_picks_the_shared_tau_with_lowest_loss() -> None:
+    """Input: two storms whose anomaly matches tau index 3 at R = 1. Output: index 3 and G = 1."""
+    response_grid = np.zeros((len(tau_grid_hours()), 3))
+    response_grid[:] = [1.0, 1.0, 1.0]
+    response_grid[3] = [0.0, 1.0, 2.0]
+    events = [EventFitData(storm_id=name, log_density_anomaly=np.array([0.0, 1.0, 2.0]),
+                           r_rq=1.0, h_tau_grid_nt=response_grid) for name in "AB"]
+    state = shared_tau_at_fixed_r(events)
+    assert set(state.tau_index_by_event) == {3}
+    assert math.isclose(state.gain_per_nt, 1.0)
 
 
 def test_offset_update_keeps_r_below_two() -> None:
@@ -41,7 +38,6 @@ def test_offset_update_keeps_r_below_two() -> None:
         storm_id="S",
         log_density_anomaly=np.full(2, math.log(3)),
         r_rq=1.0,
-        h_baseline_nt=np.zeros(2),
         h_tau_grid_nt=np.zeros((len(tau_grid_hours()), 2)),
     )
     state = FitState(np.zeros(1), np.zeros(1, dtype=np.int16), 1.0)
@@ -56,7 +52,6 @@ def test_tau_update_selects_lower_loss_grid_value() -> None:
         storm_id="S",
         log_density_anomaly=np.array([0.0, 1.0]),
         r_rq=1.0,
-        h_baseline_nt=np.zeros(2),
         h_tau_grid_nt=response_grid,
     )
     state = FitState(np.zeros(1), np.zeros(1, dtype=np.int16), 1.0)
