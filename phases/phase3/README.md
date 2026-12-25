@@ -4,7 +4,7 @@ Phase 3 使用 Phase 2 的 25 場磁暴，逐分鐘比較觀測密度、完整�
 
 [Graphify](graphify-out/graph.html) · [圖報告](graphify-out/GRAPH_REPORT.md)
 
-探索研究集中在 [Phase 3 Trial](../phase3-trial/README.md)。
+探索研究集中在 [Phase 3 Trial](../phase3-trial/README.md)。疑點審查見 [Phase 3 審查](reports/phase3_audit.md)。
 
 ## 現行交付
 
