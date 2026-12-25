@@ -97,7 +97,7 @@ Phase 6 先算每場的逐圈平均絕對誤差（MAE），再讓 25 場磁暴�
 
 | 範圍 | 互動圖 | 圖報告 |
 | --- | --- | --- |
-| 三年 Phase 0–3 資料鏈 | [專案總圖](graphify-out/graph.html) | [總圖報告](graphify-out/GRAPH_REPORT.md) |
+| 三年 Phase 0–4 資料鏈 | [專案總圖](graphify-out/graph.html) | [總圖報告](graphify-out/GRAPH_REPORT.md) |
 | Phase 0 共用來源 | [Phase 0 圖](phases/phase0/graphify-out/graph.html) | [圖報告](phases/phase0/graphify-out/GRAPH_REPORT.md) |
 | Phase 1 分鐘資料準備 | [Phase 1 圖](phases/phase1/graphify-out/graph.html) | [圖報告](phases/phase1/graphify-out/GRAPH_REPORT.md) |
 | Phase 2 三年事件分析 | [Phase 2 圖](phases/phase2/graphify-out/graph.html) | [圖報告](phases/phase2/graphify-out/GRAPH_REPORT.md) |
