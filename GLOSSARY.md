@@ -26,6 +26,9 @@ Phase 5、Phase 6 與歷史報告仍用舊符號。讀那些報告時，用下�
 | `rho_MSIS,q` | `rho_quiet` | 平靜密度；舊報告多為軌道相位平均 |
 | M0 | 沒有新名稱 | 用實際 ap 算出的完整 MSIS |
 | M1 | Phase 4 A 報告的「模型 A」 | 用 `R_quiet_old` 與共同 4.65 小時響應時間的舊模型。它和 M0 的校準機會不同，兩者的誤差不能用來判定勝負 |
+| D-model、Trial4 D-model | Phase 4 A 報告的「模型 D」 | 逐場擬合 `R_4A[k]` 與 `tau_4A[k]` 的模型。Phase 5 Trial4 是另一個 GPR 試驗 |
+| Phase 4 V1、v1 | Phase 4 A | 逐場自由響應時間的保存研究 |
+| Phase 4 V2、v2、v2 D-model | Phase 4 B | 25 場共用 4.75 小時響應時間的保存研究。Phase 5 V2 是另一個研究，名稱沒有改 |
 
 ## 原始資料與 Phase 1
 

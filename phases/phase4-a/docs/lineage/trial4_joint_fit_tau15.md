@@ -1,6 +1,6 @@
 # Phase 4 A 三年 25 場自由 R／tau 資料血緣
 
-變數定義見[報告的變數表](../../reports/trial4_joint_fit_tau15_report.md#變數)，四個模型見[報告第 3 節](../../reports/trial4_joint_fit_tau15_report.md#3-四個模型)。模型 A、C 固定 `R_quiet_old[k]`；模型 B 擬合 `R_mB[k]`；模型 D擬合 `R_4A[k]`。SQLite 欄名 `r_rq`、`r_candidate` 都是 `R_quiet_old[k]`。
+變數定義見[報告的變數表](../../reports/trial4_joint_fit_tau15_report.md#變數)，四個模型見[報告第 3 節](../../reports/trial4_joint_fit_tau15_report.md#3-四個模型)。模型 A、C 固定 `R_quiet_old[k]`；模型 B 擬合 `R_mB[k]`；模型 D 擬合 `R_4A[k]`。SQLite 欄名 `r_rq`、`r_candidate` 都是 `R_quiet_old[k]`。
 
 ## 狀態與資料邊界
 
