@@ -96,6 +96,6 @@ python -m pytest phases/phase0/tests -q
 | --- | --- |
 | 每個欄位的意義、單位與缺值規則；共用計算函式 | [交接規格](docs/sqlite_handoff.md) |
 | 每張表的筆數與實際範例 | [資料血緣](docs/lineage/raw_sources_to_sqlite.md) |
-| 原始資料查過哪些疑點 | [Phase 0–1 完整審查](../phase1/reports/phase0_1_audit.md#2-phase-0-原始資料) |
+| 原始資料查過哪些疑點 | [Phase 0–1 完整審查](../../reports/phase0_1_audit.md#2-phase-0-原始資料) |
 | Phase 1 怎麼使用這些資料 | [Phase 1 首頁](../phase1/README.md) |
 | 程式之間的關係 | [Graphify 互動圖](graphify-out/graph.html)、[圖資料](graphify-out/graph.json)、[圖報告](graphify-out/GRAPH_REPORT.md) |

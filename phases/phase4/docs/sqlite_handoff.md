@@ -39,7 +39,7 @@ F[t]         = alpha * F[t-1] + (1 - alpha) * SME[t]
 H_shared[t]  = F[t] - 65
 ```
 
-`F` 是 SME 的記憶平均，單位 nT。記憶平均是越久以前的 SME 算得越少的平均：每過一分鐘，舊的平均保留 α，再加進 (1 − α) 的新 SME。一筆 SME 過了 τ 小時，份量只剩 37%。`alpha` 是每分鐘保留舊值的比例，無單位。SME 遇到缺值就重新開始，每段的前 3 天不使用。程式是 [calc_sme_filter_and_orbit_average.py](../../phase3/code/calc_sme_filter_and_orbit_average.py) 的 `sme_response`，Phase 3 選平靜期時用的也是它。
+`F` 是 SME 的記憶平均，單位 nT。記憶平均是越久以前的 SME 算得越少的平均：每過一分鐘，舊的平均保留 `alpha`，再加進 `1 - alpha` 的新 SME。一筆 SME 過了 `tau_shared` 小時，份量只剩 37%。`alpha` 是每分鐘保留舊值的比例，無單位。SME 遇到缺值就重新開始，每段的前 3 天不使用。程式是 [calc_sme_filter_and_orbit_average.py](../../phase3/code/calc_sme_filter_and_orbit_average.py) 的 `sme_response`，Phase 3 選平靜期時用的也是它。
 
 ### 怎麼看數字
 

@@ -69,20 +69,20 @@ mean_equinoctial_hy = tan(i / 2) * sin(W)
 
 現行程式已改正，下次重建分鐘表時生效：
 
-- 7 個 Ap 欄改存 MSIS 在分鐘起點 `m` 用的值，由 GFZ ap 依同一規則計算。
-- 每天有 8 個 3 小時格起點的分鐘，`m−30秒` 那筆樣本用的是前一組 Ap。其他分鐘的兩筆樣本都與表中的值相同。
+- 7 個 Ap 欄改存 MSIS 在分鐘起點 `t` 用的值，由 GFZ ap 依同一規則計算。
+- 每天有 8 個 3 小時格起點的分鐘，`t−30秒` 那筆樣本用的是前一組 Ap。其他分鐘的兩筆樣本都與表中的值相同。
 - 另加 `sme_station_count`（測站數），共 52 欄。
 
 ## 各欄的時間窗
 
-同一列的 `minute_time_us` 對所有欄位是同一個標籤，但各欄取樣的時間窗不同。最大差距是 30 秒，相對約 94 分鐘的軌道週期很小。
+`t` 是分鐘起點，也就是 `minute_time_us`。同一列的 `minute_time_us` 對所有欄位是同一個標籤，但各欄取樣的時間窗不同。最大差距是 30 秒，相對約 94 分鐘的軌道週期很小。
 
 | 欄位 | 時間窗 |
 | --- | --- |
-| POD 與 mean 欄位 | `[m, m+60秒)` 內第一筆 POD 時刻 |
-| `rho_l2_kg_m3`, `rho_msis_kg_m3` 與兩個樣本數 | `[m−30秒, m+30秒)` 內成功配對的樣本平均 |
-| `sym_h_nt`, `ae_nt`, `sme_nt` | 分鐘起點 `m` |
-| F10.7 與背景 Ap 欄位 | `m` 所在的 3 小時格；日值取 `m` 所在 UTC 日或前一日，定義見 [Phase 0 交接規格](../../phase0/docs/sqlite_handoff.md#天氣欄位取哪一天的值) |
+| POD 與 mean 欄位 | `[t, t+60秒)` 內第一筆 POD 時刻 |
+| `rho_l2_kg_m3`, `rho_msis_kg_m3` 與兩個樣本數 | `[t−30秒,t+30秒)` 內成功配對的樣本平均 |
+| `sym_h_nt`, `ae_nt`, `sme_nt` | 分鐘起點 `t` |
+| F10.7 與背景 Ap 欄位 | `t` 所在的 3 小時格；日值取 `t` 所在 UTC 日或前一日，定義見 [Phase 0 交接規格](../../phase0/docs/sqlite_handoff.md#天氣欄位取哪一天的值) |
 
 ## 密度只有一種觀測定義
 
@@ -110,7 +110,20 @@ Ap 起始歷史不足時不補值，三年邊界不跨範圍取樣。
 
 ## Metadata 與使用
 
-分鐘庫另有 `feature_metadata(name,value)`，記錄合併方法 `phase1_unified_paired_minutes_3y_v2`、模型方法與來源指紋。它不是觀測資料。
+分鐘庫另有 `feature_metadata(name,value)`，共 11 列。`value` 都是文字。它不是觀測資料。
+
+| `name` | 定義 |
+| --- | --- |
+| `method_version` | 合併方法，值為 `phase1_unified_paired_minutes_3y_v2`；下游用它核對輸入 |
+| `model_method_version` | 計算模型密度與配對的方法，值為 `phase1_minute_environment_3y_v1` |
+| `scope_utc` | 資料範圍，`[2023-07-01,2026-07-01)` |
+| `density_support` | 密度的時間窗與配對規則：分鐘前後 30 秒內的 L2 與 MSIS 配對 |
+| `weather` | MSIS 天氣輸入的規則：已完成的 Ap 格、前一日的 daily Ap、當日為中心的 F10.7A、缺少的歷史不補 |
+| `raw_sha256` | Phase 0 原始庫的指紋 |
+| `sme_manifest_sha256` | SME 日檔清單的指紋；它來自早期較長的清單，見[合併驗證](../reports/analysis_minutes_validation.md#指紋不同但資料相同) |
+| `ap_sha256`, `solar_sha256` | GFZ ap 原始檔、太陽資料原始檔的指紋 |
+| `base_sha256` | 合併時使用的軌道與天氣分鐘庫的指紋 |
+| `environment_sha256` | 合併時使用的 SME 與配對密度庫的指紋 |
 
 查詢 10 分鐘資料的範例：
 

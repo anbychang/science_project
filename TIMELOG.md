@@ -27,7 +27,7 @@ Anby 認為 `VARIABLES.md` 內容太雜，決定先移除，也不再建立新�
 
 ## 2026-12-24：Phase 0–1 完整審查
 
-Anby 要求把 Phase 0–1 的疑點全部查清楚，並決定資料只留一版、重建同名覆蓋（已寫入 AGENTS.md）。結果見[審查報告](phases/phase1/reports/phase0_1_audit.md)。
+Anby 要求把 Phase 0–1 的疑點全部查清楚，並決定資料只留一版、重建同名覆蓋（已寫入 AGENTS.md）。結果見[審查報告](reports/phase0_1_audit.md)。
 
 主要結果：POD、DNSAPOD、SME 與 AE 的時間對齊都正確；三年沒有升軌。分鐘表的 Ap 7 欄與 MSIS 輸入每分鐘都不一致，程式已改正。平均半長軸有約 60 m 的短週期殘差，軌道平均後約 6 m。GFZ ap 已補前 3 天。2026-12-25：Anby 決定不重新下載 SME、不重建分鐘表。驅動庫已重建；正式分鐘表維持原樣，程式修正只在以後重建時生效。
 

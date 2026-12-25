@@ -43,12 +43,30 @@
 | `quiet_start_time_us` | INTEGER | 平靜期第一分鐘，包含 |
 | `quiet_end_time_us` | INTEGER | 平靜期結束邊界，不包含 |
 | `quiet_minute_count` | INTEGER | 平靜期內，觀測密度和平靜密度都有值的分鐘數 |
-| `quiet_density_multiplier` | REAL | `R_quiet`。現有範圍 0.646 至 1.315 |
+| `quiet_density_multiplier` | REAL | `R_quiet`。`quiet_minute_count` 少於平靜期長度的 80% 時為 NULL；現有 25 場都有值，範圍 0.646 至 1.315 |
 
 `quiet_minute_count` 可能小於平靜期長度，因為有些分鐘沒有觀測。
 
 ## analysis_metadata
 
-`name`、`value` 兩欄，共 17 列，記錄方法、全部參數與來源指紋。`value` 都是文字，使用前要轉成數值。
+`name`、`value` 兩欄，共 17 列。`value` 都是文字，數值使用前要轉型。
+
+| `name` | 定義 | 值 |
+| --- | --- | --- |
+| `method_version` | 方法名稱；下游用它核對輸入 | `phase3_quiet_baseline_3y` |
+| `msis_version`, `pymsis_version` | MSIS 模型版本、Python 套件版本 | 2.0、0.12.0 |
+| `quiet_ap` | 平靜密度的 ap，也是平靜分鐘的 ap 上限 | 4.0 |
+| `quiet_position` | 平靜密度用的位置 | Phase 1 分鐘代表位置，換成 WGS84 |
+| `quiet_solar` | 平靜密度用的太陽資料 | Phase 1 的 `f107_sfu`、`f107a_sfu` |
+| `quiet_period_ap_column` | 選平靜期用的 ap 欄 | Phase 1 的 `ap_now` |
+| `sme_reference_nt` | SME 平靜參考值，nT | 65.0 |
+| `quiet_period_near_zero_nt` | `H_tau` 絕對值的上限，nT | 25.0 |
+| `quiet_period_tau_hours` | 逐一檢查的 `tau`，小時 | 0 至 10，每 0.25 |
+| `sme_warmup_minutes` | 每段 SME 開頭不使用的分鐘數 | 4320 |
+| `quiet_period_min_minutes` | 平靜期最短長度，分鐘 | 90 |
+| `quiet_period_min_observed_fraction` | 平靜期內有效分鐘的最低比例 | 0.8 |
+| `quiet_period_anchor` | 平靜期必須在哪個時刻前結束 | 該場第一個 SYM-H < −100 nT 的低點 |
+| `sme_search_stop_time_us` | 從這個 UTC 時刻起，SME 當作缺值 | 1777507200000000（2026-04-30 00:00） |
+| `phase1_sha256`, `phase2_sha256` | 兩個輸入檔的指紋 | 見檔案 |
 
 平靜期的選法與參數理由見[執行規格](plans/phase_3_execution_plan.md)，實際範例見[資料血緣](lineage/quiet_baseline.md)。

@@ -1,10 +1,10 @@
 # Phase 4 A 三年 25 場自由 R／tau 資料血緣
 
-變數定義見[報告的變數表](../../reports/trial4_joint_fit_tau15_report.md#變數)，四個模型見[報告第 3 節](../../reports/trial4_joint_fit_tau15_report.md#3-四個模型)。模型 A、C 固定 `R_quiet_old[k]`；模型 B 擬合 `R_B[k]`；模型 D（舊稱 D-model）擬合 `R_4A[k]`。SQLite 欄名 `r_rq`、`r_candidate` 都是 `R_quiet_old[k]`。
+變數定義見[報告的變數表](../../reports/trial4_joint_fit_tau15_report.md#變數)，四個模型見[報告第 3 節](../../reports/trial4_joint_fit_tau15_report.md#3-四個模型)。模型 A、C 固定 `R_quiet_old[k]`；模型 B 擬合 `R_mB[k]`；模型 D（舊稱 D-model）擬合 `R_4A[k]`。SQLite 欄名 `r_rq`、`r_candidate` 都是 `R_quiet_old[k]`。
 
 ## 狀態與資料邊界
 
-狀態：[working]。Phase 4 是獨立的描述性擬合輸出，不會更新已凍結的 Phase 2 或 Phase 3。它讀取本目錄唯讀保存的 Phase 3 相位密度與 tau-grid 快照，以及 Phase 2 P2.6 事件／SME 來源，將自己的結果寫入：
+狀態：[done]。Phase 4 是獨立的描述性擬合輸出，不會更新已凍結的 Phase 2 或 Phase 3。它讀取本目錄唯讀保存的 Phase 3 相位密度與 tau-grid 快照，以及 Phase 2 P2.6 事件／SME 來源，將自己的結果寫入：
 
 - `phases/phase4-a/data/sqlite/swarm_a_phase3_prediction_tau465_exploratory.sqlite`
 - `phases/phase4-a/data/sqlite/swarm_a_phase4_a_snapshot_audit.sqlite`
@@ -83,7 +83,7 @@ trial4_joint_fit_events (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位�
 ]
 ```
 
-`1715393640000000` 是 2024-05-11T02:14:00Z 的 `t0` 分鐘，也就是該場 SYM-H 最低的分鐘，不是磁暴開始的時刻。所有對數使用自然對數；SQLite 的 `log()` 不參與此擬合。A 使用凍結 Phase 3 參數，B 只自由 `R_B[k]`，C 只自由 `tau_C[k]`，D 同時自由 `R_4A[k]`、`tau_4A[k]`。D 的 25 場 `tau_4A[k]` 都在 3.0–10.1 h，沒有到 15 h 搜尋上界。
+`1715393640000000` 是 2024-05-11T02:14:00Z 的 `t0` 分鐘，也就是該場 SYM-H 最低的分鐘，不是磁暴開始的時刻。所有對數使用自然對數；SQLite 的 `log()` 不參與此擬合。A 使用凍結 Phase 3 參數，B 只自由 `R_mB[k]`，C 只自由 `tau_mC[k]`，D 同時自由 `R_4A[k]`、`tau_4A[k]`。D 的 25 場 `tau_4A[k]` 都在 3.0–10.1 h，沒有到 15 h 搜尋上界。
 
 #### [P4.2] D-model 參數 + Phase 4 保存的 Phase 3 密度快照 -> Phase 4 SQLite [done]
 

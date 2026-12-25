@@ -1,4 +1,4 @@
-# Phase 2 三年磁暴窗口
+# Phase 2：找出 25 場磁暴的起訖
 
 狀態：[done]。
 
@@ -17,7 +17,7 @@ Phase 1 分鐘表（SYM-H、軌道相位）
   -> storm_window：25 場的編號與起訖
 ```
 
-## 現行交付
+## 正式交付
 
 [三年磁暴窗口 SQLite](data/sqlite/swarm_a_storm_windows_2023_2026.sqlite) 的 `storm_window` 表共有 25 列。
 

@@ -1,4 +1,4 @@
-# Phase 3 三年平靜基準
+# Phase 3：建立磁暴前的平靜基準
 
 狀態：[done]。
 
@@ -17,13 +17,13 @@ Phase 1 分鐘表 + Phase 2 磁暴起訖
   -> 每場磁暴前最近的平靜期，及其 R 值 -> quiet_r
 ```
 
-## 現行交付
+## 正式交付
 
 [三年平靜基準 SQLite](data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite) 有三張表。時間為 UTC Unix 微秒。
 
 | 表 | 鍵 | 列數 | 內容 |
 | --- | --- | ---: | --- |
-| `quiet_density` | `(storm_id, minute_time_us)` | 217,912 | `rho_msis_quiet_kg_m3`：磁暴窗口內每分鐘的平靜 MSIS 密度（kg/m³） |
+| `quiet_density` | `(storm_id, minute_time_us)` | 217,912 | `rho_msis_quiet_kg_m3`：磁暴窗口內每分鐘的平靜 MSIS 密度（kg/m^3） |
 | `quiet_r` | `storm_id` | 25 | 平靜期起訖 `quiet_start_time_us`（含）、`quiet_end_time_us`（不含），兩種密度都有值的分鐘數 `quiet_minute_count`，平靜期 R `quiet_density_multiplier`（無單位） |
 | `analysis_metadata` | `name` | 17 | 方法、全部參數、來源指紋 |
 

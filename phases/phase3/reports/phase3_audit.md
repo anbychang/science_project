@@ -6,7 +6,7 @@
 
 **一句話：輸出完整、與來源一致；但平靜期 R 有明顯限制，不能直接取代 Phase 4 擬合的 R。**
 
-Phase 3 輸出 `quiet_r`、`quiet_density` 與 `analysis_metadata`，見 [Phase 3 首頁](../README.md#現行交付)。規則見[執行規格](../docs/plans/phase_3_execution_plan.md#平靜期演算法)，名詞見[名詞表](../docs/plans/phase_3_execution_plan.md#先懂這幾個詞)。
+Phase 3 輸出 `quiet_r`、`quiet_density` 與 `analysis_metadata`，見 [Phase 3 首頁](../README.md#正式交付)。規則見[執行規格](../docs/plans/phase_3_execution_plan.md#平靜期演算法)，名詞見[名詞表](../docs/plans/phase_3_execution_plan.md#先懂這幾個詞)。
 
 已核對：
 
@@ -89,7 +89,9 @@ Phase 3 輸出 `quiet_r`、`quiet_density` 與 `analysis_metadata`，見 [Phase 
 
 ### 改變參考值會影響什麼
 
-簡單說：改幾 nT 不影響 Phase 4 的擬合，只會讓每場的 R 一起乘上同一個倍數。
+本節的 R、G、τ、H，沒有另外註明時，都指正式 Phase 4 的 `R_fit`、`G_fit`、`tau_shared`、`H_shared`。
+
+簡單說：改幾 nT 不影響 Phase 4 的擬合，只會讓每場的 `R_fit` 一起乘上同一個倍數。
 
 原因：
 
@@ -97,7 +99,7 @@ Phase 3 輸出 `quiet_r`、`quiet_density` 與 `analysis_metadata`，見 [Phase 
 - Phase 4 每場先扣除自己的平均，再擬合共同增益 G，每場倍率 R 自由擬合。平移會在扣除平均時消失，所以 τ、G、擬合誤差與每分鐘的預測密度都不變，只有每場的 R 乘上 exp(G·Δ)。
 - 以 Phase 4 的 G = 0.000736704 /nT 計算：
 
-| 參考值改變 Δ（nT） | R 乘上 |
+| 參考值改變 Δ（nT） | `R_fit` 乘上 |
 | ---: | ---: |
 | 5（65 改 70） | 1.004 |
 | 100 | 1.08 |
@@ -106,8 +108,8 @@ Phase 3 輸出 `quiet_r`、`quiet_density` 與 `analysis_metadata`，見 [Phase 
 參考值不影響擬合，但有三個限制：
 
 1. R 是 H = 0、也就是 SME 長時間停在參考值時，觀測密度對平靜 MSIS 的倍率。參考值選在平靜 SME 附近，R 才能讀成平靜倍率。65 或 70 nT 都符合，0 或數百 nT 不符合。
-2. 程式限制 R < 2。現有最大的 R 是 1.437，改幾 nT 沒有影響，改數百 nT 可能超過上限。
-3. R 不是擬合出來時，參考值會影響結果。Phase 3 用 |H| ≤ 25 nT 選平靜期，參考值改變會選到不同段落。Phase 5 預測新磁暴的 R，訓練與使用時必須用同一個參考值。
+2. 審查時，程式限制 `R_fit` < 2。現有最大值是 1.437，改幾 nT 沒有影響，改數百 nT 可能超過上限。2026-12-25 稍後程式移除了這個上限，這項限制不再適用。
+3. 倍率不是擬合出來時，參考值會影響結果。Phase 3 用 |`H_tau`| ≤ 25 nT 選平靜期再算 `R_quiet`，參考值改變會選到不同段落。Phase 5 預測新磁暴的倍率，訓練與使用時必須用同一個參考值。
 
 ### 65 nT 的出處與文獻值
 

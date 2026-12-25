@@ -1,6 +1,6 @@
 # Phase 1 執行計畫
 
-狀態：[done]。本頁說明分鐘表怎麼算出來，以及為什麼這樣選。命令見 [Phase 1 首頁](../../README.md#執行)，欄位見[交接規格](../sqlite_handoff.md)。
+狀態：[done]。本頁說明分鐘表怎麼算出來，以及為什麼這樣選。命令見 [Phase 1 首頁](../../README.md#重跑)，欄位見[交接規格](../sqlite_handoff.md)。
 
 ## 計算步驟
 

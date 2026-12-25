@@ -17,7 +17,7 @@ Phase 0 原始庫（地磁、天氣、密度）         -+-> 一張三年分鐘�
 Phase 0 驅動庫（SME、ap、F10.7）           -+
 ```
 
-## 三年正式交付
+## 正式交付
 
 唯一正式交付是[三年一分鐘 SQLite](data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite)。
 
@@ -40,7 +40,7 @@ Phase 0 驅動庫（SME、ap、F10.7）           -+
 
 程式讀表前先呼叫 [`check_minute_use`](code/minute_limits.py)。用到第 2 至 5 點的欄位時，它會報錯。完整說明見[交接規格](docs/sqlite_handoff.md#使用前的檢查)與[差距報告](reports/minute_table_against_ideal.md)。
 
-## 執行
+## 重跑
 
 Anby 於 2026-12-25 決定不重建正式分鐘表。需要試跑時，從專案根目錄輸出到新檔名：
 
@@ -90,6 +90,6 @@ $env:PHASE1_REAL_DATA = "1"; python -B -m pytest phases/phase1/tests/test_real_d
 | 計算步驟與方法選擇 | [執行計畫](docs/plans/phase_1_execution_plan.md) |
 | 原始輸入與輸出的實際範例 | [分鐘血緣](docs/lineage/analysis_minutes.md)、[十秒 mean 血緣](docs/lineage/orbit_mean_10s.md) |
 | 哪些值缺少、不可信或容易誤用 | [分鐘表與理想狀態的差距](reports/minute_table_against_ideal.md) |
-| 查過哪些疑點、哪些還沒處理 | [Phase 0–1 完整審查](reports/phase0_1_audit.md) |
+| 查過哪些疑點、哪些還沒處理 | [Phase 0–1 完整審查](../../reports/phase0_1_audit.md) |
 | 合併怎麼驗證、用什麼環境 | [分鐘表合併驗證](reports/analysis_minutes_validation.md)、[驗收環境](reports/analysis_minutes_build_environment.md) |
 | 程式之間的關係 | [Graphify 互動圖](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |

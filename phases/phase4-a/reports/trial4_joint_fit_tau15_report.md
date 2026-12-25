@@ -1,8 +1,10 @@
 # Swarm-A Phase 4 A：四個模型的密度修正比較
 
-變數的意思見[第 2 節](#2-四個模型共用的式子)。本報告的「模型 B」與資料夾 `phase4-b`（Phase 4 B）無關。
+日期：2026-10-30（核對日期），文字於 2026-12-25 改寫。狀態：[done]。這是保存研究，不是正式 Phase 4。
 
-狀態：[done]。這是保存研究，不是正式 Phase 4。
+**一句話結論：誤差主要來自每場的密度倍率，不是響應時間。** 完整結論見[第 10 節](#10-結論)。
+
+變數的意思見[第 2 節](#2-四個模型共用的式子)。本報告的「模型 B」與資料夾 `phase4-b`（Phase 4 B）無關。
 
 ## 1. 這份報告在問什麼
 
@@ -30,11 +32,11 @@
 | `rho_quiet_phase[k,i]` | 平靜密度的軌道相位平均 | MSIS 的 ap 固定為 4，再做相位平均 | kg/m^3 | `trial4_joint_fit_minute.rho_msis_quiet_phase_kg_m3` |
 | `rho_4A_phase[k,i]` | 模型 D 算出的密度 | 上面的式子代入模型 D 的參數 | kg/m^3 | `trial4_joint_fit_minute.rho_trial4_joint_phase_kg_m3` |
 | `R_quiet_old[k]` | 舊 Phase 3 的暴前倍率，模型 A、C 使用 | 舊 Phase 3 由磁暴前、SME 響應接近零的時段算出 | 無 | `trial4_joint_fit_events.r_rq` |
-| `R_B[k]` | 模型 B 的密度倍率 | 每場擬合一個，限制 `0 < R_B[k] < 2` | 無 | `trial4_joint_fit_events.r_fit`，`model='B_free_r'` |
+| `R_mB[k]` | 模型 B 的密度倍率 | 每場擬合一個，限制 `0 < R_mB[k] < 2` | 無 | `trial4_joint_fit_events.r_fit`，`model='B_free_r'` |
 | `R_4A[k]` | 模型 D 的密度倍率，也就是 Phase 4 A 的 R | 每場擬合一個，限制 `0 < R_4A[k] < 2` | 無 | `trial4_25storm_overview.r_fit` |
-| `tau_C[k]` | 模型 C 的響應時間 | 每場從 0.0–15.0 h、每 0.1 h 的格點選一個 | 小時 | `trial4_joint_fit_events.tau_hours`，`model='C_free_tau'` |
+| `tau_mC[k]` | 模型 C 的響應時間 | 每場從 0.0–15.0 h、每 0.1 h 的格點選一個 | 小時 | `trial4_joint_fit_events.tau_hours`，`model='C_free_tau'` |
 | `tau_4A[k]` | 模型 D 的響應時間 | 同上，每場選一個 | 小時 | `trial4_25storm_overview.tau_hours` |
-| `G_A`、`G_B`、`G_C` | 模型 A、B、C 的增益，25 場共用 | A 沿用舊 Phase 3；B、C 擬合，限制大於 0 | 1/nT | `trial4_joint_fit_models.gain_per_nt` |
+| `G_mA`、`G_mB`、`G_mC` | 模型 A、B、C 的增益，25 場共用 | A 沿用舊 Phase 3；B、C 擬合，限制大於 0 | 1/nT | `trial4_joint_fit_models.gain_per_nt` |
 | `G_4A` | 模型 D 的增益，25 場共用 | 擬合，限制大於 0 | 1/nT | `trial4_joint_fit_models.gain_per_nt`，`model='D_free_r_tau'` |
 | `H_4A[k,i]` | 模型 D 的 SME 響應 | SME 用 `tau_4A[k]` 平滑並扣 65 nT，再做相位平均 | nT | `trial4_joint_fit_minute.h_phase_nt` |
 
@@ -79,24 +81,24 @@ RMSE              = sqrt(L_4A)
 
 | 模型 | 倍率 R | 響應時間 tau | 怎麼算 | 用來回答 |
 | --- | --- | --- | --- | --- |
-| A | 固定：`R_quiet_old[k]` | 25 場共用 4.65 h | 不擬合，`G_A` 也用舊 Phase 3 的值（0.0007032326 /nT） | 舊方法有多準 |
-| B | 每場擬合：`R_B[k]` | 25 場共用 4.65 h | tau 不動，解出 25 個 `R_B[k]` 和 `G_B` | 只修 R 有多少用 |
-| C | 固定：`R_quiet_old[k]` | 每場擬合：`tau_C[k]` | 從 2.5 h 開始，輪流調整 `tau_C[k]` 和 `G_C` | 只修 tau 有多少用 |
+| A | 固定：`R_quiet_old[k]` | 25 場共用 4.65 h | 不擬合，`G_mA` 也用舊 Phase 3 的值（0.0007032326 /nT） | 舊方法有多準 |
+| B | 每場擬合：`R_mB[k]` | 25 場共用 4.65 h | tau 不動，解出 25 個 `R_mB[k]` 和 `G_mB` | 只修 R 有多少用 |
+| C | 固定：`R_quiet_old[k]` | 每場擬合：`tau_mC[k]` | 從 2.5 h 開始，輪流調整 `tau_mC[k]` 和 `G_mC` | 只修 tau 有多少用 |
 | D | 每場擬合：`R_4A[k]` | 每場擬合：`tau_4A[k]` | 從 2.5 h 開始，輪流調整「`R_4A[k]` 和 `G_4A`」與「`tau_4A[k]`」 | 兩個都修有多少用 |
 
 **模型 C、D 怎麼輪流調整。** 第一步固定 `tau[k]`，找最好的 `R[k]` 和 `G`（模型 C 只找 `G`）。第二步固定 `R[k]` 和 `G`，讓每場在 0.0–15.0 h、每 0.1 h 的 151 個 `tau[k]` 中挑最好的；一樣好時保留上一輪的值。重複到 `tau[k]` 不再改變，最多 20 輪。模型 C 做了 3 輪，模型 D 做了 5 輪。這種方法不保證找到唯一最好的答案，但每一步都能檢查和重跑。
 
 模型 D 一共有 51 個參數：25 個 `R_4A[k]`、25 個 `tau_4A[k]`，加上 1 個 `G_4A`。
 
-**A、C 用的 R。** `R_quiet_old[k]` 是舊版 Phase 3 的暴前平靜段倍率。它和現在 Phase 3 `quiet_r.density_multiplier` 的值相差在 1.5% 以內，但不是同一份資料。
+**A、C 用的 R。** `R_quiet_old[k]` 是舊版 Phase 3 的暴前平靜段倍率。它和現在 Phase 3 `quiet_r.quiet_density_multiplier` 的值相差在 1.5% 以內，但不是同一份資料。
 
 ## 4. 結果
 
 | 模型 | 設定 | 共同 G (1/nT) | 等權逐場 MSE | 等權逐場 RMSE | 迭代 |
 | --- | --- | ---: | ---: | ---: | ---: |
 | 模型 A | 固定 `R_quiet_old[k]`、共同 tau = 4.65 h | 0.000703233 | 0.042768 | 0.206804 | 0 |
-| 模型 B | 只讓每場 `R_B[k]` 自由；維持 tau = 4.65 h | 0.000687248 | 0.012786 | 0.113074 | 1 |
-| 模型 C | 只讓每場 `tau_C[k]` 自由；固定 `R_quiet_old[k]` | 0.000706825 | 0.042035 | 0.205024 | 3 |
+| 模型 B | 只讓每場 `R_mB[k]` 自由；維持 tau = 4.65 h | 0.000687248 | 0.012786 | 0.113074 | 1 |
+| 模型 C | 只讓每場 `tau_mC[k]` 自由；固定 `R_quiet_old[k]` | 0.000706825 | 0.042035 | 0.205024 | 3 |
 | 模型 D | 每場 `R_4A[k]`、`tau_4A[k]` 都自由；共同 `G_4A` | 0.000705054 | 0.012090 | 0.109953 | 5 |
 
 照順序比較：
@@ -245,7 +247,7 @@ SQLite `integrity_check` 是 `ok`，每場分鐘數也都對得上。
 | [計算核心](../code/calc_trial4_joint_fit.py) | 交替更新、格點搜尋、限制與等權計分 |
 | [重算入口](../code/prep_trial4_joint_fit.py) | 唯讀載入 Phase 3、計算 SME 響應、輸出 SQLite |
 | [資料血緣](../docs/lineage/trial4_joint_fit_tau15.md) | P4.1–P4.5 的來源、SQLite key、資料契約與範例列 |
-| [方法與診斷](../docs/trial4_joint_fit_tau15_diagnostics.md) | 非 Report 的模型規格、殘差與 timing 初篩 |
+| [擬合規格備忘](trial4_joint_fit_tau15_diagnostics.md) | 資料邊界與擬合規格 |
 
 ## 10. 結論
 

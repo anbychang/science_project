@@ -5,7 +5,7 @@
 - 輸入：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` 與 `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`。
 - 輸出：`phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite`。
 
-欄位及重跑方式見 [Phase 3 首頁](../../README.md#現行交付)，方法見[執行規格](../plans/phase_3_execution_plan.md)。
+欄位及重跑方式見 [Phase 3 首頁](../../README.md#正式交付)，方法見[執行規格](../plans/phase_3_execution_plan.md)。
 
 #### Phase 1 三年 SME、ap、SYM-H 與觀測密度 → 平靜期與平靜期 R [done]
 

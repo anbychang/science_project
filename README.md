@@ -136,5 +136,5 @@ Graphify 只用來找來源與關係。它不讀取原始觀測或 SQLite 數值
 - Phase 0 的 `swarm_a_raw_2023_2026.sqlite` 包含軌道、太空天氣、地磁、密度四張原始表，以 `time_us` 記錄來源時間。`swarm_a_drivers_2023_2026.sqlite` 包含 SME、GFZ ap 與每日 F10.7 三張來源表。下游只讀這兩份 SQLite。 [Phase 0 Lineage](phases/phase0/docs/lineage/raw_sources_to_sqlite.md)
 - Phase 1 讀四張原始表和三張驅動表，加入 SME 和模型天氣。觀測密度與 MSIS 逐筆配對後取分鐘平均。合併分鐘庫是 `swarm_a_analysis_minutes_2023_2026.sqlite`，以 `minute_time_us` 識別每分鐘，缺值留 `NULL`。十秒 mean 供 Phase 1 重建使用。 [Phase 1 Lineage](phases/phase1/docs/lineage/analysis_minutes.md) · [欄位規格](phases/phase1/docs/sqlite_handoff.md)
 - Phase 2 用 Phase 1 的 SYM-H 選事件，再按分鐘相位取前 31 圈、後 62 圈。每場只交付編號與起訖。 [Phase 2 Lineage](phases/phase2/docs/lineage/storm_windows.md) · [執行規格](phases/phase2/docs/plans/phase_2_execution_plan.md)
-- Phase 3 找出每場磁暴之前的平靜期並算出平靜期 R，再按 Phase 2 的窗口用分鐘代表位置及太陽資料算平靜模型密度。 [Phase 3 現行交付](phases/phase3/README.md#現行交付)
-- Phase 4 用 Phase 1 的完整 SME 時序與觀測密度，及 Phase 3 的平靜密度做共同響應擬合。 [Phase 4 現行交付](phases/phase4/README.md#正式交付)
+- Phase 3 找出每場磁暴之前的平靜期並算出平靜期 R，再按 Phase 2 的窗口用分鐘代表位置及太陽資料算平靜模型密度。 [Phase 3 正式交付](phases/phase3/README.md#正式交付)
+- Phase 4 用 Phase 1 的完整 SME 時序與觀測密度，及 Phase 3 的平靜密度做共同響應擬合。 [Phase 4 正式交付](phases/phase4/README.md#正式交付)

@@ -1,14 +1,14 @@
 # Phase 4 三年磁暴密度擬合執行規格
 
-方法為 `phase4_storm_fit_3y`，只處理 UTC `[2023-07-01, 2026-07-01)`。輸入只有 Phase 1 一分鐘 SQLite 與 Phase 3 平靜基準 SQLite。變數的完整定義見[交接規格](../sqlite_handoff.md#變數)。
+狀態：[done]。方法為 `phase4_storm_fit_3y`，只處理 UTC `[2023-07-01, 2026-07-01)`。輸入只有 Phase 1 一分鐘 SQLite 與 Phase 3 平靜基準 SQLite。變數的完整定義見[交接規格](../sqlite_handoff.md#變數)。
 
 ## 執行步驟
 
 1. 核對 Phase 1 與 Phase 3 的方法版本、Phase 3 記錄的 Phase 1 指紋，以及 Phase 3 的 SME 參考值等於 65 nT。不一致時建置停止。
 2. 讀 Phase 1 的完整 SME 時序。每段連續有效 SME 做記憶時間 4.75 小時的記憶平均，再減去 65 nT，得到 SME 響應 `H_shared`。每段的前 3 天及 SME 缺值處留空。
 3. 從 Phase 1 讀觀測密度 `rho_l2_kg_m3`，從 Phase 3 `quiet_density` 讀平靜密度 `rho_msis_quiet_kg_m3`。兩者都有值、且 SME 響應已暖機的分鐘才拿來擬合。
-4. 擬合 `ln(rho_l2 / rho_quiet) = ln(R_fit[k]) + G_fit * H_shared`。25 場共用一個 `G_fit`，每場一個 `R_fit[k]`，每場同等權重。這時 `G_fit` 有直接的解：25 場各自的 H 與 y 共變異數加總，除以各自的 H 變異數加總；`R_fit[k]` 是該場 y 的平均減 `G_fit` 乘 H 的平均，再取指數。
-5. 用每分鐘殘差重算各場誤差，確認擬合密度都是正值、場次與 Phase 3 相同、SQLite 完整，並確認建置期間輸入沒有改變。
+4. 擬合 `ln(rho_l2 / rho_quiet) = ln(R_fit[k]) + G_fit * H_shared`。25 場共用一個 `G_fit`，每場一個 `R_fit[k]`，每場同等權重。令 `y = ln(rho_l2 / rho_quiet)`，`G_fit` 有直接的解：25 場各自的 `H_shared` 與 `y` 共變異數加總，除以各自的 `H_shared` 變異數加總；`R_fit[k]` 是該場 `y` 的平均減 `G_fit` 乘 `H_shared` 的平均，再取指數。
+5. 確認場次與 Phase 3 相同、SQLite 完整，並確認建置期間輸入沒有改變。
 6. 只寫出逐場表 `storm_fit` 與 `analysis_metadata`，不寫分鐘表。驗證通過後，取代同名舊檔。輸出不可指到 Phase 1 或 Phase 3 的輸入檔。
 
 ## 參數與理由
