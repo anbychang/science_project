@@ -16,7 +16,16 @@
 | `gfz_ap` | GFZ definitive ap 的 3 小時格起點；`ap` 為來源指數 | 只收 `def` 狀態；非 `def` 時建庫失敗 |
 | `solar_daily` | UTC 日起點；`f107_obs_sfu` 為當日 `F10.7_OBS`，`f107_obs_center81_sfu` 為當日 `F10.7_OBS_CENTER81` | 只收 `OBS`、`INT`；其他類型不產生 row |
 
-`driver_metadata` 記錄方法版本 `phase0_model_drivers_v1`、時間範圍，以及三個來源檔的 SHA-256（檔案指紋）。
+### driver_metadata
+
+驅動庫另有 `driver_metadata(name, value)`，共 6 列。`value` 都是文字。原始庫沒有 metadata 表。
+
+| `name` | 定義 |
+| --- | --- |
+| `method_version` | 建庫方法，值為 `phase0_model_drivers_v1`；Phase 1 用它核對輸入 |
+| `start_time_us`, `stop_time_us` | 正式範圍 `[2023-07-01, 2026-07-01)`，UTC Unix 微秒；不含 `gfz_ap` 與 `solar_daily` 多收的前 3 天 |
+| `sme_manifest_sha256` | SME 日檔清單的指紋（SHA-256） |
+| `gfz_ap_sha256`, `solar_sha256` | GFZ ap 原始檔、`SW-All.csv` 的指紋 |
 
 ## 每個欄位的意思
 
@@ -32,8 +41,12 @@
 | `sym_h_nt` | SYM-H 指數。磁暴越強，數值越低 | nT | 負值才是強磁暴 |
 | `ae_nt` | AE 指數，極光區的地磁活動。數值越大，活動越強 | nT | 與 `sme_nt` 的測站不同，不可互換 |
 | `sme_nt` | SME 指數，SuperMAG 用較多測站算出的極光區地磁活動 | nT | 測站太少時不可靠，要看 `sme_station_count` |
-| `ap` | 每 3 小時一個的全球地磁活動指數 | 無 | 名稱沒有單位字尾 |
-| `f107_*` | F10.7，太陽 10.7 公分電波強度，代表太陽活動 | sfu | `f107` 是單日值，`f107a` 是 81 天平均 |
+| `sme_station_count` | 算出該分鐘 SME 的測站數 | 個 | 少於 50 個時，SME 不可靠；只有 1 個時，SME 一定是 0 |
+| `sym_h_version`, `ae_version` | 京都 WDC 的版本碼。十位數 0、1、2 分別是即時、暫定、最終 | 無 | 現有資料沒有最終值 |
+| `ap` | GFZ 每 3 小時一個的全球地磁活動指數 | 無 | 名稱沒有單位字尾 |
+| `ap_*` | CelesTrak 的 Ap。取哪一格或哪一日見[下節](#天氣欄位取哪一天的值) | 無 | 不是 MSIS 實際用的 ap；MSIS 用 `gfz_ap` |
+| `f107_*` | F10.7，太陽 10.7 公分電波強度，代表太陽活動 | sfu | `f107` 是單日值，`f107a` 和 `center81` 是 81 天平均 |
+| `f107_data_type` | F10.7 的來源標記：`OBS` 是觀測，`INT` 是內插 | 無 | 在 `space_weather` 是前一日的標記，在 `solar_daily` 是當日的標記 |
 
 ## 天氣欄位取哪一天的值
 

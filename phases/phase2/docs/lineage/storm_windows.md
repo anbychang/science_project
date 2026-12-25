@@ -20,8 +20,8 @@ swarm_a_minute_features（欄位節錄）
 {
   minute_time_us: 1691038920000000 (us)
   usable: 1
-  sym_h_nt: -4.000e+0 (nT)
-  u_rad: 1.492e+0 (rad)
+  sym_h_nt: -4.000e0 (nT)
+  u_rad: 1.492e0 (rad)
 }
 ```
 

@@ -8,7 +8,7 @@
 
 ## SQLite 交接整理（2026-12-24）
 
-- Phase 0 新增 `swarm_a_drivers_2023_2026.sqlite`，內有 `supermag_sme`、`gfz_ap`、`solar_daily`。原始四表庫未改。 [Phase 0 契約](../phases/phase0/README.md#phase-1-對接契約)
+- Phase 0 新增 `swarm_a_drivers_2023_2026.sqlite`，內有 `supermag_sme`、`gfz_ap`、`solar_daily`。原始四表庫未改。 [Phase 0 契約](../phases/phase0/README.md#正式交付)
 - Phase 1 的 `prep_analysis_minutes` 改讀驅動庫，不再讀 `phases/phase0/data/raw/`。Phase 2–4 不再 import 上游的路徑、範圍與方法常數，改在本 Phase 宣告預期值，再用上游 SQLite 核對。
 - 驗證：全專案測試 248 項通過（精簡後）。驅動庫與原檔給出的 MSIS 驅動在 17,536 個時點完全相同，GFZ ap 格與 1,096 天太陽資料相同。驅動庫 SME 與正式 Phase 1 表 1,578,240 分鐘無差異。
 - 不重建：Anby 於 2026-12-24 決定不重建正式 Phase 1–4 庫。輸入已證明相同，現有庫仍是正式交付。正式 Phase 1 庫的 metadata 仍記錄建庫當時的三個檔案指紋（SME manifest、GFZ ap、`SW-All.csv`），不記驅動庫指紋。
@@ -38,6 +38,6 @@
 ## 全專案三年範圍複查
 
 - Phase 7 的外部事件與 Phase 6 的 2022 背景斜率只依賴十二年來源。這兩組的程式、測試和文件已從目前工作區移除。
-- 唯讀掃描 73 份專案 SQLite 的來源紀錄，未找到十二年專用庫。Phase 4 的分鐘擬合與 Phase 6 的保存逐圈分數，都與 Phase 2 使用相同的 25 場磁暴。Phase 4 的共同響應時間固定為 4.75 小時；Phase 3 不計算 SME 響應。 [Phase 4 首頁](../phases/phase4/README.md)
+- 唯讀掃描 73 份專案 SQLite 的來源紀錄，未找到十二年專用庫。Phase 4 的分鐘擬合與 Phase 6 的保存逐圈分數，都與 Phase 2 使用相同的 25 場磁暴。Phase 4 的共同響應時間固定為 4.75 小時；當時 Phase 3 不計算 SME 響應；後來的 Phase 3 用 SME 響應選平靜期，但不輸出。見 [Phase 4 首頁](../phases/phase4/README.md)。
 - 三年 Phase 6 已改用 Phase 0 的共用 DNSAPOD 檔案指紋函式，並在自己的目錄保留三年研究所需的斜率計算。
 - Phase 5 V2 在自己的目錄保留原三年平靜時段的讀取和選段函式。舊研究讀取原檢查點，已保存的研究結果和模型參數未改。

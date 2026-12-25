@@ -10,7 +10,7 @@
 
 - 檔案位於 `phases/phase1/data/sqlite/`，範圍為 UTC `[2023-07-01,2026-07-01)`。
 - `minute_time_us` 是分鐘的標籤，格式為 UTC Unix 微秒。它不是觀測發生的精確時刻。
-- 下游唯讀此庫，結果另存。Phase 2 用它決定磁暴窗口；Phase 3 用它的位置、太陽資料、SME、ap、SYM-H 與觀測密度；Phase 4 用它的 SME 與觀測密度。 [Phase 2 窗口規格](../../phase2/docs/sqlite_handoff.md)
+- 下游唯讀此庫，結果另存。Phase 2 用它決定磁暴窗口；Phase 3 用它的位置、太陽資料、SME、ap、SYM-H 與觀測密度；Phase 4 用它的 SME 與觀測密度。窗口的定義見 [Phase 2 交接規格](../../phase2/docs/sqlite_handoff.md)。
 
 ## 分鐘表完整欄位
 
@@ -72,6 +72,8 @@ mean_equinoctial_hy = tan(i / 2) * sin(W)
 - 7 個 Ap 欄改存 MSIS 在分鐘起點 `t` 用的值，由 GFZ ap 依同一規則計算。
 - 每天有 8 個 3 小時格起點的分鐘，`t−30秒` 那筆樣本用的是前一組 Ap。其他分鐘的兩筆樣本都與表中的值相同。
 - 另加 `sme_station_count`（測站數），共 52 欄。
+
+**重建後，`method_version` 不會改變。** 所以下游不會因為 Ap 定義不同而自動停止。要分辨新舊表，看欄數（51 或 52），或看 `feature_metadata` 有沒有 `ap_columns`；只有新表有這一列。Phase 3 必須先改讀正確的 ap，才能用新表重建。
 
 ## 各欄的時間窗
 

@@ -27,7 +27,7 @@ Phase 1 分鐘表（SYM-H、軌道相位）
 | `start_time_us` | UTC 起始分鐘，包含 |
 | `end_time_us` | UTC 結束邊界，不包含 |
 
-25 場起訖與原先一致，共對齊 217,912 個場次分鐘。同檔另有 `analysis_metadata` 表，記錄方法與來源指紋。
+25 場共 217,912 個場次分鐘。同檔另有 `analysis_metadata` 表，記錄方法與來源指紋。
 
 ## 使用前要知道
 

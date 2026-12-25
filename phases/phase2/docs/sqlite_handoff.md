@@ -6,7 +6,7 @@
 
 ## storm_window
 
-一場一列，共 25 列。
+一場一列，共 25 列。鍵是 `storm_id`。
 
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |
@@ -24,9 +24,11 @@
 
 ## analysis_metadata
 
+`name`、`value` 兩欄，共 2 列。`value` 都是文字。
+
 | 名稱 | 內容 |
 | --- | --- |
-| `method_version` | 產生窗口的方法 |
+| `method_version` | 產生窗口的方法，值為 `phase2_storm_windows_3y`；Phase 3 用它核對輸入 |
 | `phase1_minute_sha256` | 建立窗口時使用的 Phase 1 分鐘庫指紋 |
 
 下游必須用同一份 Phase 1 分鐘庫取資料。

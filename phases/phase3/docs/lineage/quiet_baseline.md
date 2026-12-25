@@ -21,9 +21,9 @@ Phase 1 全部分鐘的 SME、ap_now、SYM-H，Phase 2 的場次
 swarm_a_minute_features（Phase 1；平靜期第一分鐘；欄位節錄）
 {
   minute_time_us: 1689823920000000 (us)
-  sme_nt: 8.812e+1 (nT)
-  ap_now: 4.000e+0
-  sym_h_nt: -1.000e+0 (nT)
+  sme_nt: 8.812e1 (nT)
+  ap_now: 4.000e0
+  sym_h_nt: -1.000e0 (nT)
   rho_l2_kg_m3: 3.940e-13 (kg/m^3)
 }
 
@@ -60,11 +60,11 @@ swarm_a_minute_features（Phase 1；欄位節錄）
 {
   minute_time_us: 1691038920000000 (us)
   pod_frame: ITRF
-  x_m: 1.006e+5 (m)
-  y_m: 6.158e+5 (m)
-  z_m: 6.824e+6 (m)
-  f107_sfu: 1.729e+2 (sfu)
-  f107a_sfu: 1.624e+2 (sfu)
+  x_m: 1.006e5 (m)
+  y_m: 6.158e5 (m)
+  z_m: 6.824e6 (m)
+  f107_sfu: 1.729e2 (sfu)
+  f107a_sfu: 1.624e2 (sfu)
 }
 
 quiet_density

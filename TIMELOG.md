@@ -69,7 +69,7 @@ Anby 要求只找出疑點，不改入口。以唯讀查詢核對 Phase 0–1 �
 
 結果：資料與程式都不改，疑點只記錄。CelesTrak Ap 與 GFZ ap 在 8,768 個 3 小時格完全相同，所以兩者只是取格不同。AE 有 99.5% 是京都 WDC 的即時速報值，SYM-H 是暫定值。SME 在 2026-05-06 至 05-07 有 214 分鐘為 0，疑似異常。這些時段與開頭 2.5 天的未配對密度都不在 25 場磁暴窗口內，不影響 Phase 2–5 的結果。
 
-紀錄位置：[ISSUE](ISSUE.md) 新增 4 筆資料疑點與 9 筆程式疑點；[Phase 1 交接規格](phases/phase1/docs/sqlite_handoff.md#各欄的時間窗)補上各欄時間窗與邊界缺口；[Phase 0 契約](phases/phase0/README.md#phase-1-對接契約)補上地磁版本。
+紀錄位置：[ISSUE](ISSUE.md) 新增 4 筆資料疑點與 9 筆程式疑點；[Phase 1 交接規格](phases/phase1/docs/sqlite_handoff.md#各欄的時間窗)補上各欄時間窗與邊界缺口；[Phase 0 契約](phases/phase0/README.md#正式交付)補上地磁版本。
 
 另外移除了 `prep_orbit_weather_minutes` 會覆寫十秒 mean 庫的舊發布入口；mean 改由 `prep_orbit_mean_10s --output` 重建到新檔。
 
@@ -77,7 +77,7 @@ Anby 要求只找出疑點，不改入口。以唯讀查詢核對 Phase 0–1 �
 
 Anby 要求每個 Phase 把負責的資料寫進 SQLite，其他 Phase 直接讀 SQLite。審查時發現 Phase 1 直接讀 Phase 0 的 SME 日檔、GFZ ap JSON 與 `SW-All.csv`，Phase 2–4 則 import 上游 Python 常數。
 
-依 Anby 授權，Phase 0 新增[驅動庫](phases/phase0/README.md#phase-1-對接契約) `swarm_a_drivers_2023_2026.sqlite`，原始四表庫不改。Phase 1 改讀驅動庫；Phase 2–4 改用本地預期契約，並以上游 metadata 與分鐘時鐘核對。
+依 Anby 授權，Phase 0 新增[驅動庫](phases/phase0/README.md#正式交付) `swarm_a_drivers_2023_2026.sqlite`，原始四表庫不改。Phase 1 改讀驅動庫；Phase 2–4 改用本地預期契約，並以上游 metadata 與分鐘時鐘核對。
 
 驗證：全專案測試 251 項通過。驅動庫與原檔給出的 MSIS 驅動在 17,536 個時點完全相同；SME 與正式 Phase 1 表 1,578,240 分鐘無差異。正式 Phase 1–4 庫未重建。
 

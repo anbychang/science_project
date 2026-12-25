@@ -5,12 +5,12 @@
 - **輸入**：`phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 的四張表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。
 - **輸出**：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`。`swarm_a_minute_features` 共 1,578,240 列、51 欄，另有 `feature_metadata`。
 
-正式表建立時直接讀 SME、GFZ ap 與太陽資料的原始檔。現行程式改讀驅動庫；兩者的輸入已核對相同。 [整理與複查紀錄](../../../../reports/three_year_chain_check.md#sqlite-交接整理2026-12-24)
+正式表建立時直接讀 SME、GFZ ap 與太陽資料的原始檔。現行程式改讀驅動庫；兩者的輸入已核對相同，見[整理與複查紀錄](../../../../reports/three_year_chain_check.md#sqlite-交接整理2026-12-24)。
 
 #### [Phase 1 三年] 原始軌道與環境 -> 單一分鐘特徵 [done]
 
 ```text
-Phase 0四表 + Phase 0驅動三表
+Phase 0 原始四表 + Phase 0 驅動三表
   -> swarm_a_minute_features + feature_metadata
 ```
 
@@ -93,14 +93,14 @@ swarm_a_minute_features（derived；欄位節錄）
 [
   {
     minute_time_us: 1715385600000000 (us),
-    x_m: 6.609e+05 (m),
-    mean_semi_major_axis_m: 6.845e+06 (m),
-    u_rad: 2.045e+00 (rad),
-    sym_h_nt: -3.200e+02 (nT),
-    ae_nt: 6.740e+02 (nT),
-    sme_nt: 1.032e+03 (nT),
-    f107_sfu: 2.234e+02 (sfu),
-    ap_now: 4.000e+02,
+    x_m: 6.609e5 (m),
+    mean_semi_major_axis_m: 6.845e6 (m),
+    u_rad: 2.045e0 (rad),
+    sym_h_nt: -3.200e2 (nT),
+    ae_nt: 6.740e2 (nT),
+    sme_nt: 1.032e3 (nT),
+    f107_sfu: 2.234e2 (sfu),
+    ap_now: 4.000e2,
     rho_l2_kg_m3: 3.930e-12 (kg/m^3),
     rho_msis_kg_m3: 3.857e-12 (kg/m^3),
     l2_sample_count: 2,

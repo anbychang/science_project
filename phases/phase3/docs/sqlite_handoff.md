@@ -43,7 +43,7 @@
 | `quiet_start_time_us` | INTEGER | 平靜期第一分鐘，包含 |
 | `quiet_end_time_us` | INTEGER | 平靜期結束邊界，不包含 |
 | `quiet_minute_count` | INTEGER | 平靜期內，觀測密度和平靜密度都有值的分鐘數 |
-| `quiet_density_multiplier` | REAL | `R_quiet`。`quiet_minute_count` 少於平靜期長度的 80% 時為 NULL；現有 25 場都有值，範圍 0.646 至 1.315 |
+| `quiet_density_multiplier` | REAL | `R_quiet`。一定有值；`quiet_minute_count` 少於平靜期長度的 80% 時，建置停止。範圍 0.646 至 1.315 |
 
 `quiet_minute_count` 可能小於平靜期長度，因為有些分鐘沒有觀測。
 
