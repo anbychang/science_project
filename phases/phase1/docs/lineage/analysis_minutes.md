@@ -1,6 +1,6 @@
 # Phase 1 三年合併分鐘血緣
 
-狀態：[done]。本頁用一筆實際資料，示範 Phase 0 的七張表怎麼變成一列分鐘資料。欄位意義見[交接規格](../sqlite_handoff.md)，方法見[執行計畫](../plans/phase_1_execution_plan.md)，驗收見[報告](../../reports/analysis_minutes_validation.md)。
+狀態：[done]。本頁用一筆實際資料，示範 Phase 0 的七張表怎麼變成一列分鐘資料。欄位意義見[交接規格](../sqlite_handoff.md)，方法見[執行計畫](../plans/phase_1_execution_plan.md)，驗收見[報告](../../reports/minute_table_against_ideal.md#怎麼核對過)。
 
 - **輸入**：`phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 的四張表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。
 - **輸出**：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`。`swarm_a_minute_features` 共 1,578,240 列、51 欄，另有 `feature_metadata`。

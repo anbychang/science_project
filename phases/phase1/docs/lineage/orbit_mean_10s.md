@@ -4,7 +4,7 @@
 
 - **輸入**：Phase 0 原始庫的 `swarm_a_states`，唯讀，見 [Phase 0 交接規格](../../../phase0/docs/sqlite_handoff.md)。
 - **輸出**：`phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` 的 `swarm_a_mean_features`，共 9,469,438 列、34 欄。時間鍵沿用原始 POD 時刻。
-- **計算環境**：見[驗收環境](../../reports/analysis_minutes_build_environment.md)。
+- **計算環境**：見[驗收環境](../../reports/minute_table_against_ideal.md#驗收環境)。
 
 #### [Phase 1.1] 10 秒 POD -> mean 查核資料 [done]
 

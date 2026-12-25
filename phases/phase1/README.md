@@ -35,7 +35,7 @@ Phase 0 驅動庫（SME、ap、F10.7）           -+
 1. **大部分分鐘都完整，但不是全部。** 9 個主要欄位全部有值的分鐘占 94.6%。
 2. **2026-04-30 以後不要用 SME。** 測站逐漸減少，2026-05-07 02:35 以後完全沒有資料。25 場磁暴都在這之前結束。
 3. **表中的 7 個 Ap 欄不是 MSIS 實際用的 Ap。** MSIS 在建表時直接從 Phase 0 取 ap。Phase 3 只用其中的 `ap_now`，也就是當下那 3 小時的 ap，用來挑平靜期。現行程式只輸出 `ap_now`，不再輸出其他 6 欄。
-4. **不要直接比較單一分鐘的平均半長軸。** 它仍有約 60 m 的短週期殘差，要先做一圈軌道平均。
+4. **不要直接比較單一分鐘的修正半長軸（`mean_semi_major_axis_m`）。** 它仍有約 60 m 的短週期殘差，要先做一圈軌道平均。
 5. **`ae_nt` 幾乎全是即時速報值**，不是最終值。
 
 程式讀表前先呼叫 [`check_minute_use`](code/minute_limits.py)。用到第 2 至 5 點的欄位時，它會報錯。完整說明見[交接規格](docs/sqlite_handoff.md#使用前的檢查)與[差距報告](reports/minute_table_against_ideal.md)。
@@ -87,9 +87,10 @@ $env:PHASE1_REAL_DATA = "1"; python -B -m pytest phases/phase1/tests/test_real_d
 | 想知道什麼 | 看哪份 |
 | --- | --- |
 | 每個欄位的意義、單位、時間窗與 SQL 範例 | [交接規格](docs/sqlite_handoff.md) |
+| 修正半長軸、攝動、`u` 是什麼 | [軌道術語](../../GLOSSARY.md#軌道術語) |
+| 為什麼要用 Orekit | [執行計畫](docs/plans/phase_1_execution_plan.md#為什麼要用-orekit) |
 | 計算步驟與方法選擇 | [執行計畫](docs/plans/phase_1_execution_plan.md) |
 | 原始輸入與輸出的實際範例 | [分鐘血緣](docs/lineage/analysis_minutes.md)、[十秒 mean 血緣](docs/lineage/orbit_mean_10s.md) |
-| 哪些值缺少、不可信或容易誤用 | [分鐘表與理想狀態的差距](reports/minute_table_against_ideal.md) |
+| 哪些值缺少、不可信或容易誤用；怎麼核對過 | [Phase 1 報告](reports/minute_table_against_ideal.md) |
 | 查過哪些疑點、哪些還沒處理 | [Phase 0–1 完整審查](../../reports/phase0_1_audit.md) |
-| 合併怎麼驗證、用什麼環境 | [分鐘表合併驗證](reports/analysis_minutes_validation.md)、[驗收環境](reports/analysis_minutes_build_environment.md) |
 | 程式之間的關係 | [Graphify 互動圖](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |

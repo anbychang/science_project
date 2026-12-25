@@ -23,7 +23,7 @@
 | `x_m`, `y_m`, `z_m` | POD 位置，m |
 | `vx_m_s`, `vy_m_s`, `vz_m_s` | POD 速度，m/s |
 | `mean_frame` | mean frame 標記，GCRF |
-| `mean_semi_major_axis_m` | mean 半長軸，m |
+| `mean_semi_major_axis_m` | 修正半長軸：扣除短週期攝動後的半長軸，m。正式名稱是平均半長軸（mean semi-major axis） |
 | `mean_eccentricity` | mean 離心率 |
 | `mean_inclination_rad` | mean 傾角，rad |
 | `mean_longitude_rad`, `mean_eccentric_longitude_rad`, `mean_true_longitude_rad` | 三種軌道經度，rad。算法是升交點赤經＋近地點幅角，再分別加平近點角、偏近點角、真近點角 |
@@ -119,7 +119,7 @@ Ap 起始歷史不足時不補值，三年邊界不跨範圍取樣。
 | `density_support` | 密度的時間窗與配對規則：分鐘前後 30 秒內的 L2 與 MSIS 配對 |
 | `weather` | MSIS 天氣輸入的規則：已完成的 Ap 格、前一日的 daily Ap、當日為中心的 F10.7A、缺少的歷史不補 |
 | `raw_sha256` | Phase 0 原始庫的指紋 |
-| `sme_manifest_sha256` | SME 日檔清單的指紋；它來自早期較長的清單，見[合併驗證](../reports/analysis_minutes_validation.md#指紋不同但資料相同) |
+| `sme_manifest_sha256` | SME 日檔清單的指紋；它來自早期較長的清單，見[報告](../reports/minute_table_against_ideal.md#指紋不同但資料相同) |
 | `ap_sha256`, `solar_sha256` | GFZ ap 原始檔、太陽資料原始檔的指紋 |
 | `base_sha256` | 合併時使用的軌道與天氣分鐘庫的指紋 |
 | `environment_sha256` | 合併時使用的 SME 與配對密度庫的指紋 |
@@ -152,4 +152,4 @@ ORDER BY minute_time_us;
 
 內部重建使用 `swarm_a_mean_features_2023_2026.sqlite` 的 `swarm_a_mean_features`。此表有 9,469,438 列、34 欄，時間鍵 `time_us` 沿用原始 POD 時刻。
 
-[執行方式](../README.md)、[現行血緣](lineage/analysis_minutes.md)、[合併驗證](../reports/analysis_minutes_validation.md)。
+[執行方式](../README.md)、[現行血緣](lineage/analysis_minutes.md)、[Phase 1 報告](../reports/minute_table_against_ideal.md)。
