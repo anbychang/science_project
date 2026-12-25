@@ -4,7 +4,7 @@ Phase 3 使用 Phase 2 的 25 場磁暴，逐分鐘比較觀測密度、完整�
 
 [Graphify](graphify-out/graph.html) · [圖報告](graphify-out/GRAPH_REPORT.md)
 
-探索研究集中在 [Phase 3 Trial](../phase3-trial/README.md)。疑點審查見 [Phase 3 審查](reports/phase3_audit.md)。
+探索研究集中在 [Phase 3 Trial](../phase3-trial/README.md)。步驟與參數理由見 [執行規格](docs/plans/phase_3_execution_plan.md)，疑點審查見 [Phase 3 審查](reports/phase3_audit.md)。
 
 ## 現行交付
 
@@ -31,8 +31,8 @@ Phase 3 使用 Phase 2 的 25 場磁暴，逐分鐘比較觀測密度、完整�
 - 217,912 列都有平靜密度，其中 299 列的觀測密度與完整模型密度仍為空值。
 - 正式 SQLite 已記錄本次使用的 Phase 2 窗口庫指紋。
 
-從專案根目錄重跑，指定尚未存在的輸出檔。
+從專案根目錄重跑。新檔驗證通過後，直接取代同名的舊檔；輸出不可指到 Phase 1 或 Phase 2 的輸入檔。
 
 ```powershell
-.\.orekitvenv\Scripts\python.exe -B -m phases.phase3.code.prep_storm_minute_density --output NEW_RESULT.sqlite
+.\.orekitvenv\Scripts\python.exe -B -m phases.phase3.code.prep_storm_minute_density
 ```

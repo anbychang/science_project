@@ -164,10 +164,10 @@ def validate_output(db):
 
 
 def build(output, phase1=PHASE1, phase2=PHASE2):
-    """Build and validate a separate three-year product before publication."""
-    if output.exists():
-        raise FileExistsError(output)
+    """Replace the output with a validated three-year product."""
     sources = {"phase1": Path(phase1), "phase2": Path(phase2)}
+    if any(Path(output).resolve() == path.resolve() for path in sources.values()):
+        raise ValueError("Output would replace its source.")
     hashes = {name: sha256_file(path) for name, path in sources.items()}
     output.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=output.stem + ".", suffix=".building", dir=output.parent)
@@ -203,11 +203,7 @@ def build(output, phase1=PHASE1, phase2=PHASE2):
             db.commit()
         if any(sha256_file(path) != hashes[name] for name, path in sources.items()):
             raise ValueError("An input changed during the build.")
-        # Windows rename and POSIX link both reject an existing destination.
-        if os.name == "nt":
-            temporary.rename(output)
-        else:
-            os.link(temporary, output)
+        os.replace(temporary, output)
     finally:
         temporary.unlink(missing_ok=True)
     return counts

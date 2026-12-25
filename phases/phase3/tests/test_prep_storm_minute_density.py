@@ -4,9 +4,10 @@ import sqlite3
 from contextlib import closing
 
 import numpy as np
+import pytest
 
 from phases.phase3.code.prep_storm_minute_density import (
-    MINUTE_US, START_US, create_event_minutes_view, insert_minutes,
+    MINUTE_US, START_US, build, create_event_minutes_view, insert_minutes,
 )
 
 
@@ -45,3 +46,10 @@ def test_window_edges_and_overlaps_preserve_phase1_minute_values():
             ("B", minutes[1], None, None, 8e-13, 0),
             ("B", minutes[2], 4e-12, 3e-12, None, 1),
         ]
+
+
+def test_output_cannot_replace_its_source(tmp_path):
+    phase1, phase2 = tmp_path / "phase1.sqlite", tmp_path / "phase2.sqlite"
+    for source in (phase1, phase2):
+        with pytest.raises(ValueError, match="replace its source"):
+            build(source, phase1, phase2)
