@@ -44,7 +44,7 @@ analysis_metadata（欄位節錄，value 為文字）
   },
   {
     name: gain_per_nt
-    value: "0.0007367044338404675"
+    value: "0.0007367044338404676"
   }
 ]
 ```

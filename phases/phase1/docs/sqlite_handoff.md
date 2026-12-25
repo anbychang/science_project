@@ -134,7 +134,7 @@ ORDER BY minute_time_us;
 | `sme_few_stations` | `sme_nt` | 2026-04-30 起 | 測站不足，2026-05-07 02:35 以後沒有資料 |
 | `mean_short_period` | `mean_*` | 三年 | 約 60 m 的短週期殘差，要先做軌道平均 |
 
-讀者確認自己的用法不受影響時，才可在 `allowed` 傳入限制名稱，並在程式寫明理由。Phase 3 與 Phase 4 讀整段 SME 時允許 `sme_few_stations`：SME 濾波只往後算，所有磁暴窗口都在 2026-04-30 前結束。Phase 3 另外允許 `ap_not_msis_input`：它把 `ap_now` 當作目前 3 小時的觀測 ap，用來挑平靜期，不當作 MSIS 輸入。
+讀者確認自己的用法不受影響時，才可在 `allowed` 傳入限制名稱，並在程式寫明理由。Phase 3 與 Phase 4 讀整段 SME 時允許 `sme_few_stations`：SME 記憶平均只用過去的值，所有磁暴窗口都在 2026-04-30 前結束。Phase 3 另外允許 `ap_not_msis_input`：它把 `ap_now` 當作目前 3 小時的觀測 ap，用來挑平靜期，不當作 MSIS 輸入。
 
 ### 重建用的十秒 mean
 

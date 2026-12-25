@@ -24,7 +24,7 @@ Phase 1 分鐘表 + Phase 2 磁暴起訖
 | 表 | 鍵 | 列數 | 內容 |
 | --- | --- | ---: | --- |
 | `quiet_density` | `(storm_id, minute_time_us)` | 217,912 | `rho_msis_quiet_kg_m3`：磁暴窗口內每分鐘的平靜 MSIS 密度（kg/m³） |
-| `quiet_r` | `storm_id` | 25 | 平靜期起訖 `quiet_start_time_us`（含）、`quiet_end_time_us`（不含），兩種密度都有值的分鐘數 `quiet_minute_count`，平靜期 R `density_multiplier`（無單位） |
+| `quiet_r` | `storm_id` | 25 | 平靜期起訖 `quiet_start_time_us`（含）、`quiet_end_time_us`（不含），兩種密度都有值的分鐘數 `quiet_minute_count`，平靜期 R `quiet_density_multiplier`（無單位） |
 | `analysis_metadata` | `name` | 17 | 方法、全部參數、來源指紋 |
 
 **平靜密度**：NRLMSIS 2.0，7 個 ap 值固定為 4。位置用 Phase 1 的分鐘代表位置，換成 WGS84 經度、緯度與高度；太陽資料用該分鐘的 F10.7 與 81 天平均 F10.7。每分鐘算一次。
@@ -51,7 +51,7 @@ Phase 1 分鐘表 + Phase 2 磁暴起訖
 
 - **平靜密度是模型值。** 它只把 ap 固定為 4，不是「沒有這場磁暴時的真實密度」。
 - **平靜期可能離磁暴很遠。** 有 10 場超過 14 天，最遠 74.9 天。幾場磁暴也可能共用同一段平靜期。
-- **平靜期 R（`R_quiet`）不等於 Phase 4 擬合的 R（`R_fit`）。** 兩者的相關係數是 0.68。Phase 4 正式結果用 `R_fit`。兩個檔的欄名都是 `density_multiplier`，要用表名分辨。
+- **平靜期 R（`R_quiet`）不等於 Phase 4 擬合的 R（`R_fit`）。** 兩者的相關係數是 0.68。Phase 4 正式結果用 `R_fit`。本檔的欄名是 `quiet_density_multiplier`，Phase 4 是 `density_multiplier`。
 - **全專案的 SME 參考值必須都是 65 nT。** Phase 4 建置時會核對。
 
 以上各項的證據見 [Phase 3 審查](reports/phase3_audit.md)。

@@ -1,4 +1,4 @@
-"""Fit one gain and one multiplier per storm to the Phase 3 minute densities."""
+"""Fit one shared gain and one multiplier per storm to Phase 1 observed and Phase 3 quiet density."""
 
 import argparse
 import math
@@ -9,11 +9,12 @@ from contextlib import closing
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import brentq
 
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
-from phases.phase1.code.minute_limits import check_minute_use
-from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
+from phases.phase1.code.minute_limits import LIMITS, check_minute_use
+from phases.phase3.code.calc_sme_filter_and_orbit_average import (
+    SME_REFERENCE_NT, WARMUP_MINUTES, sme_response,
+)
 
 
 OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite")
@@ -26,16 +27,13 @@ PHASE3_METHOD = "phase3_quiet_baseline_3y"
 START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
 MINUTE_US = 60_000_000
 EVENT_COUNT = 25
-SME_REFERENCE_NT = 65.0
-WARMUP_MINUTES = 3 * 1440
 TAU_HOURS = 4.75
-MAX_LOG_MULTIPLIER = math.log(np.nextafter(2.0, 0.0))
+# SME from 2026-04-30 uses few stations, so it is treated as missing, as in Phase 3.
+SME_STOP_US = next(limit.start_us for limit in LIMITS if limit.name == "sme_few_stations")
 
 
 def minute_sme(db):
-    """Read the complete Phase 1 clock and locate warmed, continuous SME segments."""
-    # The SME filter only runs forward, and every storm window ends before 2026-04-30,
-    # so the few-station SME at the end never reaches a storm minute.
+    """Read the complete Phase 1 SME clock; few-station SME becomes NaN."""
     check_minute_use(("minute_time_us", "sme_nt"), START_US, STOP_US, allowed=("sme_few_stations",))
     rows = db.execute("""
         SELECT minute_time_us,sme_nt FROM p1.swarm_a_minute_features ORDER BY minute_time_us
@@ -49,15 +47,12 @@ def minute_sme(db):
         count += 1
     if count != len(sme):
         raise ValueError("Phase 1 minute clock is incomplete.")
-    starts_and_ends = np.flatnonzero(np.diff(np.r_[False, np.isfinite(sme), False]))
-    segments = [(start, stop) for start, stop in zip(
-        starts_and_ends[::2], starts_and_ends[1::2], strict=True,
-    ) if stop - start > WARMUP_MINUTES]
-    return sme, segments
+    sme[(SME_STOP_US - START_US) // MINUTE_US:] = np.nan
+    return sme
 
 
-def collect_minutes(db, segments):
-    """Read every event minute, with Phase 1 observed and Phase 3 quiet density, and find rows to fit."""
+def collect_minutes(db, response_by_minute):
+    """Read every storm minute's SME response, observed and quiet density, and mark rows to fit."""
     check_minute_use(("minute_time_us", "rho_l2_kg_m3"), START_US, STOP_US)
     rows = db.execute("""
         SELECT q.storm_id,q.minute_time_us,p.rho_l2_kg_m3,q.rho_msis_quiet_kg_m3
@@ -74,40 +69,9 @@ def collect_minutes(db, segments):
     for values in (observed, quiet):
         if np.any(~np.isnan(values) & (~np.isfinite(values) | (values <= 0))):
             raise ValueError("Nonpositive or invalid Phase 3 density.")
-    ready = np.zeros(len(rows), dtype=bool)
-    for start, stop in segments:
-        ready |= (clock >= start + WARMUP_MINUTES) & (clock < stop)
-    eligible = ready & np.isfinite(observed) & np.isfinite(quiet)
-    return storm_names, storm_index, clock, observed, quiet, eligible
-
-
-def response_at_tau(sme, segments, clock, tau_hours):
-    """Evaluate the continuous SME filter at the requested minute labels."""
-    response = np.full(len(clock), np.nan)
-    for start, stop in segments:
-        matching = (clock >= start + WARMUP_MINUTES) & (clock < stop)
-        if matching.any():
-            filtered = filtered_sme(sme[start:stop], tau_hours)
-            response[matching] = filtered[clock[matching] - start] - SME_REFERENCE_NT
-    return response
-
-
-def fit_gain(x_mean, y_mean, x_var, xy_cov):
-    """Minimize the equal-storm squared loss with bounded storm offsets."""
-    def gradient(gain):
-        offset = y_mean - gain * x_mean
-        excess = np.maximum(offset - MAX_LOG_MULTIPLIER, 0)
-        return float(np.sum(gain * x_var - xy_cov - x_mean * excess))
-
-    if gradient(0.0) >= 0:
-        gain = 0.0
-    else:
-        upper = 0.001
-        while gradient(upper) < 0 and upper < 1.0:
-            upper *= 2
-        gain = brentq(gradient, 0.0, upper, xtol=1e-15)
-    offset = np.minimum(y_mean - gain * x_mean, MAX_LOG_MULTIPLIER)
-    return gain, offset
+    response = response_by_minute[clock]
+    eligible = np.isfinite(response) & np.isfinite(observed) & np.isfinite(quiet)
+    return storm_names, storm_index, response, observed, quiet, eligible
 
 
 def fit_shared_gain(response, storm_index, observed, quiet, storm_count):
@@ -124,7 +88,10 @@ def fit_shared_gain(response, storm_index, observed, quiet, storm_count):
     x_var = np.bincount(storm_index, weights=x_centered ** 2, minlength=storm_count) / counts
     xy_cov = np.bincount(storm_index, weights=x_centered * (y - y_mean[storm_index]),
                          minlength=storm_count) / counts
-    gain, offsets = fit_gain(x_mean, y_mean, x_var, xy_cov)
+    # Each storm's offset is its mean y - G * mean x, so G is the pooled slope
+    # sum(cov) / sum(var); every storm has equal weight.
+    gain = float(xy_cov.sum() / x_var.sum())
+    offsets = y_mean - gain * x_mean
     residual = y - offsets[storm_index] - gain * x
     event_mse = np.bincount(storm_index, weights=residual ** 2, minlength=storm_count) / counts
     rmse = float(np.sqrt(event_mse.mean()))
@@ -133,20 +100,13 @@ def fit_shared_gain(response, storm_index, observed, quiet, storm_count):
     return gain, offsets, rmse, event_mse, counts
 
 
-def write_storm_fit(db, storm_names, storm_index, observed, quiet, eligible, response, fit):
-    """Check the fit on every minute, then save one row per storm."""
+def write_storm_fit(db, storm_names, eligible, fit):
+    """Save one row per storm and return the metadata."""
     gain, offsets, rmse, event_mse, counts = fit
-    predicted = quiet * np.exp(offsets[storm_index] + gain * response)
-    residual = np.log(observed[eligible] / predicted[eligible])
-    measured_mse = np.bincount(storm_index[eligible], weights=residual ** 2) / counts
-    if not np.allclose(measured_mse, event_mse, rtol=1e-12, atol=1e-15):
-        raise ValueError("Minute residuals do not reproduce the event fit scores.")
-    if np.any(~np.isnan(predicted) & (~np.isfinite(predicted) | (predicted <= 0))):
-        raise ValueError("Invalid fitted density.")
     db.executescript("""
         CREATE TABLE storm_fit (
             storm_id TEXT PRIMARY KEY NOT NULL,
-            density_multiplier REAL NOT NULL CHECK(density_multiplier > 0 AND density_multiplier < 2),
+            density_multiplier REAL NOT NULL CHECK(density_multiplier > 0),
             fit_minute_count INTEGER NOT NULL CHECK(fit_minute_count > 0),
             rmse_log_density REAL NOT NULL
         ) WITHOUT ROWID;
@@ -184,12 +144,11 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
                     or p3.get("phase1_sha256") != hashes["phase1"]
                     or float(p3.get("sme_reference_nt", "nan")) != SME_REFERENCE_NT):
                 raise ValueError("Phase 3 and the Phase 1 minute source do not match.")
-            sme, segments = minute_sme(db)
-            storms, indices, clock, observed, quiet, eligible = collect_minutes(db, segments)
-            response = response_at_tau(sme, segments, clock, TAU_HOURS)
+            response_by_minute = sme_response(minute_sme(db), TAU_HOURS)
+            storms, indices, response, observed, quiet, eligible = collect_minutes(db, response_by_minute)
             fit = fit_shared_gain(response[eligible], indices[eligible],
                                   observed[eligible], quiet[eligible], len(storms))
-            metadata = write_storm_fit(db, storms, indices, observed, quiet, eligible, response, fit)
+            metadata = write_storm_fit(db, storms, eligible, fit)
             metadata.update({name + "_sha256": digest for name, digest in hashes.items()})
             db.executemany("INSERT INTO analysis_metadata VALUES (?,?)", (
                 (key, str(value)) for key, value in metadata.items()

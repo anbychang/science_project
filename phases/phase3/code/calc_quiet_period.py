@@ -3,32 +3,25 @@
 import numpy as np
 
 from phases.phase2.code.calc_symh_storm_events import find_local_minima, merge_minima
-from phases.phase3.code.calc_sme_filter_and_orbit_average import filtered_sme
+from phases.phase3.code.calc_sme_filter_and_orbit_average import (
+    SME_REFERENCE_NT, WARMUP_MINUTES, sme_response,
+)
 
 
 QUIET_AP = 4.0  # quiet MSIS ap and the quiet-period ap limit
 MINUTE_US = 60_000_000
-SME_REFERENCE_NT = 65.0
 NEAR_ZERO_NT = 25.0
 TAU_GRID_HOURS = tuple(0.25 * step for step in range(41))
-WARMUP_MINUTES = 3 * 1440
 MIN_RUN_MINUTES = 90
 MIN_OBSERVED_FRACTION = 0.8
 
 
 def quiet_minutes(sme_nt, ap):
     """Mark minutes with low ap whose SME response is near zero for every tau."""
-    quiet = np.zeros(len(sme_nt), dtype=bool)
-    edges = np.flatnonzero(np.diff(np.r_[False, np.isfinite(sme_nt), False]))
-    for start, stop in zip(edges[::2], edges[1::2], strict=True):
-        segment = sme_nt[start:stop]
-        with np.errstate(invalid="ignore"):
-            selected = ap[start:stop] <= QUIET_AP
-        selected[:WARMUP_MINUTES] = False
+    with np.errstate(invalid="ignore"):
+        quiet = ap <= QUIET_AP
         for tau_hours in TAU_GRID_HOURS:
-            response = filtered_sme(segment, tau_hours) - SME_REFERENCE_NT
-            selected &= np.abs(response) <= NEAR_ZERO_NT
-        quiet[start:stop] = selected
+            quiet &= np.abs(sme_response(sme_nt, tau_hours)) <= NEAR_ZERO_NT
     return quiet
 
 

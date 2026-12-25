@@ -6,6 +6,10 @@ import numpy as np
 from scipy.signal import lfilter
 
 
+SME_REFERENCE_NT = 65.0
+WARMUP_MINUTES = 3 * 1440
+
+
 def filtered_sme(sme_nt: np.ndarray, tau_hours: float) -> np.ndarray:
     """Input: [1-minute SME in nT], tau hours. Output: filtered SME in nT."""
     if tau_hours < 0:
@@ -16,6 +20,20 @@ def filtered_sme(sme_nt: np.ndarray, tau_hours: float) -> np.ndarray:
     values, _ = lfilter([1 - alpha], [1, -alpha], sme_nt,
                         zi=[alpha * float(sme_nt[0])])
     return values
+
+
+def sme_response(sme_nt: np.ndarray, tau_hours: float) -> np.ndarray:
+    """Return filtered SME minus 65 nT for a gap-free minute clock.
+
+    Each gap-free SME run is filtered on its own; its first 3 days and the gaps are NaN.
+    """
+    response = np.full(len(sme_nt), np.nan)
+    edges = np.flatnonzero(np.diff(np.r_[False, np.isfinite(sme_nt), False]))
+    for start, stop in zip(edges[::2], edges[1::2], strict=True):
+        if stop - start > WARMUP_MINUTES:
+            filtered = filtered_sme(sme_nt[start:stop], tau_hours)
+            response[start + WARMUP_MINUTES:stop] = filtered[WARMUP_MINUTES:] - SME_REFERENCE_NT
+    return response
 
 
 def phase_support(u_rad: np.ndarray, pair_count: np.ndarray) -> dict:

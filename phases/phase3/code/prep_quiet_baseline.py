@@ -17,9 +17,10 @@ from phases.phase0.code.calculation.density.calc_msis_density import calculate_m
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase1.code.minute_limits import LIMITS, check_minute_use
 from phases.phase3.code.calc_quiet_period import (
-    MIN_OBSERVED_FRACTION, MIN_RUN_MINUTES, NEAR_ZERO_NT, QUIET_AP,
-    SME_REFERENCE_NT, TAU_GRID_HOURS, WARMUP_MINUTES, density_multiplier, quiet_periods,
+    MIN_OBSERVED_FRACTION, MIN_RUN_MINUTES, NEAR_ZERO_NT, QUIET_AP, TAU_GRID_HOURS,
+    density_multiplier, quiet_periods,
 )
+from phases.phase3.code.calc_sme_filter_and_orbit_average import SME_REFERENCE_NT, WARMUP_MINUTES
 
 
 OUTPUT = Path("phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite")
@@ -129,7 +130,7 @@ def insert_quiet_r(db, periods, quiet_by_minute):
         storm_id TEXT PRIMARY KEY NOT NULL,
         quiet_start_time_us INTEGER NOT NULL, quiet_end_time_us INTEGER NOT NULL,
         quiet_minute_count INTEGER NOT NULL,
-        density_multiplier REAL CHECK(density_multiplier > 0),
+        quiet_density_multiplier REAL CHECK(quiet_density_multiplier > 0),
         CHECK(quiet_end_time_us - quiet_start_time_us >= {MIN_RUN_MINUTES * MINUTE_US})
     ) WITHOUT ROWID""")
     for storm, (start, stop, _) in periods.items():
@@ -173,7 +174,7 @@ def validate_output(db, periods):
     return db.execute("""
         SELECT (SELECT count(*) FROM quiet_density),
                (SELECT count(rho_msis_quiet_kg_m3) FROM quiet_density),
-               (SELECT count(density_multiplier) FROM quiet_r)
+               (SELECT count(quiet_density_multiplier) FROM quiet_r)
     """).fetchone()
 
 

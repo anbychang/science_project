@@ -44,7 +44,7 @@ def test_quiet_r_is_the_median_ratio_inside_the_period():
                             "B": (minutes[0], minutes[0] + 120 * MINUTE_US, minutes[99])}, quiet)
 
         rows = dict(((storm, (count, r)) for storm, count, r in db.execute(
-            "SELECT storm_id,quiet_minute_count,density_multiplier FROM quiet_r")))
+            "SELECT storm_id,quiet_minute_count,quiet_density_multiplier FROM quiet_r")))
     assert rows["A"] == (90, 2.0)
     assert rows["B"] == (90, None)
 

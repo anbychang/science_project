@@ -33,11 +33,11 @@ quiet_r
   quiet_start_time_us: 1689823920000000 (us)
   quiet_end_time_us: 1689839880000000 (us)
   quiet_minute_count: 266
-  density_multiplier: 8.320e-1
+  quiet_density_multiplier: 8.320e-1
 }
 ```
 
-`density_multiplier` 就是平靜期 R。輸入範例是平靜期的第一分鐘，所以 `minute_time_us` 等於 `quiet_start_time_us`。`quiet_end_time_us` 不包含在平靜期內。
+`quiet_density_multiplier` 就是平靜期 R。輸入範例是平靜期的第一分鐘，所以 `minute_time_us` 等於 `quiet_start_time_us`。`quiet_end_time_us` 不包含在平靜期內。
 
 #### Phase 2 磁暴窗口與 Phase 1 分鐘資料 → 平靜密度 [done]
 

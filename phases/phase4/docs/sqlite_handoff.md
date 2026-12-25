@@ -23,10 +23,10 @@ rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
 | `rho_fit[k,t]` | 擬合密度：模型算出的磁暴期間密度 | 上面的公式 | kg/m^3 | 不保存，需要時重算 |
 | `rho_quiet[k,t]` | 平靜密度：地磁平靜時的模型密度 | Phase 3 用 MSIS 算出 | kg/m^3 | Phase 3 `quiet_density.rho_msis_quiet_kg_m3` |
 | `rho_l2[t]` | 觀測密度，也就是擬合的目標 | Phase 1 的衛星觀測分鐘平均 | kg/m^3 | Phase 1 `swarm_a_minute_features.rho_l2_kg_m3` |
-| `R_fit[k]` | 該場的密度倍率。`H_shared = 0` 時，擬合密度是平靜密度的幾倍 | 擬合，每場一個，限制 0 < R < 2 | 無 | `storm_fit.density_multiplier` |
+| `R_fit[k]` | 該場的密度倍率。`H_shared = 0` 時，擬合密度是平靜密度的幾倍 | 擬合，每場一個，必須大於 0 | 無 | `storm_fit.density_multiplier` |
 | `G_fit` | 增益：`H_shared` 每增加 1 nT，密度的自然對數增加多少 | 擬合，25 場共用一個，必須大於 0 | 1/nT | `analysis_metadata` 的 `gain_per_nt` |
 | `tau_shared` | 響應時間：先前的地磁活動影響多久才消退 | 固定值 4.75，25 場共用，不在這裡擬合 | 小時 | `analysis_metadata` 的 `tau_hours` |
-| `H_shared[t]` | SME 響應：把先前的地磁活動也算進去後，比 65 nT 高多少 | 用 `tau_shared` 平滑 Phase 1 的 `sme_nt`，再扣 65 nT | nT | 不保存，需要時重算 |
+| `H_shared[t]` | SME 響應：把先前的地磁活動也算進去後，比 65 nT 高多少 | Phase 1 的 `sme_nt` 做記憶時間 `tau_shared` 的記憶平均，再扣 65 nT | nT | 不保存，需要時重算 |
 
 ### SME 響應怎麼算
 
@@ -39,7 +39,7 @@ F[t]         = alpha * F[t-1] + (1 - alpha) * SME[t]
 H_shared[t]  = F[t] - 65
 ```
 
-`F` 是平滑後的 SME，單位 nT。`alpha` 是每分鐘保留舊值的比例，無單位。SME 遇到缺值就重新開始，每段的前 3 天不使用。程式是 [prep_storm_fit.py](../code/prep_storm_fit.py) 的 `response_at_tau`。
+`F` 是 SME 的記憶平均，單位 nT。記憶平均是越久以前的 SME 算得越少的平均：每過一分鐘，舊的平均保留 α，再加進 (1 − α) 的新 SME。一筆 SME 過了 τ 小時，份量只剩 37%。`alpha` 是每分鐘保留舊值的比例，無單位。SME 遇到缺值就重新開始，每段的前 3 天不使用。程式是 [calc_sme_filter_and_orbit_average.py](../../phase3/code/calc_sme_filter_and_orbit_average.py) 的 `sme_response`，Phase 3 選平靜期時用的也是它。
 
 ### 怎麼看數字
 
@@ -48,7 +48,7 @@ H_shared[t]  = F[t] - 65
 ### 容易誤解的地方
 
 - `R_fit` 不是磁暴造成的增加倍數。磁暴的部分在 `exp(G_fit * H_shared)`。
-- `R_fit` 也不是 Phase 3 的 `R_quiet`，但兩者的欄名都是 `density_multiplier`。`R_quiet` 只看磁暴前的平靜期；`R_fit` 用整個磁暴窗口擬合。
+- `R_fit` 也不是 Phase 3 的 `R_quiet`（欄名 `quiet_density_multiplier`）。`R_quiet` 只看磁暴前的平靜期；`R_fit` 用整個磁暴窗口擬合。
 - `tau_shared` 是這批資料選出的設定值，不是量到的物理時間。
 - `H_shared` 可以小於 0，表示地磁活動比 65 nT 更平靜。
 
@@ -81,7 +81,7 @@ rmse_log_density   = sqrt(該場所有擬合分鐘 residual^2 的平均)
 | --- | --- | --- |
 | `method_version` | 方法名稱 | `phase4_storm_fit_3y` |
 | `tau_hours` | `tau_shared`，小時 | 4.75 |
-| `gain_per_nt` | `G_fit`，1/nT | 0.0007367044338404675 |
+| `gain_per_nt` | `G_fit`，1/nT | 0.0007367044338404676 |
 | `event_equal_rmse_log_density` | 整體誤差，無單位 | 0.18189516939643158 |
 | `sme_reference_nt` | SME 平靜參考值，nT | 65.0 |
 | `sme_warmup_minutes` | 每段 SME 開頭不使用的分鐘數 | 4320 |

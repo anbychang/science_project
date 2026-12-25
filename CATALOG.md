@@ -41,7 +41,7 @@
 | Phase 2 依 SYM-H 辨識磁暴 | [calc_symh_storm_events.py](phases/phase2/code/calc_symh_storm_events.py) |
 | Phase 3 平靜期、平靜期 R 與平靜密度 | [prep_quiet_baseline.py](phases/phase3/code/prep_quiet_baseline.py) |
 | Phase 3 平靜期規則 | [calc_quiet_period.py](phases/phase3/code/calc_quiet_period.py) |
-| Phase 3 SME 濾波與逐圈平均 | [calc_sme_filter_and_orbit_average.py](phases/phase3/code/calc_sme_filter_and_orbit_average.py) |
+| SME 響應（Phase 3、Phase 4 共用）與逐圈平均 | [calc_sme_filter_and_orbit_average.py](phases/phase3/code/calc_sme_filter_and_orbit_average.py) |
 
 ## 文件入口
 
