@@ -8,7 +8,7 @@
 
 舊方法（模型 A）算出的密度，和 Swarm-A L2 觀測的誤差是 0.207（對數 RMSE）。誤差可能來自兩個地方：每場磁暴的密度倍率 `R[k]` 不對，或 SME 的響應時間 `tau` 不對。
 
-為了分開這兩個原因，我們做了四個模型。每個模型只放開一種參數，再看誤差變小多少。就像修一台很吵的機器，一次只換一個零件，才知道是哪個零件在吵。
+為了分開這兩個原因，我們做了四個模型。模型 A 的倍率與響應時間都不放開，模型 B 只放開每場倍率，模型 C 只放開每場響應時間，模型 D 兩種都放開。再看誤差變小多少。就像修一台很吵的機器，先分別換一個零件，最後兩個一起換，才知道是哪個零件在吵。
 
 ## 2. 四個模型共用的式子
 
@@ -227,7 +227,7 @@ Phase 4 A 用自己的 SQLite：`data/sqlite/swarm_a_phase4_a_storm_tau.sqlite`�
 
 SQLite `integrity_check` 是 `ok`，每場分鐘數也都對得上。
 
-重算只要照順序做三步：
+目前無法完整重算：第 1、2 步還要讀 `phases/phase2/data/sqlite/swarm_a_phase2_sme_p2_6_final.sqlite`，這個檔已不存在。取回後，照順序做三步：
 
 1. 用[擬合入口](../code/prep_trial4_joint_fit.py)建立 A–D 的參數 SQLite。
 2. 用[SQLite／預測輸出入口](../code/prep_trial4_joint_prediction.py)建立模型 D 的分鐘結果和 25 場總覽。

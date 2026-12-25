@@ -166,6 +166,6 @@ rho_4B_phase[k,i] = rho_quiet_phase[k,i] * R_4B[k] * exp(G_4B * H_4B[k,i])
 
 ## 重算入口與研究界線
 
-依序執行 [粗掃](../code/prep_shared_tau_grid.py)、[細掃](../code/prep_shared_tau_fine.py)、[逐分鐘密度](../code/prep_phase4_v2_density.py)、[固定 tau 的 R 表](../code/prep_tau_fixed_r.py)；[產圖程式](../code/prep_shared_tau_figure.py)讀取粗、細掃 SQLite 重畫上圖。資料流詳見[資料血緣](../docs/lineage/shared_tau.md)。程式遇到既有衍生輸出會拒絕覆寫；重算須先在隔離的工作目錄準備相同的凍結上游資料。SQLite 依專案規則不提交 Git，報告、圖與程式有版本紀錄。
+目前無法重算：程式要讀的兩個 Phase 2／3 凍結 SQLite 都不在原位（見 [README](../README.md)）。取回後，依序執行 [粗掃](../code/prep_shared_tau_grid.py)、[細掃](../code/prep_shared_tau_fine.py)、[逐分鐘密度](../code/prep_phase4_v2_density.py)、[固定 tau 的 R 表](../code/prep_tau_fixed_r.py)；[產圖程式](../code/prep_shared_tau_figure.py)讀取粗、細掃 SQLite 重畫上圖。資料流詳見[資料血緣](../docs/lineage/shared_tau.md)。程式遇到既有衍生輸出會拒絕覆寫；重算須先在隔離的工作目錄準備相同的凍結上游資料。SQLite 依專案規則不提交 Git，報告、圖與程式有版本紀錄。
 
 本報告只支持「在既定 25 場、既定密度產品與事件等權損失下，固定共同 tau 的描述性擬合結果」。25 場全部同時用於 tau 選擇、R 與 G 擬合，沒有 20/5 留出驗證。模型沒有處理未見事件、因果辨識、物理時間常數校準或無 L2 的預報。Phase 5 等既有下游結果須按其實際來源版本辨識，不能因本報告改標為 Phase 4 B。

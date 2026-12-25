@@ -83,7 +83,7 @@ trial4_joint_fit_events (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位�
 ]
 ```
 
-`1715393640000000` 是 2024-05-11T02:14:00Z 的事件起點 `t0` 分鐘。所有對數使用自然對數；SQLite 的 `log()` 不參與此擬合。A 使用凍結 Phase 3 參數，B 只自由 `R_B[k]`，C 只自由 `tau_C[k]`，D 同時自由 `R_4A[k]`、`tau_4A[k]`。D 的 25 場 `tau_4A[k]` 都在 3.0–10.1 h，沒有到 15 h 搜尋上界。
+`1715393640000000` 是 2024-05-11T02:14:00Z 的 `t0` 分鐘，也就是該場 SYM-H 最低的分鐘，不是磁暴開始的時刻。所有對數使用自然對數；SQLite 的 `log()` 不參與此擬合。A 使用凍結 Phase 3 參數，B 只自由 `R_B[k]`，C 只自由 `tau_C[k]`，D 同時自由 `R_4A[k]`、`tau_4A[k]`。D 的 25 場 `tau_4A[k]` 都在 3.0–10.1 h，沒有到 15 h 搜尋上界。
 
 #### [P4.2] D-model 參數 + Phase 4 保存的 Phase 3 密度快照 -> Phase 4 SQLite [done]
 
@@ -248,11 +248,19 @@ phase3_prediction_minute (derived；Phase 4 保存的 Phase 3 唯讀快照；欄
 [
   {
     storm_id: S20240511T0214,
-    t0_time_us: 1715393640000000 (us),
     time_us: 1715393640000000 (us),
     rho_l2_phase_kg_m3: 4.455e-12 (kg/m^3),
     rho_msis_full_phase_kg_m3: 3.338e-12 (kg/m^3),
     rho_m1_pooled_phase_kg_m3: 3.479e-12 (kg/m^3),
+  },
+  ...
+]
+
+phase3_25storm_overview (derived；Phase 4 保存的 Phase 3 唯讀快照；欄位節錄)
+[
+  {
+    storm_id: S20240511T0214,
+    t0_time_us: 1715393640000000 (us),
   },
   ...
 ]
