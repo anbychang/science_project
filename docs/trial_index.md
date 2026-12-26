@@ -30,7 +30,7 @@
 
 ## Phase5 殘差模型試驗
 
-16 個試驗的資料夾都在 [Phase 5 Trial](../phases/phase5-trial/README.md)。
+17 個試驗的資料夾都在 [Phase 5 Trial](../phases/phase5-trial/README.md)。
 
 共同規則：Trial2--Trial5 對固定的 Phase 4 A 模型 D 做 20-train/5-test storm-group 評估，基線對數 RMSE 為 0.11005。Trial1 是同資料描述，不能與後四者並列為驗證成績。下表的 M1 是舊名，指 Phase 4 A 報告的模型 A；其他舊名見 [GLOSSARY](../GLOSSARY.md#舊報告的符號)。
 
@@ -52,6 +52,7 @@
 | 14 | [done: negative] | 重做的 Phase 5：只用平靜期 R 與天氣、軌道資料估計每場 `ln(R_fit / R_quiet)`；6 個固定特徵、M0--M3、20 組巢狀留一組 | 20 次外層都選 M0；對數密度 RMSE 0.205127，等於平靜期 R；上限 0.113044 | [Trial14 報告](../phases/phase5-trial/trial14/reports/trial14_r_estimate_report.md) |
 | 15 | [done: negative] | Trial 14 加季節 `sin`，7 個特徵 | 仍都選 M0；0.205127 | [Trial15 報告](../phases/phase5-trial/trial15/reports/trial15_r_estimate_report.md) |
 | 16 | [done: negative] | Trial 14 每折用 19 組重擬合 `G_fit` | 仍都選 M0；0.204860；固定 `G_fit` 的影響可忽略 | [Trial16 報告](../phases/phase5-trial/trial16/reports/trial16_r_estimate_report.md) |
+| 17 | [done: negative] | 檢驗「弱磁暴把 G 的偏差擠進 R」；特徵 `H` 平均與 `H` 變異；挑選改為逐組相減的 `ln R` 誤差 | G 偏差吸收量 RMS 0.058，與強度無關；外層 0.210443，比平靜期 R 差 | [Trial17 報告](../phases/phase5-trial/trial17/reports/trial17_gain_leverage_report.md) |
 
 十三個 Trial 的共同解讀見[Phase 5 整合報告](../phases/phase5/reports/phase_5_trial1_13_report.md)。[最終報告](../phases/phase5/reports/phase_5_report.md)記錄整場沒有目標 L2 時不採用已測 GPR 的決定；重算與歷史入口見[Phase 5 README](../phases/phase5/README.md)。這批測試沒有完成端到端無 L2 密度預報驗證。Trial1--Trial5 的特徵與消融見[特徵貢獻整理](../phases/phase5-trial/trial2/reports/phase_5_feature_contribution_summary.md)及[單一特徵 GPR 消融](../phases/phase5-trial/trial2/reports/phase_5_feature_ablation_report.md)。
 
