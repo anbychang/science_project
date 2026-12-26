@@ -23,14 +23,14 @@ RESPONSE_CORRELATION_LIMIT = 0.30
 
 
 def load_event_series() -> dict[str, dict[str, np.ndarray]]:
-    """Input: Phase 1, 3 and Phase 4 A SQLite. Output: {storm_id: model A residual series}."""
+    """Input: Phase 1, 3, 4 and Phase 4 A SQLite. Output: {storm_id: model A residual series}."""
     storms, model_a = model_a_curves()
     return {
         storm.storm_id: {
             "time_us": storm.valid_time_us,
             "t0_time_us": np.full(int(storm.valid.sum()), storm.t0_time_us, dtype=np.int64),
-            "h_nt": model_a[storm.storm_id]["h_nt"],
-            "residual_ln": np.log(storm.rho_l2_kg_m3
+            "h_orbit_nt": model_a[storm.storm_id]["h_orbit_nt"],
+            "residual_ln": np.log(storm.rho_l2_orbit_kg_m3
                                   / model_a[storm.storm_id]["rho_model_a_kg_m3"]),
         }
         for storm in storms
@@ -39,7 +39,7 @@ def load_event_series() -> dict[str, dict[str, np.ndarray]]:
 
 def summarize_event(storm_id: str, series: dict[str, np.ndarray]) -> dict:
     """Input: storm ID and residual series. Output: one screening summary row."""
-    response_nt = series["h_nt"]
+    response_nt = series["h_orbit_nt"]
     residual_ln = series["residual_ln"]
     centered_response = response_nt - np.mean(response_nt)
     centered_residual = residual_ln - np.mean(residual_ln)
@@ -128,7 +128,7 @@ def draw_panels(events: dict[str, dict[str, np.ndarray]], rows: list[dict]) -> N
         axis.axvline(0, color="#9ca3af", linewidth=0.6, linestyle="--")
         response_axis = axis.twinx()
         response_axis.plot(days_from_t0[selected],
-                           series["h_nt"][selected] / 1000,
+                           series["h_orbit_nt"][selected] / 1000,
                            color="#2563eb", linewidth=0.7, alpha=0.8,
                            label="H / 1000 nT")
         response_axis.tick_params(axis="y", labelcolor="#2563eb", labelsize=7)
@@ -152,11 +152,11 @@ def draw_panels(events: dict[str, dict[str, np.ndarray]], rows: list[dict]) -> N
 
 
 def main() -> None:
-    """Input: Phase 1, 3 and Phase 4 A SQLite. Output: residual-screen table and PNG."""
+    """Input: Phase 1, 3, 4 and Phase 4 A SQLite. Output: residual-screen table and PNG."""
     events = load_event_series()
     rows = [summarize_event(storm_id, series)
             for storm_id, series in events.items()]
-    if sum(row["valid_minutes"] for row in rows) != 217_613:
+    if sum(row["valid_minutes"] for row in rows) != 214_912:
         raise ValueError("Residual screening lost valid minutes.")
     save_summary(rows)
     draw_panels(events, rows)

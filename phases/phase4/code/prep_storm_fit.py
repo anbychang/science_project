@@ -1,4 +1,4 @@
-"""Fit one shared gain and one multiplier per storm to Phase 1 observed and Phase 3 quiet density."""
+"""Fit one shared gain and one multiplier per storm to one-orbit means of observed and quiet density."""
 
 import argparse
 import math
@@ -6,6 +6,7 @@ import os
 import sqlite3
 import tempfile
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,9 @@ from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase1.code.minute_limits import LIMITS, check_minute_use
 from phases.phase3.code.calc_sme_filter_and_orbit_average import (
     SME_REFERENCE_NT, WARMUP_MINUTES, sme_response,
+)
+from phases.phase4.code.calc_orbit_average import (
+    MIN_PAIRED_COVERAGE, orbit_mean, orbit_support_ending_at,
 )
 
 
@@ -51,27 +55,75 @@ def minute_sme(db):
     return sme
 
 
-def collect_minutes(db, response_by_minute):
-    """Read every storm minute's SME response, observed and quiet density, and mark rows to fit."""
-    check_minute_use(("minute_time_us", "rho_l2_kg_m3"), START_US, STOP_US)
+@dataclass(frozen=True)
+class StormWindow:
+    """One storm's consecutive minutes, their orbit windows and minute densities."""
+
+    storm_id: str
+    time_us: np.ndarray
+    minute_index: np.ndarray
+    pair_count: np.ndarray
+    support: dict
+    rho_l2_kg_m3: np.ndarray
+    rho_msis_quiet_kg_m3: np.ndarray
+    rho_msis_kg_m3: np.ndarray
+
+    def orbit_mean(self, minute_values: np.ndarray) -> np.ndarray:
+        """Return the one-orbit mean that ends at each minute; NaN where the window is invalid."""
+        return orbit_mean(minute_values, self.pair_count, self.support)
+
+
+def read_storm_windows(db):
+    """Read each storm's minutes, unwrap the orbit angle and build its one-orbit windows."""
+    check_minute_use(("minute_time_us", "u_rad", "paired_sample_count", "rho_l2_kg_m3",
+                      "rho_msis_kg_m3"), START_US, STOP_US)
     rows = db.execute("""
-        SELECT q.storm_id,q.minute_time_us,p.rho_l2_kg_m3,q.rho_msis_quiet_kg_m3
+        SELECT q.storm_id,q.minute_time_us,p.u_rad,p.paired_sample_count,p.rho_l2_kg_m3,
+               q.rho_msis_quiet_kg_m3,p.rho_msis_kg_m3
         FROM p3.quiet_density q JOIN p1.swarm_a_minute_features p USING(minute_time_us)
         ORDER BY q.storm_id,q.minute_time_us
     """).fetchall()
-    if not rows or any(not START_US <= t < STOP_US or t % MINUTE_US for _, t, _, _ in rows):
+    if not rows or any(not START_US <= row[1] < STOP_US or row[1] % MINUTE_US for row in rows):
         raise ValueError("Phase 3 minute keys are empty or out of scope.")
-    storm_names, storm_index = np.unique([row[0] for row in rows], return_inverse=True)
-    if len(storm_names) != EVENT_COUNT:
+    grouped = {}
+    for row in rows:
+        grouped.setdefault(row[0], []).append(row[1:])
+    if len(grouped) != EVENT_COUNT:
         raise ValueError(f"Expected {EVENT_COUNT} Phase 3 storms.")
-    clock = (np.array([row[1] for row in rows], dtype=np.int64) - START_US) // MINUTE_US
-    observed, quiet = np.array([(row[2], row[3]) for row in rows], dtype=float).T
-    for values in (observed, quiet):
-        if np.any(~np.isnan(values) & (~np.isfinite(values) | (values <= 0))):
-            raise ValueError("Nonpositive or invalid Phase 3 density.")
-    response = response_by_minute[clock]
-    eligible = np.isfinite(response) & np.isfinite(observed) & np.isfinite(quiet)
-    return storm_names, storm_index, response, observed, quiet, eligible
+    windows = []
+    for storm_id, storm_rows in grouped.items():
+        values = np.array(storm_rows, dtype=float)
+        time_us = np.array([row[0] for row in storm_rows], dtype=np.int64)
+        if np.any(np.diff(time_us) != MINUTE_US):
+            raise ValueError(f"Storm minutes are not consecutive: {storm_id}")
+        densities = values[:, 3:6]
+        if np.any(~np.isnan(densities) & (~np.isfinite(densities) | (densities <= 0))):
+            raise ValueError(f"Nonpositive or invalid density: {storm_id}")
+        pair_count = values[:, 2].astype(np.int16)
+        windows.append(StormWindow(
+            storm_id=storm_id, time_us=time_us, minute_index=(time_us - START_US) // MINUTE_US,
+            pair_count=pair_count, support=orbit_support_ending_at(np.unwrap(values[:, 1]), pair_count),
+            rho_l2_kg_m3=densities[:, 0], rho_msis_quiet_kg_m3=densities[:, 1],
+            rho_msis_kg_m3=densities[:, 2],
+        ))
+    return windows
+
+
+def orbit_minutes(windows, response_by_minute):
+    """Return the orbit-mean SME response and densities on every minute with a valid window."""
+    names, index, time_us, response, observed, quiet, full_msis = [], [], [], [], [], [], []
+    for number, window in enumerate(windows):
+        means = [window.orbit_mean(values) for values in (
+            response_by_minute[window.minute_index], window.rho_l2_kg_m3,
+            window.rho_msis_quiet_kg_m3, window.rho_msis_kg_m3)]
+        valid = window.support["valid"] & np.all(np.isfinite(means), axis=0)
+        names.append(window.storm_id)
+        index.append(np.full(int(valid.sum()), number))
+        time_us.append(window.time_us[valid])
+        for target, mean in zip((response, observed, quiet, full_msis), means, strict=True):
+            target.append(mean[valid])
+    return (np.array(names), *(np.concatenate(part) for part in (
+        index, time_us, response, observed, quiet, full_msis)))
 
 
 def fit_shared_gain(response, storm_index, observed, quiet, storm_count):
@@ -121,7 +173,28 @@ def write_storm_fit(db, storm_names, eligible, fit):
         "event_equal_rmse_log_density": rmse,
         "sme_reference_nt": SME_REFERENCE_NT, "sme_warmup_minutes": WARMUP_MINUTES,
         "fit_minutes": int(eligible.sum()),
+        "orbit_window": "u in (u_end - 2*pi, u_end], labeled at the end minute; pair-weighted",
+        "orbit_min_paired_coverage": MIN_PAIRED_COVERAGE,
     }
+
+
+def write_storm_minutes(db, storm_names, indices, time_us, columns):
+    """Save the one-orbit means that the fit used, one row per storm minute."""
+    db.execute("""
+        CREATE TABLE storm_orbit_minute (
+            storm_id TEXT NOT NULL,
+            minute_time_us INTEGER NOT NULL,
+            h_orbit_nt REAL NOT NULL,
+            rho_l2_orbit_kg_m3 REAL NOT NULL CHECK(rho_l2_orbit_kg_m3 > 0),
+            rho_msis_quiet_orbit_kg_m3 REAL NOT NULL CHECK(rho_msis_quiet_orbit_kg_m3 > 0),
+            rho_msis_orbit_kg_m3 REAL NOT NULL CHECK(rho_msis_orbit_kg_m3 > 0),
+            PRIMARY KEY (storm_id, minute_time_us)
+        ) WITHOUT ROWID
+    """)
+    db.executemany("INSERT INTO storm_orbit_minute VALUES (?,?,?,?,?,?)", (
+        (str(storm_names[index]), int(time), *(float(value) for value in row))
+        for index, time, *row in zip(indices, time_us, *columns, strict=True)
+    ))
 
 
 def build(output, phase1=PHASE1, phase3=PHASE3):
@@ -145,10 +218,11 @@ def build(output, phase1=PHASE1, phase3=PHASE3):
                     or float(p3.get("sme_reference_nt", "nan")) != SME_REFERENCE_NT):
                 raise ValueError("Phase 3 and the Phase 1 minute source do not match.")
             response_by_minute = sme_response(minute_sme(db), TAU_HOURS)
-            storms, indices, response, observed, quiet, eligible = collect_minutes(db, response_by_minute)
-            fit = fit_shared_gain(response[eligible], indices[eligible],
-                                  observed[eligible], quiet[eligible], len(storms))
-            metadata = write_storm_fit(db, storms, eligible, fit)
+            storms, indices, time_us, response, observed, quiet, full_msis = orbit_minutes(
+                read_storm_windows(db), response_by_minute)
+            fit = fit_shared_gain(response, indices, observed, quiet, len(storms))
+            metadata = write_storm_fit(db, storms, np.ones(len(indices), dtype=bool), fit)
+            write_storm_minutes(db, storms, indices, time_us, (response, observed, quiet, full_msis))
             metadata.update({name + "_sha256": digest for name, digest in hashes.items()})
             db.executemany("INSERT INTO analysis_metadata VALUES (?,?)", (
                 (key, str(value)) for key, value in metadata.items()

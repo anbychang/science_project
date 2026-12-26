@@ -7,7 +7,7 @@ from pathlib import Path
 TRIAL4_ROOT = Path(__file__).resolve().parents[1]
 DATABASE = TRIAL4_ROOT / "data/sqlite/swarm_a_phase4_a_storm_tau.sqlite"
 EXPECTED_STORM_COUNT = 25
-EXPECTED_MINUTE_COUNT = 217_613
+EXPECTED_MINUTE_COUNT = 214_912
 
 
 def read_database() -> sqlite3.Connection:

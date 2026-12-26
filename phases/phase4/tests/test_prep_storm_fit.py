@@ -6,9 +6,9 @@ from contextlib import closing
 import numpy as np
 import pytest
 
+from phases.phase4.code.calc_orbit_average import orbit_mean, orbit_support_ending_at
 from phases.phase4.code.prep_storm_fit import (
-    MINUTE_US, START_US, TAU_HOURS, WARMUP_MINUTES, build, collect_minutes, fit_shared_gain,
-    sme_response, write_storm_fit,
+    TAU_HOURS, WARMUP_MINUTES, build, fit_shared_gain, sme_response, write_storm_fit,
 )
 
 
@@ -63,20 +63,23 @@ def test_output_keeps_one_row_per_storm():
     assert metadata["tau_hours"] == TAU_HOURS
 
 
-def test_fit_minutes_need_warmed_sme_and_both_densities():
-    with closing(sqlite3.connect(":memory:")) as db:
-        for alias in ("p1", "p3"):
-            db.execute(f"ATTACH DATABASE ':memory:' AS {alias}")
-        db.execute("CREATE TABLE p1.swarm_a_minute_features (minute_time_us INTEGER, rho_l2_kg_m3 REAL)")
-        db.execute("CREATE TABLE p3.quiet_density (storm_id TEXT, minute_time_us INTEGER, rho_msis_quiet_kg_m3 REAL)")
-        offsets = [WARMUP_MINUTES - 1, WARMUP_MINUTES, WARMUP_MINUTES + 1, WARMUP_MINUTES + 2]
-        observed = [1e-12, 1e-12, None, 1e-12]
-        quiet = [1e-12, 1e-12, 1e-12, None]
-        for offset, l2, q in zip(offsets, observed, quiet):
-            time_us = START_US + offset * MINUTE_US
-            db.execute("INSERT INTO p1.swarm_a_minute_features VALUES (?,?)", (time_us, l2))
-            for storm in (f"S{index:02d}" for index in range(25)):
-                db.execute("INSERT INTO p3.quiet_density VALUES (?,?,?)", (storm, time_us, q))
-        response = np.r_[np.full(WARMUP_MINUTES, np.nan), np.zeros(10)]
-        *_, eligible = collect_minutes(db, response)
-    assert eligible.reshape(25, 4).tolist() == [[False, True, False, False]] * 25
+def test_orbit_window_ends_at_each_minute_and_needs_a_full_orbit():
+    step = 2 * np.pi / 4
+    u_rad = np.arange(10) * step
+    pair_count = np.full(10, 2)
+    support = orbit_support_ending_at(u_rad, pair_count)
+
+    # One orbit is four minutes here: minute i averages minutes i-3..i, so it never uses later data.
+    assert support["valid"].tolist() == [False] * 4 + [True] * 6
+    assert support["left"][4] == 1 and support["right"][4] == 5
+    means = orbit_mean(np.arange(10.0), pair_count, support)
+    np.testing.assert_allclose(means[4:], np.arange(4, 10) - 1.5)
+
+
+def test_orbit_window_needs_80_percent_paired_coverage():
+    u_rad = np.arange(10) * (2 * np.pi / 4)
+    pair_count = np.array([2, 2, 2, 2, 2, 0, 0, 2, 2, 2])
+    support = orbit_support_ending_at(u_rad, pair_count)
+
+    # Paired samples out of 8 possible: minute 4 sees 8, minute 6 sees 4, minute 9 sees 6 (75%).
+    assert support["valid"][[4, 6, 9]].tolist() == [True, False, False]

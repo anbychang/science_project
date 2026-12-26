@@ -8,7 +8,7 @@ from pathlib import Path
 SOURCE = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite")
 ALGORITHM_VERSION = "phase4_b_tau_fixed_r"
 EXPECTED_EVENTS = 25
-EXPECTED_MINUTES = 217_613
+EXPECTED_MINUTES = 214_912
 
 
 def save_tau_fixed_r() -> None:

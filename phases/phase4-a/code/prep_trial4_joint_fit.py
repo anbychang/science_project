@@ -1,4 +1,4 @@
-"""Fit the four Phase 4 A models (A to D) to the minute density of the 25 storms."""
+"""Fit the four Phase 4 A models (A to D) to the Phase 4 one-orbit means of the 25 storms."""
 
 import math
 import os
@@ -22,7 +22,7 @@ from calc_trial4_joint_fit import (
     update_gain_at_fixed_r,
     update_offsets_and_gain,
 )
-from load_storm_minute_inputs import load_storm_minute_inputs, storm_response
+from load_storm_orbit_inputs import load_storm_orbit_inputs, storm_response
 
 
 FIT_OUTPUT = Path("phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite")
@@ -30,8 +30,8 @@ SHARED_TAU_MODELS = ("A_phase3_baseline", "B_free_r")
 
 
 def prepare_events() -> tuple[list, list[EventFitData]]:
-    """Input: Phase 1 and Phase 3 SQLite. Output: [storm minute data], [event data with 0.25-hour H grid]."""
-    sme, storms = load_storm_minute_inputs()
+    """Input: Phase 1, 3 and 4 SQLite. Output: [storm orbit data], [event data with 0.25-hour H grid]."""
+    sme, storms = load_storm_orbit_inputs()
     grid = tau_grid_hours()
     response_grids = [np.empty((len(grid), int(storm.valid.sum()))) for storm in storms]
     for tau_index, tau_hours in enumerate(grid):
@@ -214,7 +214,7 @@ def validate_fits(events: list[EventFitData], fits: dict[str, FitResult]) -> Non
 
 
 def main() -> None:
-    """Input: Phase 1 and Phase 3 SQLite. Output: Phase 4 A fit-parameter SQLite."""
+    """Input: Phase 1, 3 and 4 SQLite. Output: Phase 4 A fit-parameter SQLite."""
     _, events = prepare_events()
     fits = fit_models(events)
     validate_fits(events, fits)
@@ -229,7 +229,7 @@ def main() -> None:
 
 
 def model_a_curves() -> tuple[list, dict[str, dict]]:
-    """Input: Phase 1 and 3 SQLite and the fit SQLite. Output: storms, {storm_id: model A H and density}."""
+    """Input: Phase 1, 3 and 4 SQLite and the fit SQLite. Output: storms, {storm_id: model A H and density}."""
     uri = f"file:{FIT_OUTPUT.resolve().as_posix()}?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as database:
         gain, = database.execute(
@@ -239,11 +239,11 @@ def model_a_curves() -> tuple[list, dict[str, dict]]:
             "SELECT tau_hours FROM trial4_joint_fit_events WHERE model='A_phase3_baseline'")}
     if len(tau_hours) != 1:
         raise ValueError("Model A must use one shared tau.")
-    sme, storms = load_storm_minute_inputs()
+    sme, storms = load_storm_orbit_inputs()
     responses = storm_response(sme, storms, tau_hours.pop())
     return storms, {
-        storm.storm_id: {"h_nt": response,
-                         "rho_model_a_kg_m3": storm.rho_msis_quiet_kg_m3 * storm.r_quiet
+        storm.storm_id: {"h_orbit_nt": response,
+                         "rho_model_a_kg_m3": storm.rho_msis_quiet_orbit_kg_m3 * storm.r_quiet
                          * np.exp(gain * response)}
         for storm, response in zip(storms, responses, strict=True)
     }

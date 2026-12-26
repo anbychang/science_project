@@ -22,7 +22,7 @@ OVERVIEW_FIGURE = Path("phases/phase4-a/figures/trial4_joint_fit_tau15_25storm_o
 ALGORITHM_VERSION = "trial4_joint_fit_tau15_v1"
 MODEL_NAME = "D_free_r_tau"
 EXPECTED_STORM_COUNT = 25
-EXPECTED_MINUTE_COUNT = 217_613
+EXPECTED_MINUTE_COUNT = 214_912
 MICROSECONDS_PER_DAY = 86_400_000_000
 PLOT_STEP_MINUTES = 30
 
@@ -44,11 +44,11 @@ class PredictionSeries:
 
     storm_id: str
     time_us: np.ndarray
-    h_nt: np.ndarray
-    rho_l2_kg_m3: np.ndarray
-    rho_msis_quiet_kg_m3: np.ndarray
-    rho_msis_kg_m3: np.ndarray
-    rho_trial4_joint_kg_m3: np.ndarray
+    h_orbit_nt: np.ndarray
+    rho_l2_orbit_kg_m3: np.ndarray
+    rho_msis_quiet_orbit_kg_m3: np.ndarray
+    rho_msis_orbit_kg_m3: np.ndarray
+    rho_trial4_joint_orbit_kg_m3: np.ndarray
     residual_log_density: np.ndarray
     r_rq: float
     r_fit: float
@@ -137,30 +137,30 @@ def build_joint_output(parameters: FittedParameters) -> JointFitOutput:
     overview_rows = []
     for storm, event in zip(storms, events, strict=True):
         storm_id = event.storm_id
-        density = {"rho_l2_kg_m3": storm.rho_l2_kg_m3,
-                   "rho_msis_quiet_kg_m3": storm.rho_msis_quiet_kg_m3,
-                   "rho_msis_kg_m3": storm.rho_msis_kg_m3,
+        density = {"rho_l2_orbit_kg_m3": storm.rho_l2_orbit_kg_m3,
+                   "rho_msis_quiet_orbit_kg_m3": storm.rho_msis_quiet_orbit_kg_m3,
+                   "rho_msis_orbit_kg_m3": storm.rho_msis_orbit_kg_m3,
                    "time_us": storm.valid_time_us}
         r_fit = parameters.r_fit_by_storm[storm_id]
         tau_hours = parameters.tau_hours_by_storm[storm_id]
         response = event_response(event, tau_index(tau_hours))
-        prediction = density["rho_msis_quiet_kg_m3"] * r_fit * np.exp(
+        prediction = density["rho_msis_quiet_orbit_kg_m3"] * r_fit * np.exp(
             parameters.gain_per_nt * response
         )
-        residual = np.log(density["rho_l2_kg_m3"] / prediction)
+        residual = np.log(density["rho_l2_orbit_kg_m3"] / prediction)
         full_residual = np.log(
-            density["rho_l2_kg_m3"] / density["rho_msis_kg_m3"]
+            density["rho_l2_orbit_kg_m3"] / density["rho_msis_orbit_kg_m3"]
         )
         if not np.isfinite(prediction).all() or np.any(prediction <= 0):
             raise ValueError(f"Invalid Trial4 prediction: {storm_id}")
         series = PredictionSeries(
             storm_id=storm_id,
             time_us=density["time_us"],
-            h_nt=response,
-            rho_l2_kg_m3=density["rho_l2_kg_m3"],
-            rho_msis_quiet_kg_m3=density["rho_msis_quiet_kg_m3"],
-            rho_msis_kg_m3=density["rho_msis_kg_m3"],
-            rho_trial4_joint_kg_m3=prediction,
+            h_orbit_nt=response,
+            rho_l2_orbit_kg_m3=density["rho_l2_orbit_kg_m3"],
+            rho_msis_quiet_orbit_kg_m3=density["rho_msis_quiet_orbit_kg_m3"],
+            rho_msis_orbit_kg_m3=density["rho_msis_orbit_kg_m3"],
+            rho_trial4_joint_orbit_kg_m3=prediction,
             residual_log_density=residual,
             r_rq=event.r_rq,
             r_fit=r_fit,
@@ -210,11 +210,11 @@ def create_output_schema(database: sqlite3.Connection) -> None:
         CREATE TABLE trial4_joint_fit_minute (
             storm_id TEXT NOT NULL,
             time_us INTEGER NOT NULL,
-            h_nt REAL NOT NULL,
-            rho_l2_kg_m3 REAL NOT NULL,
-            rho_msis_quiet_kg_m3 REAL NOT NULL,
-            rho_msis_kg_m3 REAL NOT NULL,
-            rho_trial4_joint_kg_m3 REAL NOT NULL,
+            h_orbit_nt REAL NOT NULL,
+            rho_l2_orbit_kg_m3 REAL NOT NULL,
+            rho_msis_quiet_orbit_kg_m3 REAL NOT NULL,
+            rho_msis_orbit_kg_m3 REAL NOT NULL,
+            rho_trial4_joint_orbit_kg_m3 REAL NOT NULL,
             residual_log_density REAL NOT NULL,
             r_fit REAL NOT NULL,
             tau_hours REAL NOT NULL,
@@ -253,18 +253,18 @@ def save_sqlite(result: JointFitOutput) -> None:
             metadata_rows = (
                 ("gain_per_nt", str(result.gain_per_nt)),
                 ("tau_grid_hours", "0.0..15.0 step 0.25"),
-                ("evaluation", "retrospective; event-equal loss; minute data, no orbit average"),
-                ("source", "Phase 1 minute SQLite and Phase 3 quiet-baseline SQLite"),
+                ("evaluation", "retrospective; event-equal loss; Phase 4 one-orbit means ending at each minute"),
+                ("source", "Phase 1 minute, Phase 3 quiet-baseline and Phase 4 one-orbit SQLite"),
             )
             database.executemany(
                 "INSERT INTO trial4_joint_fit_metadata VALUES (?,?)", metadata_rows
             )
             for series in result.series:
                 values = zip(
-                    series.time_us, series.h_nt, series.rho_l2_kg_m3,
-                    series.rho_msis_quiet_kg_m3,
-                    series.rho_msis_kg_m3,
-                    series.rho_trial4_joint_kg_m3,
+                    series.time_us, series.h_orbit_nt, series.rho_l2_orbit_kg_m3,
+                    series.rho_msis_quiet_orbit_kg_m3,
+                    series.rho_msis_orbit_kg_m3,
+                    series.rho_trial4_joint_orbit_kg_m3,
                     series.residual_log_density, strict=True
                 )
                 database.executemany(
@@ -328,9 +328,9 @@ def draw_examples(result: JointFitOutput) -> None:
         series = series_by_storm[storm_id]
         selected = slice(None, None, PLOT_STEP_MINUTES)
         for values, label, color in (
-            (series.rho_l2_kg_m3, "Swarm L2", "#111827"),
-            (series.rho_msis_kg_m3, "M0 raw", "#64748b"),
-            (series.rho_trial4_joint_kg_m3, "Trial4 joint fit", "#2563eb"),
+            (series.rho_l2_orbit_kg_m3, "Swarm L2", "#111827"),
+            (series.rho_msis_orbit_kg_m3, "M0 raw", "#64748b"),
+            (series.rho_trial4_joint_orbit_kg_m3, "Trial4 joint fit", "#2563eb"),
         ):
             axis.plot(
                 (series.time_us[selected] - series.time_us[0]) / MICROSECONDS_PER_DAY,
@@ -358,9 +358,9 @@ def draw_overview(result: JointFitOutput) -> None:
         selected = slice(None, None, PLOT_STEP_MINUTES)
         days_from_t0 = (series.time_us - overview.t0_time_us) / MICROSECONDS_PER_DAY
         for values, label, color in (
-            (series.rho_l2_kg_m3, "Swarm L2", "#111827"),
-            (series.rho_msis_kg_m3, "M0 raw", "#64748b"),
-            (series.rho_trial4_joint_kg_m3, "Trial4 joint", "#2563eb"),
+            (series.rho_l2_orbit_kg_m3, "Swarm L2", "#111827"),
+            (series.rho_msis_orbit_kg_m3, "M0 raw", "#64748b"),
+            (series.rho_trial4_joint_orbit_kg_m3, "Trial4 joint", "#2563eb"),
         ):
             axis.plot(days_from_t0[selected], values[selected] * 1e12,
                       linewidth=0.9, color=color, label=label)
@@ -398,7 +398,7 @@ def ensure_outputs_are_new() -> None:
 
 
 def main() -> None:
-    """Input: Phase 1 and Phase 3 SQLite and fit SQLite. Output: prediction SQLite and PNGs."""
+    """Input: Phase 1, 3 and 4 SQLite and fit SQLite. Output: prediction SQLite and PNGs."""
     ensure_outputs_are_new()
     result = build_joint_output(load_fitted_parameters())
     save_sqlite(result)

@@ -6,15 +6,15 @@ from pathlib import Path
 import numpy as np
 
 from calc_phase4_v2_fit import fit_shared_tau
-from load_phase4_v2_inputs import load_storm_minute_inputs, storm_response
+from load_phase4_v2_inputs import load_storm_orbit_inputs, storm_response
 
 
 OUTPUT = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_tau_grid.sqlite")
 
 
 def fit_shared_tau_grid() -> list[tuple[float, float, float]]:
-    """Input: Phase 1 and 3 SQLite. Output: [(tau h, G 1/nT, log RMSE), ...]."""
-    sme, storms = load_storm_minute_inputs()
+    """Input: Phase 1, 3 and 4 SQLite. Output: [(tau h, G 1/nT, log RMSE), ...]."""
+    sme, storms = load_storm_orbit_inputs()
     results = []
     for tau_hours in np.arange(61) / 4:
         _, gain, rmse = fit_shared_tau(storms, storm_response(sme, storms, float(tau_hours)))
@@ -23,7 +23,7 @@ def fit_shared_tau_grid() -> list[tuple[float, float, float]]:
 
 
 def main() -> None:
-    """Input: Phase 1 and 3 SQLite. Output: replaced SQLite grid and best fit."""
+    """Input: Phase 1, 3 and 4 SQLite. Output: replaced SQLite grid and best fit."""
     results = fit_shared_tau_grid()
     OUTPUT.unlink(missing_ok=True)
     best = min(results, key=lambda result: result[2])

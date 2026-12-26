@@ -1,18 +1,30 @@
 # Phase 4 SQLite 交接規格
 
-狀態：[done]。本頁定義擬合結果檔的每個欄位，以及 Phase 4 公式的每個變數。要讀這個檔或重算密度時，看這頁。
+狀態：[done]。本頁定義擬合結果檔的每個欄位、Phase 4 公式的每個變數，以及全專案唯一的一圈平均規則。要讀這個檔或重算密度時，看這頁。
 
 檔案為 `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite`。
 
 ## 公式
 
-擬合密度等於平靜密度，乘上該場的倍率，再乘上地磁活動造成的增加：
+擬合密度等於平靜密度，乘上該場的倍率，再乘上地磁活動造成的增加。三個量都先取一圈平均（見下一節）：
 
 ```text
-rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
+rho_fit[k,t] = rho_quiet_orbit[k,t] * R_fit[k] * exp(G_fit * H_orbit[t])
 ```
 
 `k` 是磁暴場次，`t` 是分鐘。`exp` 是自然指數。
+
+## 一圈平均（固定規則）
+
+Phase 4 以後只用這一種一圈平均。Phase 4 算一次，存進 `storm_orbit_minute`；4 A、4 B、Phase 5 與 Phase 6 直接讀這張表，不另外計算，也不改用其他窗口。
+
+- 窗口：只用這一分鐘**以前**的一整圈。`u` 是 Phase 1 的軌道角 `u_rad`，展開成連續遞增後，窗口是 `u` 落在 `(u[t] - 2*pi, u[t]]` 的分鐘，包含分鐘 `t` 本身。
+- 標籤：平均值標在窗口的結束分鐘 `t`。不使用前後各半圈的置中窗口，所以平均不用到 `t` 之後的資料。
+- 加權：每分鐘用 Phase 1 的 `paired_sample_count`（0、1 或 2 筆 30 秒樣本）加權。
+- 有效條件：窗口的開頭不早於該場第一分鐘（完整一圈）；窗口內實際樣本數至少是最多可能樣本數的 80%；三個平均值（`H`、觀測密度、平靜密度）都存在。
+- 代價：每場前約一圈（約 94 分鐘）沒有平均值。
+
+程式是 [calc_orbit_average.py](../code/calc_orbit_average.py)。
 
 ## 變數
 
@@ -20,13 +32,14 @@ rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
 
 | 名稱 | 意思 | 怎麼得到 | 單位 | 存在哪裡 |
 | --- | --- | --- | --- | --- |
-| `rho_fit[k,t]` | 擬合密度：模型算出的磁暴期間密度 | 上面的公式 | kg/m^3 | 不保存，需要時重算 |
-| `rho_quiet[k,t]` | 平靜密度：地磁平靜時的模型密度 | Phase 3 用 MSIS 算出 | kg/m^3 | Phase 3 `quiet_density.rho_msis_quiet_kg_m3` |
-| `rho_l2[t]` | 觀測密度，也就是擬合的目標 | Phase 1 的衛星觀測分鐘平均 | kg/m^3 | Phase 1 `swarm_a_minute_features.rho_l2_kg_m3` |
-| `R_fit[k]` | 該場的密度倍率。`H_shared = 0` 時，擬合密度是平靜密度的幾倍 | 擬合，每場一個，必須大於 0 | 無 | `storm_fit.density_multiplier` |
-| `G_fit` | 增益：`H_shared` 每增加 1 nT，密度的自然對數增加多少 | 擬合，25 場共用一個，必須大於 0 | 1/nT | `analysis_metadata` 的 `gain_per_nt` |
+| `rho_fit[k,t]` | 擬合密度：模型算出的磁暴期間一圈平均密度 | 上面的公式 | kg/m^3 | 不保存，需要時重算 |
+| `rho_quiet_orbit[k,t]` | 平靜密度的一圈平均 | Phase 3 `quiet_density.rho_msis_quiet_kg_m3` 取一圈平均 | kg/m^3 | `storm_orbit_minute.rho_msis_quiet_orbit_kg_m3` |
+| `rho_l2_orbit[t]` | 觀測密度的一圈平均，也就是擬合的目標 | Phase 1 `swarm_a_minute_features.rho_l2_kg_m3` 取一圈平均 | kg/m^3 | `storm_orbit_minute.rho_l2_orbit_kg_m3` |
+| `R_fit[k]` | 該場的密度倍率。`H_orbit = 0` 時，擬合密度是平靜密度的幾倍 | 擬合，每場一個，必須大於 0 | 無 | `storm_fit.density_multiplier` |
+| `G_fit` | 增益：`H_orbit` 每增加 1 nT，密度的自然對數增加多少 | 擬合，25 場共用一個，必須大於 0 | 1/nT | `analysis_metadata` 的 `gain_per_nt` |
 | `tau_shared` | 響應時間：先前的地磁活動影響多久才消退 | 固定值 4.75，25 場共用，不在這裡擬合 | 小時 | `analysis_metadata` 的 `tau_hours` |
-| `H_shared[t]` | SME 響應：把先前的地磁活動也算進去後，比 65 nT 高多少 | Phase 1 的 `sme_nt` 做記憶時間 `tau_shared` 的記憶平均，再扣 65 nT | nT | 不保存，需要時重算 |
+| `H_shared[t]` | 每分鐘的 SME 響應：把先前的地磁活動也算進去後，比 65 nT 高多少 | Phase 1 的 `sme_nt` 做記憶時間 `tau_shared` 的記憶平均，再扣 65 nT | nT | 不保存，需要時重算 |
+| `H_orbit[t]` | `H_shared` 的一圈平均，擬合用這個 | `H_shared` 取一圈平均 | nT | `storm_orbit_minute.h_orbit_nt` |
 
 ### SME 響應怎麼算
 
@@ -43,14 +56,14 @@ H_shared[t]  = F[t] - 65
 
 ### 怎麼看數字
 
-`G_fit` 是 0.000736704 /nT。`H_shared` 為 500 nT 時，`exp(0.000736704 * 500)` 約為 1.45，表示擬合密度比 `H_shared = 0` 時高約 45%。
+`G_fit` 是 0.000689835 /nT。`H_orbit` 為 500 nT 時，`exp(0.000689835 * 500)` 約為 1.41，表示擬合密度比 `H_orbit = 0` 時高約 41%。
 
 ### 容易誤解的地方
 
 - `R_fit` 不是磁暴造成的增加倍數。磁暴的部分在 `exp(G_fit * H_shared)`。
 - `R_fit` 也不是 Phase 3 的 `R_quiet`（欄名 `quiet_density_multiplier`）。`R_quiet` 只看磁暴前的平靜期；`R_fit` 用整個磁暴窗口擬合。
 - `tau_shared` 是這批資料選出的設定值，不是量到的物理時間。
-- `H_shared` 可以小於 0，表示地磁活動比 65 nT 更平靜。
+- `H_shared` 和 `H_orbit` 可以小於 0，表示地磁活動比 65 nT 更平靜。
 
 ## storm_fit
 
@@ -59,14 +72,27 @@ H_shared[t]  = F[t] - 65
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |
 | `storm_id` | TEXT | 磁暴場次，沿用 [Phase 2](../../phase2/docs/sqlite_handoff.md) |
-| `density_multiplier` | REAL | `R_fit`。現有範圍 0.614 至 1.437 |
+| `density_multiplier` | REAL | `R_fit`。現有範圍 0.627 至 1.449 |
 | `fit_minute_count` | INTEGER | 該場參與擬合的分鐘數 |
 | `rmse_log_density` | REAL | 該場誤差，無單位，算法見下方 |
+
+## storm_orbit_minute
+
+一場的一個有效分鐘一列，共 214912 列。鍵是 `(storm_id, minute_time_us)`。`minute_time_us` 是窗口結束分鐘的 Phase 1 `minute_time_us`。
+
+| 欄位 | 型別 | 定義 |
+| --- | --- | --- |
+| `storm_id` | TEXT | 磁暴場次 |
+| `minute_time_us` | INTEGER | 窗口的結束分鐘，UTC 微秒 |
+| `h_orbit_nt` | REAL | `H_orbit`，`tau_shared` 為 4.75 h，nT |
+| `rho_l2_orbit_kg_m3` | REAL | `rho_l2_orbit`，kg/m^3 |
+| `rho_msis_quiet_orbit_kg_m3` | REAL | `rho_quiet_orbit`，kg/m^3 |
+| `rho_msis_orbit_kg_m3` | REAL | Phase 1 完整 MSIS 密度 `rho_msis_kg_m3` 的一圈平均，供比較，kg/m^3 |
 
 ## 誤差怎麼算
 
 ```text
-residual[k,t]      = ln(rho_l2[t] / rho_fit[k,t])
+residual[k,t]      = ln(rho_l2_orbit[t] / rho_fit[k,t])
 rmse_log_density   = sqrt(該場所有擬合分鐘 residual^2 的平均)
 整體誤差           = sqrt(25 場 rmse_log_density^2 的平均)
 ```
@@ -75,17 +101,19 @@ rmse_log_density   = sqrt(該場所有擬合分鐘 residual^2 的平均)
 
 ## analysis_metadata
 
-`name`、`value` 兩欄，共 9 列。`value` 都是文字，使用前要轉成數值。
+`name`、`value` 兩欄，共 11 列。`value` 都是文字，使用前要轉成數值。
 
 | `name` | 定義 | 值 |
 | --- | --- | --- |
 | `method_version` | 方法名稱 | `phase4_storm_fit_3y` |
 | `tau_hours` | `tau_shared`，小時 | 4.75 |
-| `gain_per_nt` | `G_fit`，1/nT | 0.0007367044338404676 |
-| `event_equal_rmse_log_density` | 整體誤差，無單位 | 0.18189516939643158 |
+| `gain_per_nt` | `G_fit`，1/nT | 0.000689834546612883 |
+| `event_equal_rmse_log_density` | 整體誤差，無單位 | 0.1130435560756596 |
 | `sme_reference_nt` | SME 平靜參考值，nT | 65.0 |
 | `sme_warmup_minutes` | 每段 SME 開頭不使用的分鐘數 | 4320 |
-| `fit_minutes` | 25 場參與擬合的總分鐘數 | 217613 |
+| `fit_minutes` | 25 場參與擬合的總分鐘數，也就是 `storm_orbit_minute` 的列數 | 214912 |
+| `orbit_window` | 一圈平均的窗口規則 | 以結束分鐘標記的以前一圈，配對樣本數加權 |
+| `orbit_min_paired_coverage` | 窗口內樣本數下限的比例 | 0.8 |
 | `phase1_sha256`, `phase3_sha256` | 兩個輸入檔的指紋 | 見檔案 |
 
 參數的選擇理由見[執行規格](plans/phase_4_execution_plan.md#參數與理由)，實際範例見[資料血緣](lineage/storm_fit.md)。

@@ -11,58 +11,63 @@ Phase 4 回答一個問題：地磁活動增強時，大氣密度會增加多少
 ```text
 Phase 1 的 SME 與觀測密度 + Phase 3 的平靜密度
   -> 把 SME 換成帶有先前影響的 SME 響應
+  -> 三個量都取「這一分鐘以前的一整圈」平均
   -> 擬合 25 場共用的增益，以及每場各自的密度倍率
-  -> storm_fit：25 場的倍率與誤差
+  -> storm_fit：25 場的倍率與誤差；storm_orbit_minute：擬合用的一圈平均
 ```
 
 ## 正式交付
 
-唯一正式檔為 [swarm_a_phase4_storm_fit_2023_2026.sqlite](data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite)。格式與 Phase 2 相同：一張逐場表，加一張 metadata。
+唯一正式檔為 [swarm_a_phase4_storm_fit_2023_2026.sqlite](data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite)。一張逐場表、一張一圈平均表，加一張 metadata。
 
 | 表 | 用途 | 列數 |
 | --- | --- | ---: |
 | `storm_fit` | 每場的密度倍率、擬合分鐘數及對數密度 RMSE，以 `storm_id` 識別 | 25 |
-| `analysis_metadata` | 方法、共用參數、總誤差、來源指紋 | 9 |
+| `storm_orbit_minute` | 擬合用的一圈平均：SME 響應、觀測密度、平靜密度、完整 MSIS 密度，以 `{storm_id, minute_time_us}` 識別 | 214,912 |
+| `analysis_metadata` | 方法、共用參數、一圈窗口、總誤差、來源指紋 | 11 |
 
-Phase 4 不存分鐘表。需要擬合密度時，用下面的公式重算。
+**一圈平均只在這裡做一次。** 窗口是「這一分鐘以前的一整圈」，標在窗口的結束分鐘，不用前後各半圈，所以不用到之後的資料。4 A、4 B、Phase 5、Phase 6 都直接讀 `storm_orbit_minute`，不另外計算。規則見[交接規格](docs/sqlite_handoff.md#一圈平均固定規則)。
+
+用一圈平均的理由：軌道衰減是一圈一圈累積的阻力，Phase 6 需要的是一整圈的平均密度；模型也不描述圈內白天與夜晚、高緯與低緯的起伏。
 
 ## 模型與變數
 
 ```text
-rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
-擬合密度     = 平靜密度       * 該場倍率 * 地磁活動造成的增加
+rho_fit[k,t] = rho_quiet_orbit[k,t] * R_fit[k] * exp(G_fit * H_orbit[t])
+擬合密度     = 平靜密度的一圈平均   * 該場倍率 * 地磁活動造成的增加
 ```
 
-`k` 是磁暴場次，`t` 是分鐘。
+`k` 是磁暴場次，`t` 是一圈窗口的結束分鐘。
 
 | 名稱 | 一句話的意思 | 值 |
 | --- | --- | --- |
-| `R_fit[k]` | 該場的基準密度是平靜密度的幾倍 | 每場擬合一個，0.614 至 1.437 |
-| `G_fit` | SME 響應 `H_shared` 每增加 1 nT，密度的自然對數增加多少 | 25 場共用，0.000736704 /nT |
+| `R_fit[k]` | 該場的基準密度是平靜密度的幾倍 | 每場擬合一個，0.627 至 1.449 |
+| `G_fit` | SME 響應 `H_orbit` 每增加 1 nT，密度的自然對數增加多少 | 25 場共用，0.000689835 /nT |
 | `tau_shared` | 先前的地磁活動影響多久才消退 | 25 場共用，固定 4.75 小時 |
 | `H_shared[t]` | 把先前的影響也算進去後，SME 比 65 nT 高多少 | 每分鐘重算，不保存 |
+| `H_orbit[t]` | `H_shared` 的一圈平均，擬合用這個 | 存在 `storm_orbit_minute.h_orbit_nt` |
 
 每個變數的完整定義、單位、欄位與算法見 [SQLite 交接規格](docs/sqlite_handoff.md#變數)。
 
-`tau_shared` 不在這裡擬合，是 Anby 決定的固定值。[Phase 4 B](../phase4-b/README.md) 用同樣的分鐘資料、每 0.25 小時的格點，選出 5.00 小時，RMSE 只比 4.75 小時低 0.011%。擬合時每場的權重相同。
+`tau_shared` 不在這裡擬合，是 Anby 決定的固定值。[Phase 4 B](../phase4-b/README.md) 讀同樣的一圈平均、每 0.25 小時的格點檢查敏感度：最低點就是 4.75 小時。擬合時每場的權重相同。
 
 ## 結果與驗證
 
-- 擬合用了 217,613 個有觀測的分鐘。另有 299 分鐘沒有觀測，只能算出擬合密度，不參與擬合。兩者合計 217,912 分鐘。
-- 25 場的整體誤差為 0.181895。它是自然對數密度的 RMSE，每場權重相同。
+- 磁暴窗口共 217,912 分鐘，其中 214,912 分鐘有一圈平均並參與擬合。沒有的 3,000 分鐘中，2,358 分鐘是每場第一圈（每場 93 至 95 分鐘），642 分鐘是窗口內樣本不足 80%（來自 299 分鐘沒有觀測）。
+- 25 場的整體誤差為 0.113044。它是自然對數密度的 RMSE，每場權重相同。
 - 建置時會確認場次與 Phase 3 相同、SQLite 完整，以及輸入沒有改變。
 
 ## 使用前要知道
 
 - **這不是預報能力。** 擬合和計算誤差用同一批資料。
-- **模型在磁暴最強時偏低。** `t0` 後 12 小時內，平均低估約 8%。[詳細](reports/phase4_audit.md#1-殘差有固定的時間形狀)
+- **模型在磁暴最強時偏低。** `t0` 後 12 小時內，一圈平均密度平均低估約 8%。[詳細](reports/phase4_audit.md#1-殘差有固定的時間形狀)
 - **`R_fit` 混合了多種來源。** 不能把它當成 MSIS 的偏差。[詳細](reports/phase4_audit.md#3-r-混合了多種來源)
 - **`R_fit` 不等於 Phase 3 的 `R_quiet`。** Phase 3 的欄名是 `quiet_density_multiplier`，本檔是 `density_multiplier`。
 - **目前沒有下游讀這個正式檔。** Phase 5 與 Phase 6 仍用下方的保存研究。[詳細](reports/phase4_audit.md#下游與保存研究)
 
 ## 重跑
 
-從專案根目錄執行。新檔驗證通過後，直接取代同名的舊檔；輸出不可指到 Phase 1 或 Phase 3 的輸入檔。
+從專案根目錄執行。新檔驗證通過後，直接取代同名的舊檔；輸出不可指到 Phase 1 或 Phase 3 的輸入檔。重建本 Phase 後，4 A、4 B 也要重建。
 
 ```powershell
 .\.orekitvenv\Scripts\python.exe -B -m phases.phase4.code.prep_storm_fit
@@ -72,8 +77,8 @@ rho_fit[k,t] = rho_quiet[k,t] * R_fit[k] * exp(G_fit * H_shared[t])
 
 既有 Phase 5／6 沿用各自的研究來源。兩個保存研究各有自己的資料夾，不由本 Phase 重建：
 
-- [Phase 4 A](../phase4-a/README.md)：每場各自擬合倍率與響應時間。
-- [Phase 4 B](../phase4-b/README.md)：在格點上選 25 場共用的響應時間。在 4.75 小時下，它的 R 和 G 與本 Phase 完全相同。
+- [Phase 4 A](../phase4-a/README.md)：讀本 Phase 的一圈平均，每場各自擬合倍率與響應時間。
+- [Phase 4 B](../phase4-b/README.md)：讀本 Phase 的一圈平均，同樣固定 4.75 小時，R 和 G 與本 Phase 完全相同；另外檢查 tau 的敏感度。
 
 報告索引見[保存報告索引](../../docs/reports.md#phase-4-保存研究)。
 
