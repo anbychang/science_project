@@ -22,6 +22,8 @@ Phase 0–3 的正式鏈已完成唯讀查核，見[整理與複查紀錄](../re
 - **下游先檢查欄位。** 讀分鐘表前呼叫 `minute_limits.check_minute_use`；Phase 2–4 已使用。
 - **Phase 5、Phase 6 還沒跟著新的 Phase 4 重建。** 保存的結果來自舊的 4 A、4 B，部分程式的表名與欄名也已過時。見 [Phase 4 審查](../phases/phase4/reports/phase4_audit.md#下游與保存研究)。
 
+- **Phase 5 要整個重做，舊版暫時全部保留。** 這是「只保留一個版本」的例外，Anby 在 2026-12-26 決定。舊的 `phase5/`、`phase5-v2/` 與 `phase5-trial/` 都先不刪，因為最後可能選用其中的做法。新版 Phase 5 定案後，再一次刪除不用的舊版。
+
 ## 未處理
 
 未解決的問題與解除條件都在 [ISSUE](../ISSUE.md)。

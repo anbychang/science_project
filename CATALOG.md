@@ -18,7 +18,7 @@
 | Phase 4 三年磁暴密度擬合 | `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite` | [Phase 4](phases/phase4/README.md) |
 | Phase 4 A、4 B 保存研究 | `phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite`、`phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite`、`swarm_a_phase4_b_tau_grid.sqlite` | [Phase 4 A](phases/phase4-a/README.md)、[Phase 4 B](phases/phase4-b/README.md) |
 | 舊 Phase 5 Trial9 輸出與模型 | `phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`、`phases/phase5/data/models/` | [Phase 5](phases/phase5/README.md) |
-| Phase 5 各 Trial | `phases/phase5-trial*/data/sqlite/` | [Trial 索引](docs/trial_index.md) |
+| Phase 5 各 Trial | `phases/phase5-trial/*/data/sqlite/` | [Trial 索引](docs/trial_index.md) |
 | Phase 5 V2 Ridge 模型與密度 | `phases/phase5-v2/data/sqlite/storm_r_ridge_v21.sqlite`、`storm_r_ridge_density_v1.sqlite` | [Phase 5 V2](phases/phase5-v2/README.md) |
 | Phase 6 正式輸出 | `phases/phase6/data/sqlite/`；主計分為 `swarm_a_phase6_4_orbit_scores_v1.sqlite` | [Phase 6](phases/phase6/README.md) |
 | 臨時工作檔 | `tmp/` | 非正式交付 |

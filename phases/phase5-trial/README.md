@@ -1,6 +1,6 @@
 # Phase 5 Trial
 
-Phase 5 的 13 個試驗集中在這裡。每個試驗保留自己的程式、資料、報告與測試。Phase 5 的判定見 [Phase 5](../phase5/README.md)。
+Phase 5 的 16 個試驗集中在這裡。每個試驗保留自己的程式、資料、報告與測試。Phase 5 的判定見 [Phase 5](../phase5/README.md)。
 
 各試驗的狀態、方法與分數只在 [Trial 索引](../../docs/trial_index.md#phase5-殘差模型試驗)保存，本頁不重複。
 
@@ -19,5 +19,8 @@ Phase 5 的 13 個試驗集中在這裡。每個試驗保留自己的程式、�
 | [Trial 11](trial11/) | [報告](trial11/reports/trial11_temporal_shape_gpr_report.md) |
 | [Trial 12](trial12/) | [報告](trial12/reports/trial12_peak_context_gpr_report.md) |
 | [Trial 13](trial13/) | [報告](trial13/reports/trial13_m1_gpr_final_audit.md) |
+| [Trial 14](trial14/) | [報告](trial14/reports/trial14_r_estimate_report.md) |
+| [Trial 15](trial15/) | [報告](trial15/reports/trial15_r_estimate_report.md) |
+| [Trial 16](trial16/) | [報告](trial16/reports/trial16_r_estimate_report.md) |
 
 目錄沿用既有編號。從專案根目錄執行；部分試驗需要當時的 SQLite 才能重跑。
