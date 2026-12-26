@@ -30,7 +30,7 @@
 
 ## Phase5 殘差模型試驗
 
-17 個試驗的資料夾都在 [Phase 5 Trial](../phases/phase5-trial/README.md)。
+19 個試驗的資料夾都在 [Phase 5 Trial](../phases/phase5-trial/README.md)。
 
 共同規則：Trial2--Trial5 對固定的 Phase 4 A 模型 D 做 20-train/5-test storm-group 評估，基線對數 RMSE 為 0.11005。Trial1 是同資料描述，不能與後四者並列為驗證成績。下表的 M1 是舊名，指 Phase 4 A 報告的模型 A；其他舊名見 [GLOSSARY](../GLOSSARY.md#舊報告的符號)。
 
@@ -53,6 +53,8 @@
 | 15 | [done: negative] | Trial 14 加季節 `sin`，7 個特徵 | 仍都選 M0；0.205127 | [Trial15 報告](../phases/phase5-trial/trial15/reports/trial15_r_estimate_report.md) |
 | 16 | [done: negative] | Trial 14 每折用 19 組重擬合 `G_fit` | 仍都選 M0；0.204860；固定 `G_fit` 的影響可忽略 | [Trial16 報告](../phases/phase5-trial/trial16/reports/trial16_r_estimate_report.md) |
 | 17 | [done: negative] | 檢驗「弱磁暴把 G 的偏差擠進 R」；特徵 `H` 平均與 `H` 變異；挑選改為逐組相減的 `ln R` 誤差 | G 偏差吸收量 RMS 0.058，與強度無關；外層 0.210443，比平靜期 R 差 | [Trial17 報告](../phases/phase5-trial/trial17/reports/trial17_gain_leverage_report.md) |
+| 18 | [done: negative] | 我們的模型與完整 MSIS 在對數密度上加權，權重固定或隨 `h` 改變 | 外層 0.205838，未打敗我們的模型 0.205127；權重與 `h` 無關 | [Trial18 報告](../phases/phase5-trial/trial18/reports/trial18_msis_blend_report.md) |
+| 19 | [done: negative] | 在新框架重做 Phase 5 V2 的 Ridge 三特徵 | 外層 0.217877，比 M0 差；V2 固定 Ridge 0.180893 但特徵看過資料、各組不穩 | [Trial19 報告](../phases/phase5-trial/trial19/reports/trial19_ridge_report.md) |
 
 十三個 Trial 的共同解讀見[Phase 5 整合報告](../phases/phase5/reports/phase_5_trial1_13_report.md)。[最終報告](../phases/phase5/reports/phase_5_report.md)記錄整場沒有目標 L2 時不採用已測 GPR 的決定；重算與歷史入口見[Phase 5 README](../phases/phase5/README.md)。這批測試沒有完成端到端無 L2 密度預報驗證。Trial1--Trial5 的特徵與消融見[特徵貢獻整理](../phases/phase5-trial/trial2/reports/phase_5_feature_contribution_summary.md)及[單一特徵 GPR 消融](../phases/phase5-trial/trial2/reports/phase_5_feature_ablation_report.md)。
 
