@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 
 PHASES_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PHASES_ROOT / "phase5-trial3/code"))
-sys.path.insert(0, str(PHASES_ROOT / "phase5-trial5/code"))
+sys.path.insert(0, str(PHASES_ROOT / "phase5-trial/trial3/code"))
+sys.path.insert(0, str(PHASES_ROOT / "phase5-trial/trial5/code"))
 
 from phases.phase5.code.calc_phase5_trial4_gpr import FEATURE_NAMES, GprSettings, fit_gpr, score
 from phases.phase5.code.calc_phase5_feature_ablation import (

@@ -19,7 +19,7 @@
 | 整場沒有 Swarm-A L2 | 不套用 Trial9；不採用 Trial10--Trial12 的 GPR 修正。現有 Phase 3 M1 和 Phase 4 D-model 的事件參數都曾使用同場 L2，不能直接改名為無 L2 基線。 |
 | 已有上一圈 Swarm-A L2 | Trial9 曾在這個條件下得到 0.03926 的留場對數 RMSE，低於直接沿用上一圈的 0.04211；它是歷史的條件性方法，不是本終版。 |
 
-完整分數與同圈核對見[最終報告](reports/phase_5_report.md)及[Trial13 報告](../phase5-trial13/reports/trial13_m1_gpr_final_audit.md)。重現用 SQLite 與程式依報告，不在首頁另存分數表。
+完整分數與同圈核對見[最終報告](reports/phase_5_report.md)及[Trial13 報告](../phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)。重現用 SQLite 與程式依報告，不在首頁另存分數表。
 
 ## 歷史 Trial9 輸出
 

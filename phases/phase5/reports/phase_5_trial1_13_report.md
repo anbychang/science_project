@@ -50,7 +50,7 @@ $e(t)>0$ 代表 L2 比 Trial4 高；$e(t)<0$ 代表 L2 比 Trial4 低。這只�
 
 我們給 GPR 五種資訊：`{H_tau_k, H_24h, SME, SYM-H, altitude}`。前兩項都和 SME 有關：`H_tau_k` 使用 Trial4 已選好的反應時間，`H_24h` 則固定用 24 小時。SME、SYM-H 描述磁活動；`altitude` 是衛星高度。這些資訊都對應同一圈的密度資料，不把不同時間的值硬湊在一起。高度來自 DNSAPOD 的實際軌道樣本；先算每分鐘平均，再配合該圈有效樣本數算出這一圈的代表高度。它不是拿軌道半長軸來代替高度。
 
-GPR 看完這 2,295 點後，我們又用**同一批點**給它評分。原本 Trial4 的對數 RMSE 是 **0.11005**；加上 GPR 後是 **0.02029**。另一個誤差指標 MAE，也從 **0.07955** 降到 **0.01360**。這證明 GPR 很會貼合它剛看過的資料。它還沒有證明可以修好另一場磁暴。[Trial1 原始 25 場圖](../../phase5-trial1/figures/phase4_trial4_altitude_gpr_25storm.png)展示了曲線，但紅線貼近 L2 的原因包含「模型已看過這些資料」。
+GPR 看完這 2,295 點後，我們又用**同一批點**給它評分。原本 Trial4 的對數 RMSE 是 **0.11005**；加上 GPR 後是 **0.02029**。另一個誤差指標 MAE，也從 **0.07955** 降到 **0.01360**。這證明 GPR 很會貼合它剛看過的資料。它還沒有證明可以修好另一場磁暴。[Trial1 原始 25 場圖](../../phase5-trial/trial1/figures/phase4_trial4_altitude_gpr_25storm.png)展示了曲線，但紅線貼近 L2 的原因包含「模型已看過這些資料」。
 
 報告也算了 GPR 的 95% 區間：已見資料中有 98.39% 落在區間內。這個區間假設 Trial4 的參數已經固定，也是在同一批資料上檢查；不能直接解讀成對新磁暴有 95% 的可靠度。
 
@@ -64,7 +64,7 @@ GPR 看完這 2,295 點後，我們又用**同一批點**給它評分。原本 T
 
 Trial2 問的是：**GPR 沒看過某場磁暴的誤差，還能修好那一場嗎？** 資料和五個輸入都沿用 Trial1，避免同時更換太多條件。每次挑 20 場讓 GPR 學習，剩下 5 場完整藏起來測試。輪流做五次，25 場都會各當一次測試資料。把不同輸入換成可一起比較的數值尺度時，也只用當次的 20 場來決定，測試場不參與。
 
-這次結果接近原地踏步。固定 Trial4 的對數 RMSE 是 **0.11005**，加上 GPR 後是 **0.11028**，還稍微變差。MAE 從 **0.07955** 變成 **0.07950**，差距太小，不能說模型真的進步。五次測試的 GPR 分數介於 0.08103 和 0.13581，沒有一致變好。Trial1 漂亮的 0.02029，在這裡沒有重現。[Trial2 原始 25 場圖](../../phase5-trial2/figures/phase4_trial4_groupcv20_5_25storm.png)顯示各場真正被留出時的結果。
+這次結果接近原地踏步。固定 Trial4 的對數 RMSE 是 **0.11005**，加上 GPR 後是 **0.11028**，還稍微變差。MAE 從 **0.07955** 變成 **0.07950**，差距太小，不能說模型真的進步。五次測試的 GPR 分數介於 0.08103 和 0.13581，沒有一致變好。Trial1 漂亮的 0.02029，在這裡沒有重現。[Trial2 原始 25 場圖](../../phase5-trial/trial2/figures/phase4_trial4_groupcv20_5_25storm.png)顯示各場真正被留出時的結果。
 
 我們接著查「為什麼 GPR 幾乎沒有修正」。關鍵在高度。模型學到：高度相差大約 **197--226 m**，兩個點就已經不太相像；可是測試場的點，和最接近的訓練點相比，高度通常差 **0.58--1.96 km**。這個差距遠超過模型願意相信的範圍。所以遇到新磁暴時，GPR 多半回到「修正量接近零」。Trial2 的分數緊貼原本的 Trial4，主要反映了它**幾乎沒有動手修**。
 
@@ -72,7 +72,7 @@ Trial2 問的是：**GPR 沒看過某場磁暴的誤差，還能修好那一場�
 
 圖中每一欄代表一次測試。綠點暫時不把高度算進「相似程度」，棕色方塊把高度算進去；棕色方塊在五次測試中都遠高於綠點。縱軸為了顯示大小差異，用了對數刻度。兩組點來自**同一個已訓練的五特徵模型**；綠點只是重新量距離，不是重訓另一個模型。
 
-Trial2 只測了「已固定 Trial4 之後，GPR 能否修正另一場的剩餘差距」。Trial4 自己的參數早已用全部 25 場 L2 調過，所以不能說整套方法已經通過未知磁暴測試。Trial2 也沒有證明高度對密度不重要。它發現的是：**這個 GPR 太在意高度，到了新磁暴幾乎不敢修。** 後來[調整高度 ARD 下限的檢查](../../phase5-trial2/reports/phase_5_altitude_bound_check.md)發現，把 `0.01` 降到 `0.001`，五折合計 RMSE 只從 0.11028 略降到 0.11021；再降 10 倍幾乎不變。提高到 `0.1` 或 `0.3` 反而變差。只調高度下限沒有解決問題。下一步自然要試：把高度拿掉會怎樣？
+Trial2 只測了「已固定 Trial4 之後，GPR 能否修正另一場的剩餘差距」。Trial4 自己的參數早已用全部 25 場 L2 調過，所以不能說整套方法已經通過未知磁暴測試。Trial2 也沒有證明高度對密度不重要。它發現的是：**這個 GPR 太在意高度，到了新磁暴幾乎不敢修。** 後來[調整高度 ARD 下限的檢查](../../phase5-trial/trial2/reports/phase_5_altitude_bound_check.md)發現，把 `0.01` 降到 `0.001`，五折合計 RMSE 只從 0.11028 略降到 0.11021；再降 10 倍幾乎不變。提高到 `0.1` 或 `0.3` 反而變差。只調高度下限沒有解決問題。下一步自然要試：把高度拿掉會怎樣？
 
 ## Trial3：拿掉高度，模型會更能轉移嗎？
 
@@ -120,7 +120,7 @@ Trial5 的意思是：**用目前這三種輸入和這套 GPR，無法穩定修�
 
 把五次試驗接起來看，路線很清楚。Trial1 先確認 GPR 能貼近它看過的誤差。Trial2 把整場磁暴藏起來，發現它幾乎不敢修。Trial3 拿掉高度後，它敢修了，卻常常修錯。Trial4 改看事件時間、tau 和季節，仍沒有穩定改善。Trial5 改看新的磁活動與太陽活動資料，結果更差。**目前測過的四種跨場 GPR 做法，都沒勝過原本的 Trial4。** 這只回答本次試過的方法，不能推論所有 GPR 都沒用，或原本的物理公式已經完美。
 
-我們另外做了[五項輸入的逐項檢查](../../phase5-trial2/reports/phase_5_feature_ablation_report.md)：每次只給 GPR 其中一項，或從五項中拿掉其中一項。結果沒有任何單獨一項勝過原本 Trial4。高度自己使用時幾乎不修；從五項組合中拿掉高度，RMSE 卻從 0.11028 升到 0.11813。這符合前面的觀察：高度可能是在**阻止其他輸入亂修**，而不是自己能算出正確的修正量。`H_tau_k` 和 `H_24h` 在五項一起用時有一些小幫助，但五項整體仍輸給 Trial4。這些都是 GPR 裡的相互作用，不能說某一項已被證實是物理原因。
+我們另外做了[五項輸入的逐項檢查](../../phase5-trial/trial2/reports/phase_5_feature_ablation_report.md)：每次只給 GPR 其中一項，或從五項中拿掉其中一項。結果沒有任何單獨一項勝過原本 Trial4。高度自己使用時幾乎不修；從五項組合中拿掉高度，RMSE 卻從 0.11028 升到 0.11813。這符合前面的觀察：高度可能是在**阻止其他輸入亂修**，而不是自己能算出正確的修正量。`H_tau_k` 和 `H_24h` 在五項一起用時有一些小幫助，但五項整體仍輸給 Trial4。這些都是 GPR 裡的相互作用，不能說某一項已被證實是物理原因。
 
 就 Trial1--Trial5 測過的特徵組合而言，沒有一組可作為跨磁暴修正的採用版。如果之後想再確認某項輸入是否有用，應先決定要測什麼，再找**這一輪完全沒碰過的新磁暴**來試。不能把這 25 場重新分一次組，就當成全新的獨立證據。
 
@@ -140,7 +140,7 @@ Trial5 的意思是：**用目前這三種輸入和這套 GPR，無法穩定修�
 
 <a href="../figures/phase4_trial6_gap_rmse.png"><img src="../figures/phase4_trial6_gap_rmse.png" alt="同一批 275 個六小時缺口的方法比較" width="900"></a>
 
-<a href="../../phase5-trial6/figures/trial6_one_storm_interpolation.png"><img src="../../phase5-trial6/figures/trial6_one_storm_interpolation.png" alt="單場六小時缺口：端點與內插" width="900"></a>
+<a href="../../phase5-trial/trial6/figures/trial6_one_storm_interpolation.png"><img src="../../phase5-trial/trial6/figures/trial6_one_storm_interpolation.png" alt="單場六小時缺口：端點與內插" width="900"></a>
 
 接著看能不能在補之前，先知道哪段比較可能成功。若缺口兩端的 L2 都比 Trial4 高，88 段裡有 76 段補得更好；兩端都比較低，103 段裡有 87 段改善；一端高、一端低，84 段裡只有 57 段改善。於是我們試了「只補兩端同方向的缺口」。它補 191 段，補壞的段數從 55 降到 28；可是整體 RMSE 從全部補的 0.04737 升到 0.05755，因為也跳過一些本來補得好的段。
 
@@ -156,13 +156,13 @@ Trial6 假裝中間沒有觀測。Trial7 改問：**如果每分鐘都有觀測�
 
 要注意這條一分鐘 Trial4 曲線：它是把**同一套公式延伸到更細的時間尺度**，不是 Phase 4 正式保存的「以當下為中心、約一圈平均」曲線。本節再把它往前取一圈移動平均來評分；取點和資料條件仍不同，不能和 Trial1--Trial6 的 RMSE 直接比大小。
 
-一開始，我們畫過一張「當分鐘前後各 30 分鐘取平均」的單場圖。它讓該場 RMSE 從 0.26032 降到 0.14812，看起來很好；但算當分鐘的修正時，已經偷看了當分鐘和未來的 L2。那張圖只能當作[事後把曲線變平滑的示意](../../phase5-trial7/reports/trial7_minute_moving_average_report.md)，不能說它證明了修正方法有效。
+一開始，我們畫過一張「當分鐘前後各 30 分鐘取平均」的單場圖。它讓該場 RMSE 從 0.26032 降到 0.14812，看起來很好；但算當分鐘的修正時，已經偷看了當分鐘和未來的 L2。那張圖只能當作[事後把曲線變平滑的示意](../../phase5-trial/trial7/reports/trial7_minute_moving_average_report.md)，不能說它證明了修正方法有效。
 
 正式的 25 場測試改成：修正第 $t$ 分鐘時，**只看前面第 $t-60$ 到 $t-1$ 分鐘**。先算這 60 分鐘的平均差距，再拿來修正當分鐘的 Trial4；當分鐘的 L2 留到評分時才看。如果過去 60 分鐘中間斷了資料，就重新累積，不能跨過缺口沿用舊誤差。**修正步驟**只平均過去的殘差；**評分步驟**則把 L2、Trial4、修正曲線各自取往前一圈的密度平均，再比較相同時間點的平均密度。
 
-25 場合計有 217,912 個一分鐘位置，其中 **212,861 個位置**的三條曲線都能取到完整一圈平均。在這些**相同位置**上，Trial4 的一圈平均密度對數 RMSE 是 **0.11002**，修正後是 **0.03447**，**25/25 場改善**。在事件時刻 $t_0$ 前後一天，71,222 個位置的 RMSE 是 **0.13633 → 0.04448**，24/25 場改善。相鄰的一圈視窗大量重疊，這些位置不能當作獨立測試。原先直接用一分鐘點評分是 **0.18056 → 0.15374**，20/25 場改善；它回答的是較短時間尺度的問題。[S20241010T2314 的一圈圖](../../phase5-trial7/figures/orbit_mean_25storm/s20241010t2314_orbit_mean.png)顯示局部高峰仍可能偏高，即使整場一圈平均分數改善。
+25 場合計有 217,912 個一分鐘位置，其中 **212,861 個位置**的三條曲線都能取到完整一圈平均。在這些**相同位置**上，Trial4 的一圈平均密度對數 RMSE 是 **0.11002**，修正後是 **0.03447**，**25/25 場改善**。在事件時刻 $t_0$ 前後一天，71,222 個位置的 RMSE 是 **0.13633 → 0.04448**，24/25 場改善。相鄰的一圈視窗大量重疊，這些位置不能當作獨立測試。原先直接用一分鐘點評分是 **0.18056 → 0.15374**，20/25 場改善；它回答的是較短時間尺度的問題。[S20241010T2314 的一圈圖](../../phase5-trial/trial7/figures/orbit_mean_25storm/s20241010t2314_orbit_mean.png)顯示局部高峰仍可能偏高，即使整場一圈平均分數改善。
 
-<a href="../../phase5-trial7/figures/trial7_25storm_orbit_mean_rmse.png"><img src="../../phase5-trial7/figures/trial7_25storm_orbit_mean_rmse.png" alt="25 場一圈平均密度的逐場 RMSE" width="900"></a>
+<a href="../../phase5-trial/trial7/figures/trial7_25storm_orbit_mean_rmse.png"><img src="../../phase5-trial/trial7/figures/trial7_25storm_orbit_mean_rmse.png" alt="25 場一圈平均密度的逐場 RMSE" width="900"></a>
 
 這個做法沒有在修正當分鐘時直接看當分鐘的答案，但仍有兩個限制。第一，Trial4 的每場參數早已用該場完整 L2 調過。第二，當下之前必須連續有 60 分鐘可信 L2。因此整場沒有 L2 的衛星不能用，連續缺六小時的中間也不能用。60 分鐘只是這次固定選的測試長度，尚未證明它是物理上最好的長度。一圈平均也會壓低短時尖峰；0.03447 不能代表原始一分鐘密度的誤差。
 
@@ -174,9 +174,9 @@ Trial7 每分鐘更新一次。Trial8 回到**每圈只取一點**，問得更�
 
 同一批 **2,115 個可評分圈**上的對數 RMSE：Trial4 是 **0.11014**，直接沿用上一圈是 **0.04211**，單輸入 GPR 是 **0.04429**，指定四輸入 GPR 是 **0.04581**。兩版 GPR 都改善 Trial4，但整體都不如直接沿用。四輸入版在 2/25 場勝過簡單沿用；另外 23 場沒有。上一圈誤差本身已經提供很強的訊號，增加這些欄位仍未得到穩定額外改善。
 
-<a href="../../phase5-trial8/figures/trial8_four_feature_rmse.png"><img src="../../phase5-trial8/figures/trial8_four_feature_rmse.png" alt="25 場逐圈四方法的同位置 RMSE" width="900"></a>
+<a href="../../phase5-trial/trial8/figures/trial8_four_feature_rmse.png"><img src="../../phase5-trial/trial8/figures/trial8_four_feature_rmse.png" alt="25 場逐圈四方法的同位置 RMSE" width="900"></a>
 
-[Trial8 完整報告與逐場圖](../../phase5-trial8/reports/trial8_next_orbit_gpr_report.md)列出模型細節。這是同一場磁暴、需要先有連續 L2 的修正；Trial4 基線的參數原本也使用完整事件 L2 調過。因此它不能當成獨立的即時預報，更不能直接套到整場沒有 L2 的衛星。Trial8 的一圈錨點與 Trial7 的重疊一圈平均窗口不同，兩者 RMSE 不可直接比較。
+[Trial8 完整報告與逐場圖](../../phase5-trial/trial8/reports/trial8_next_orbit_gpr_report.md)列出模型細節。這是同一場磁暴、需要先有連續 L2 的修正；Trial4 基線的參數原本也使用完整事件 L2 調過。因此它不能當成獨立的即時預報，更不能直接套到整場沒有 L2 的衛星。Trial8 的一圈錨點與 Trial7 的重疊一圈平均窗口不同，兩者 RMSE 不可直接比較。
 
 ## Trial9：把 20 場放在一起學，留下 5 場測試
 
@@ -188,13 +188,13 @@ Trial9 的 GPR 修正層不再加新的物理公式。它從其他磁暴的資�
 
 只看磁暴中心 $t_0$ 前後 24 小時的相同 **754 圈**，直接沿用上一圈為 **0.05545**，跨場 GPR 為 **0.05266**；逐場只有 **13/25 場**改善。磁暴最重要的時段仍可能修壞，不能只看整場平均就訂成自動規則。
 
-<a href="../../phase5-trial9/figures/trial9_pooled_rmse.png"><img src="../../phase5-trial9/figures/trial9_pooled_rmse.png" alt="Trial9 的 25 場完整時段比較" width="900"></a>
+<a href="../../phase5-trial/trial9/figures/trial9_pooled_rmse.png"><img src="../../phase5-trial/trial9/figures/trial9_pooled_rmse.png" alt="Trial9 的 25 場完整時段比較" width="900"></a>
 
-<a href="../../phase5-trial9/figures/trial9_t0_48h_rmse.png"><img src="../../phase5-trial9/figures/trial9_t0_48h_rmse.png" alt="Trial9 的磁暴中心前後 24 小時比較" width="900"></a>
+<a href="../../phase5-trial/trial9/figures/trial9_t0_48h_rmse.png"><img src="../../phase5-trial/trial9/figures/trial9_t0_48h_rmse.png" alt="Trial9 的磁暴中心前後 24 小時比較" width="900"></a>
 
-[Trial9 完整報告與逐場圖](../../phase5-trial9/reports/trial9_pooled_orbit_gpr_report.md)記錄四個輸入、五折名單和限制。它與 Trial2--Trial5 的跨場失敗不矛盾：Trial9 多了**測試場上一圈的 L2**，回答的是有持續觀測時的下一圈修正。Trial4 的事件參數仍由完整 L2 調過，因此這不是整套模型的獨立預報驗證。
+[Trial9 完整報告與逐場圖](../../phase5-trial/trial9/reports/trial9_pooled_orbit_gpr_report.md)記錄四個輸入、五折名單和限制。它與 Trial2--Trial5 的跨場失敗不矛盾：Trial9 多了**測試場上一圈的 L2**，回答的是有持續觀測時的下一圈修正。Trial4 的事件參數仍由完整 L2 調過，因此這不是整套模型的獨立預報驗證。
 
-這輪只用 CPU，沒有用 GPU。五折訓練模型與另行訓練的 25 場模型已保存在本機；直接查看圖與分數、或載入模型推論都不用重新訓練。[模型清單](../../phase5-trial9/data/models/manifest.json)記錄版本與核參數，二進位模型檔因體積較大不納入 Git。
+這輪只用 CPU，沒有用 GPU。五折訓練模型與另行訓練的 25 場模型已保存在本機；直接查看圖與分數、或載入模型推論都不用重新訓練。[模型清單](../../phase5-trial/trial9/data/models/manifest.json)記錄版本與核參數，二進位模型檔因體積較大不納入 Git。
 
 ## Trial10：只看 M1 的三圈變化，能修下一場嗎？
 
@@ -214,9 +214,9 @@ Trial9 需要上一圈 L2。Trial10 改用凍結 Phase 3 M1。令 $m_n=\ln(\rho_
 
 改善：**11/25 場、2/5 折**。有 8 場平均修正方向判反，且全未改善；方向須用 L2 事後核對，不能作測試場的選擇規則。
 
-<a href="../../phase5-trial10/figures/m1_shape_gpr_25storm_overview.png"><img src="../../phase5-trial10/figures/m1_shape_gpr_25storm_overview.png" alt="Trial10 的 25 場 L2、M1 與 GPR 留場曲線" width="900"></a>
+<a href="../../phase5-trial/trial10/figures/m1_shape_gpr_25storm_overview.png"><img src="../../phase5-trial/trial10/figures/m1_shape_gpr_25storm_overview.png" alt="Trial10 的 25 場 L2、M1 與 GPR 留場曲線" width="900"></a>
 
-[Trial10 完整報告](../../phase5-trial10/reports/trial10_m1_shape_gpr_report.md)列五折分數與逐場例子。
+[Trial10 完整報告](../../phase5-trial/trial10/reports/trial10_m1_shape_gpr_report.md)列五折分數與逐場例子。
 
 ## Trial11：只學誤差曲線的升降會更好嗎？
 
@@ -235,9 +235,9 @@ Trial11 讓 GPR 只學場內誤差升降。令 $m_{k,n}=\ln(\rho_{\mathrm{M1},k,
 
 改善：**7/25 場、0/5 折**。訓練分數下降，留場沒有重現。
 
-<a href="../../phase5-trial11/figures/temporal_shape_gpr_25storm_overview.png"><img src="../../phase5-trial11/figures/temporal_shape_gpr_25storm_overview.png" alt="Trial11 的 25 場 L2、M1 與 GPR 留場曲線" width="900"></a>
+<a href="../../phase5-trial/trial11/figures/temporal_shape_gpr_25storm_overview.png"><img src="../../phase5-trial/trial11/figures/temporal_shape_gpr_25storm_overview.png" alt="Trial11 的 25 場 L2、M1 與 GPR 留場曲線" width="900"></a>
 
-[Trial11 完整報告](../../phase5-trial11/reports/trial11_temporal_shape_gpr_report.md)列五折分數與 ARD 判讀限制。
+[Trial11 完整報告](../../phase5-trial/trial11/reports/trial11_temporal_shape_gpr_report.md)列五折分數與 ARD 判讀限制。
 
 ## Trial12：換成整場峰值與累積高密度呢？
 
@@ -256,9 +256,9 @@ Trial12 沿用 Trial11 的訓練目標、kernel 與分組，只換四個輸入�
 
 改善：**9/25 場、1/5 折**。比 Trial11 好，仍輸給 M1。
 
-<a href="../../phase5-trial12/figures/peak_context_gpr_25storm_overview.png"><img src="../../phase5-trial12/figures/peak_context_gpr_25storm_overview.png" alt="Trial12 的 25 場 L2、M1 與 GPR 留場曲線" width="900"></a>
+<a href="../../phase5-trial/trial12/figures/peak_context_gpr_25storm_overview.png"><img src="../../phase5-trial/trial12/figures/peak_context_gpr_25storm_overview.png" alt="Trial12 的 25 場 L2、M1 與 GPR 留場曲線" width="900"></a>
 
-[Trial12 完整報告](../../phase5-trial12/reports/trial12_peak_context_gpr_report.md)保留逐場資料。
+[Trial12 完整報告](../../phase5-trial/trial12/reports/trial12_peak_context_gpr_report.md)保留逐場資料。
 
 ## Trial13：在同一批圈核對三版分數
 
@@ -275,7 +275,7 @@ Trial13 核對 Trial10–12 已保存的 2,235 個留場預測：位置、折號
 
 三版 GPR 的合計 RMSE 都高於 M1。D-model 未做 20/5 留場測試；Trial10–12 也未測它的殘差修正。
 
-[Trial13 個別報告](../../phase5-trial13/reports/trial13_m1_gpr_final_audit.md)保存同圈核對細節。
+[Trial13 個別報告](../../phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)保存同圈核對細節。
 
 ## 對一份資料，現在可以怎麼處理
 
@@ -307,12 +307,12 @@ Trial6--Trial9 只能在各自需要的 L2 條件下產生修正結果；Trial9 
 
 ## 可追溯的原始結果
 
-- [Trial1 報告](../../phase5-trial1/reports/phase_5_trial4_altitude_gpr_report.md)、[Trial2 報告](../../phase5-trial2/reports/phase_5_trial4_groupcv20_5_report.md)、[Trial3 報告](../../phase5-trial3/reports/phase_5_trial4_nested_groupcv_report.md)、[Trial4 報告](../../phase5-trial4/reports/phase_5_time_tau_season_report.md)、[Trial5 報告](../../phase5-trial5/reports/phase_5_trial5_driver_report.md)
-- [Trial1 資料內指標](../../phase5-trial1/data/analysis/phase4_trial4_altitude_event_metrics.csv)、[Trial2 距離診斷](../../phase5-trial2/data/analysis/phase4_trial4_groupcv20_5_fold_geometry.csv)、[Trial3 逐場指標](../../phase5-trial3/data/analysis/phase4_trial4_trial3_event_metrics.csv)、[Trial4 折次指標](../../phase5-trial4/data/analysis/phase4_trial4_time_tau_season_fold_metrics.csv)、[Trial5 逐場指標](../../phase5-trial5/data/analysis/phase4_trial5_event_metrics.csv)
-- [Trial6 報告](../../phase5-trial6/reports/trial6_within_storm_ridge_report.md)、[Trial7 的 25 場報告與逐場圖](../../phase5-trial7/reports/trial7_25storm_past_mean_report.md)
-- [Trial8 逐圈 GPR 報告與逐場圖](../../phase5-trial8/reports/trial8_next_orbit_gpr_report.md)、[逐場與合計分數](../../phase5-trial8/data/analysis/trial8_next_orbit_metrics.csv)
-- [Trial9 跨場逐圈 GPR 報告與逐場圖](../../phase5-trial9/reports/trial9_pooled_orbit_gpr_report.md)、[逐場分數](../../phase5-trial9/data/analysis/trial9_pooled_event_metrics.csv)、[逐折分數](../../phase5-trial9/data/analysis/trial9_pooled_fold_metrics.csv)
-- [Trial10 M1 三特徵報告](../../phase5-trial10/reports/trial10_m1_shape_gpr_report.md)、[Trial11 時間與形狀報告](../../phase5-trial11/reports/trial11_temporal_shape_gpr_report.md)、[Trial12 峰值與累積量報告](../../phase5-trial12/reports/trial12_peak_context_gpr_report.md)、[Trial13 同圈核對報告](../../phase5-trial13/reports/trial13_m1_gpr_final_audit.md)
+- [Trial1 報告](../../phase5-trial/trial1/reports/phase_5_trial4_altitude_gpr_report.md)、[Trial2 報告](../../phase5-trial/trial2/reports/phase_5_trial4_groupcv20_5_report.md)、[Trial3 報告](../../phase5-trial/trial3/reports/phase_5_trial4_nested_groupcv_report.md)、[Trial4 報告](../../phase5-trial/trial4/reports/phase_5_time_tau_season_report.md)、[Trial5 報告](../../phase5-trial/trial5/reports/phase_5_trial5_driver_report.md)
+- [Trial1 資料內指標](../../phase5-trial/trial1/data/analysis/phase4_trial4_altitude_event_metrics.csv)、[Trial2 距離診斷](../../phase5-trial/trial2/data/analysis/phase4_trial4_groupcv20_5_fold_geometry.csv)、[Trial3 逐場指標](../../phase5-trial/trial3/data/analysis/phase4_trial4_trial3_event_metrics.csv)、[Trial4 折次指標](../../phase5-trial/trial4/data/analysis/phase4_trial4_time_tau_season_fold_metrics.csv)、[Trial5 逐場指標](../../phase5-trial/trial5/data/analysis/phase4_trial5_event_metrics.csv)
+- [Trial6 報告](../../phase5-trial/trial6/reports/trial6_within_storm_ridge_report.md)、[Trial7 的 25 場報告與逐場圖](../../phase5-trial/trial7/reports/trial7_25storm_past_mean_report.md)
+- [Trial8 逐圈 GPR 報告與逐場圖](../../phase5-trial/trial8/reports/trial8_next_orbit_gpr_report.md)、[逐場與合計分數](../../phase5-trial/trial8/data/analysis/trial8_next_orbit_metrics.csv)
+- [Trial9 跨場逐圈 GPR 報告與逐場圖](../../phase5-trial/trial9/reports/trial9_pooled_orbit_gpr_report.md)、[逐場分數](../../phase5-trial/trial9/data/analysis/trial9_pooled_event_metrics.csv)、[逐折分數](../../phase5-trial/trial9/data/analysis/trial9_pooled_fold_metrics.csv)
+- [Trial10 M1 三特徵報告](../../phase5-trial/trial10/reports/trial10_m1_shape_gpr_report.md)、[Trial11 時間與形狀報告](../../phase5-trial/trial11/reports/trial11_temporal_shape_gpr_report.md)、[Trial12 峰值與累積量報告](../../phase5-trial/trial12/reports/trial12_peak_context_gpr_report.md)、[Trial13 同圈核對報告](../../phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)
 - [D-model 同圈分數重算入口](../code/prep_phase5_d_model_score.py)：核對同一 `(storm_id,time_us)` 的 2,235 圈與 L2；五折和總分保存在本機 `data/sqlite/swarm_a_phase5_d_model_same_orbits_v1.sqlite`
-- [Trial6 逐段與規則摘要](../../phase5-trial6/data/analysis/trial6_interpolation_rule_summary.csv)、[Trial7 一圈平均逐場指標](../../phase5-trial7/data/analysis/trial7_25storm_orbit_mean_summary.csv)、[Trial7 原始逐分鐘指標](../../phase5-trial7/data/analysis/trial7_25storm_past_mean_summary.csv)
-- [報告專用比較圖重算入口](../../phase5-trial2/code/prep_phase5_report_figures.py)：讀取已保存的指標 CSV；不重新擬合任何 Trial。
+- [Trial6 逐段與規則摘要](../../phase5-trial/trial6/data/analysis/trial6_interpolation_rule_summary.csv)、[Trial7 一圈平均逐場指標](../../phase5-trial/trial7/data/analysis/trial7_25storm_orbit_mean_summary.csv)、[Trial7 原始逐分鐘指標](../../phase5-trial/trial7/data/analysis/trial7_25storm_past_mean_summary.csv)
+- [報告專用比較圖重算入口](../../phase5-trial/trial2/code/prep_phase5_report_figures.py)：讀取已保存的指標 CSV；不重新擬合任何 Trial。

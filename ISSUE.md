@@ -30,7 +30,7 @@
 | 狀態 | 問題 | 暫緩原因 | 解除條件 |
 | --- | --- | --- | --- |
 | [hold] | 正式分鐘表由舊程式建立：多 6 個沒有使用的 ap 欄、開頭 3,600 分鐘沒有配對密度、沒有測站數欄。 | Anby 於 2026-12-25 決定不重建；不影響 25 場磁暴。 | Anby 要求重建。之後依序重建 Phase 2–4。`ap_now` 的意義不變，Phase 3 不用改程式。 [審查](reports/phase0_1_audit.md#6-待處理) |
-| [open] | 部分 Phase 3 Trial2、Phase 4 B、Phase 5、Phase 6 程式讀取或匯入已不存在的檔案。 | 這些是保存研究，不影響 Phase 0–4 正式鏈。 | 需要重跑時，依[審查清單](reports/phase0_1_audit.md#6-待處理)取回當時的檔案或改路徑。 |
+| [open] | 部分 Phase 3 Trial、Phase 5、Phase 5 Trial、Phase 5 V2、Phase 6 程式讀取或匯入已不存在的檔案、表或欄位。例如 Phase 5 V2 仍讀 Phase 4 B 的舊表名 `phase4_v2_events`。 | 這些是保存研究，不影響 Phase 0–4 正式鏈。Phase 4 A、4 B 已於 2026-12-26 修好，可以重跑。 | 需要重跑時，依[Phase 0–1 審查清單](reports/phase0_1_audit.md#6-待處理)與 [Phase 4 下游清單](phases/phase4/reports/phase4_audit.md#下游與保存研究)改路徑、表名與欄名。 |
 | [later] | POD 與 Kyoto 地磁的下載程式不產生清單；POD 下載只檢查檔案大小。現有清單是 2026-12-24 依本機檔案補做的。 | 目前不重新下載。 | 下次下載前，讓下載程式寫出清單與指紋。 |
 | [later] | 地磁檔有重疊區間。重疊處版本不同時建庫失敗，不能用新版取代舊版。 | 現有檔案沒有衝突。 | 需要更新版本（例如重抓 AE）時，先定義版本優先規則。 |
 | [later] | schema 允許 `f107a_last81_sfu` 為 NULL，但 loader 遇到空值會失敗，實際存不出 NULL。 | 三年資料沒有空值。 | 下次修改 Phase 0 schema 時統一兩邊的規則。 |

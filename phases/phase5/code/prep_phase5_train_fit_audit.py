@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-sys.path.insert(0, str(Path("phases/phase5-trial10/code").resolve()))
-sys.path.insert(0, str(Path("phases/phase5-trial11/code").resolve()))
-sys.path.insert(0, str(Path("phases/phase5-trial12/code").resolve()))
+sys.path.insert(0, str(Path("phases/phase5-trial/trial10/code").resolve()))
+sys.path.insert(0, str(Path("phases/phase5-trial/trial11/code").resolve()))
+sys.path.insert(0, str(Path("phases/phase5-trial/trial12/code").resolve()))
 
 from phases.phase5.code.calc_phase5_trial4_groupcv import split_storm_folds
 from calc_m1_shape_features import build_triplets
@@ -25,9 +25,9 @@ from prep_temporal_shape_gpr import center_events, fit_gpr, load_event_times, sc
 OUTPUT = Path("phases/phase5/data/sqlite/swarm_a_phase5_train_fit_audit_v1.sqlite")
 VERSION = "phase5_train_fit_audit_v1"
 SOURCES = {
-    "Trial10": Path("phases/phase5-trial10/data/sqlite/swarm_a_phase5_m1_shape_gpr_v1.sqlite"),
-    "Trial11": Path("phases/phase5-trial11/data/sqlite/swarm_a_phase5_temporal_shape_gpr_v1.sqlite"),
-    "Trial12": Path("phases/phase5-trial12/data/sqlite/swarm_a_phase5_peak_context_gpr_v1.sqlite"),
+    "Trial10": Path("phases/phase5-trial/trial10/data/sqlite/swarm_a_phase5_m1_shape_gpr_v1.sqlite"),
+    "Trial11": Path("phases/phase5-trial/trial11/data/sqlite/swarm_a_phase5_temporal_shape_gpr_v1.sqlite"),
+    "Trial12": Path("phases/phase5-trial/trial12/data/sqlite/swarm_a_phase5_peak_context_gpr_v1.sqlite"),
 }
 
 

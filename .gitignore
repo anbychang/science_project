@@ -7,5 +7,6 @@ __pycache__/
 !/phases/phase0/data/raw/space_weather/SW-All.csv
 /phases/*/data/sqlite/
 /phases/phase3-trial/*/data/sqlite/
-/phases/phase5-trial1/data/retained/
+/phases/phase5-trial/*/data/sqlite/
+/phases/phase5-trial/trial1/data/retained/
 tmp/

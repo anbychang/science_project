@@ -12,6 +12,8 @@
 - **Phase 之間以 SQLite 表交接。** 每個 Phase 把自己負責的資料寫進 SQLite，下游只讀上游 SQLite，不讀上游的 `data/raw/` 或 import 上游的路徑、範圍與方法常數。下游在自己的程式宣告預期契約，再用上游 metadata 與分鐘時鐘核對。共用計算函式（例如 `calc_msis_density`）可以 import。欄位、時間鍵和缺值依各 Phase 契約。 [Phase 1 規格](../phases/phase1/docs/sqlite_handoff.md) · [Phase 2 規格](../phases/phase2/docs/sqlite_handoff.md)
 - **三年正式交付各只有一套名稱。** 程式調整或重跑不增加檔名、表名的版本尾碼。方法及來源識別記在 SQLite metadata。
 - **Phase 1 起以一分鐘為分析基準。** Phase 1 交付一份完整分鐘表，十秒 mean 只供重建。Phase 2 只讀該分鐘表並輸出場次和起訖。Phase 3 按窗口取 Phase 1 的分鐘資料，再按同一分鐘的代表位置與太陽資料計算平靜密度。 [三年資料交接](../README.md#三年資料交接)
+- **Phase 4 以後只用一種一圈平均。** 窗口是這一分鐘以前的一整圈，標在結束分鐘。只在 Phase 4 算一次，下游讀 `storm_orbit_minute`。Anby 於 2026-12-26 決定。 [規則](../phases/phase4/docs/sqlite_handoff.md#一圈平均固定規則)
+- **正式鏈的響應時間固定為 4.75 小時，SME 參考值固定為 65 nT。** Anby 於 2026-12-25 決定。 [4.75 小時怎麼定的](../phases/phase4/docs/plans/phase_4_execution_plan.md#響應時間-475-小時) · [65 nT 怎麼定的](../phases/phase3/docs/plans/phase_3_execution_plan.md#65-nt)
 - **整理與查核使用現有 SQLite，唯讀驗證。** 依當次授權另行重建資料庫。
 - **Graphify 只作導覽。** 關係圖不能證明資料正確或物理校準；驗證仍以實際資料、契約與報告為依據。
 

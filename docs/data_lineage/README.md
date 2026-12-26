@@ -21,11 +21,11 @@
 - [Phase 6 P6.2 M0 資料血緣](../../phases/phase6/docs/lineage/phase6_2_m0_error.md)
 - [Phase 6 P6.3 Ridge 資料血緣](../../phases/phase6/docs/lineage/phase6_3_ridge_decay.md)
 - [Phase 6 P6.4 統整資料血緣](../../phases/phase6/docs/lineage/phase6_4_decay_comparison.md)
-- [Phase5 Trial1 資料血緣](../../phases/phase5-trial1/docs/lineage/phase_5_trial4_altitude_gpr.md)
-- [Phase5 Trial2 資料血緣](../../phases/phase5-trial2/docs/lineage/phase_5_trial4_groupcv20_5.md)
-- [Phase5 Trial3 資料血緣](../../phases/phase5-trial3/docs/lineage/phase_5_trial4_nested_groupcv.md)
-- [Phase5 Trial4 資料血緣](../../phases/phase5-trial4/docs/lineage/phase_5_time_tau_season.md)
-- [Phase5 Trial5 資料血緣](../../phases/phase5-trial5/docs/lineage/phase_5_trial5_driver.md)
+- [Phase5 Trial1 資料血緣](../../phases/phase5-trial/trial1/docs/lineage/phase_5_trial4_altitude_gpr.md)
+- [Phase5 Trial2 資料血緣](../../phases/phase5-trial/trial2/docs/lineage/phase_5_trial4_groupcv20_5.md)
+- [Phase5 Trial3 資料血緣](../../phases/phase5-trial/trial3/docs/lineage/phase_5_trial4_nested_groupcv.md)
+- [Phase5 Trial4 資料血緣](../../phases/phase5-trial/trial4/docs/lineage/phase_5_time_tau_season.md)
+- [Phase5 Trial5 資料血緣](../../phases/phase5-trial/trial5/docs/lineage/phase_5_trial5_driver.md)
 - [Phase5 歷史 Trial9 GPR 資料血緣](../../phases/phase5/docs/lineage/phase5_pooled_orbit_gpr.md)
 
 ## 其他入口

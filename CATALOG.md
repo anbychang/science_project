@@ -16,6 +16,7 @@
 | 三年磁暴窗口 | `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite` | [Phase 2](phases/phase2/README.md) |
 | Phase 3 三年平靜基準 | `phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite` | [Phase 3](phases/phase3/README.md#正式交付) |
 | Phase 4 三年磁暴密度擬合 | `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite` | [Phase 4](phases/phase4/README.md) |
+| Phase 4 A、4 B 保存研究 | `phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite`、`phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite`、`swarm_a_phase4_b_tau_grid.sqlite` | [Phase 4 A](phases/phase4-a/README.md)、[Phase 4 B](phases/phase4-b/README.md) |
 | 舊 Phase 5 Trial9 輸出與模型 | `phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`、`phases/phase5/data/models/` | [Phase 5](phases/phase5/README.md) |
 | Phase 5 各 Trial | `phases/phase5-trial*/data/sqlite/` | [Trial 索引](docs/trial_index.md) |
 | Phase 5 V2 Ridge 模型與密度 | `phases/phase5-v2/data/sqlite/storm_r_ridge_v21.sqlite`、`storm_r_ridge_density_v1.sqlite` | [Phase 5 V2](phases/phase5-v2/README.md) |
@@ -24,7 +25,7 @@
 
 各 Phase 的 `code/` 放程式、`reports/` 放報告、`figures/` 放圖，`docs/` 放計畫、規格與血緣；不是每個 Phase 都有全部目錄。舊 SQLite 的實際用途依所屬 Phase 說明，不因列在目錄就成為現行輸入。
 
-## Phase 0–3 正式程式
+## Phase 0–4 正式程式
 
 | 用途 | 入口 |
 | --- | --- |
@@ -42,6 +43,8 @@
 | Phase 3 平靜期、平靜期 R 與平靜密度 | [prep_quiet_baseline.py](phases/phase3/code/prep_quiet_baseline.py) |
 | Phase 3 平靜期規則 | [calc_quiet_period.py](phases/phase3/code/calc_quiet_period.py) |
 | SME 響應（Phase 3、Phase 4 共用）與逐圈平均 | [calc_sme_filter_and_orbit_average.py](phases/phase3/code/calc_sme_filter_and_orbit_average.py) |
+| Phase 4 三年磁暴密度擬合 | [prep_storm_fit.py](phases/phase4/code/prep_storm_fit.py) |
+| Phase 4 以後共用的一圈平均 | [calc_orbit_average.py](phases/phase4/code/calc_orbit_average.py) |
 
 ## 文件入口
 

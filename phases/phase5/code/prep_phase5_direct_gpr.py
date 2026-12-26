@@ -13,7 +13,7 @@ from load_phase5_trial4_orbits import DENSITY, PHASE, load_events
 from prep_phase5_gpr_sqlite import write_sqlite
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "phase5-trial9/code"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "phase5-trial/trial9/code"))
 from prep_trial9_pooled_orbit_gpr import build_pairs, feature_vector, fit_fold  # noqa: E402
 from prep_trial9_save_models import FEATURE_NAMES  # noqa: E402
 from phases.phase5.code.calc_phase5_trial4_groupcv import split_storm_folds  # noqa: E402

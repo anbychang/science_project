@@ -8,7 +8,7 @@
 | 分鐘表欄位、平均軌道、軌道相位 | [Phase 1 交接規格](phases/phase1/docs/sqlite_handoff.md) |
 | 磁暴場次、窗口起訖、`t0` | [Phase 2 交接規格](phases/phase2/docs/sqlite_handoff.md) |
 | 平靜密度、平靜期倍率 `R_quiet` | [Phase 3 交接規格](phases/phase3/docs/sqlite_handoff.md) |
-| 擬合倍率 `R_fit`、增益 `G_fit`、響應時間 `tau_shared`、SME 響應 `H_shared` | [Phase 4 交接規格](phases/phase4/docs/sqlite_handoff.md) |
+| 擬合倍率 `R_fit`、增益 `G_fit`、響應時間 `tau_shared`、SME 響應 `H_shared` 與它的一圈平均 `H_orbit` | [Phase 4 交接規格](phases/phase4/docs/sqlite_handoff.md) |
 | `R_4A`、`tau_4A` 等 | [Phase 4 A 報告](phases/phase4-a/reports/trial4_joint_fit_tau15_report.md) |
 | `R_4B`、`tau_4B` 等 | [Phase 4 B 報告](phases/phase4-b/reports/shared_tau_grid_report.md) |
 
@@ -22,7 +22,7 @@ Phase 5、Phase 6 與歷史報告仍用舊符號。讀那些報告時，用下�
 | --- | --- | --- |
 | `R_P3,k`、`R_k,RQ`、`R_quiet_old[k]` | `R_quiet[k]` | Phase 3 的平靜期 R。方法沒變；舊報告的值是重算平靜密度前的版本，相差在 1.5% 以內 |
 | `R_P41,k`、`R_fit,k^P4A` | `R_4A[k]` | Phase 4 A 的擬合倍率 |
-| `R_P4,k`、`R_fit,k^P4B` | `R_4B[k]` | Phase 4 B 的擬合倍率，不是正式 Phase 4 的 `R_fit` |
+| `R_P4,k`、`R_fit,k^P4B` | `R_4B[k]` | Phase 4 B 的擬合倍率。2026-12-26 重建後與正式 Phase 4 的 `R_fit` 相同；舊報告的值來自重建前 |
 | `rho_MSIS,q` | `rho_quiet` | 平靜密度；舊報告多為軌道相位平均 |
 | M0 | 沒有新名稱 | 用實際 ap 算出的完整 MSIS |
 | M1 | Phase 4 A 報告的「模型 A」 | 固定 `R_quiet`、25 場共用一個響應時間的模型。舊報告用 4.65 小時與舊 Phase 3 的增益；2026-12-26 起在 0.25 小時格點上自己選，結果是 4.75 小時。它和 M0 的校準機會不同，兩者的誤差不能用來判定勝負 |

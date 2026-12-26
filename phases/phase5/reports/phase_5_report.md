@@ -124,15 +124,15 @@ $$
 | 資料條件 | 決定 |
 | --- | --- |
 | 整場沒有 L2 | 不啟用 Trial 9–12 的 GPR 修正；目前沒有可部署的無 L2 密度終版 |
-| 上一圈有 L2 | Trial 9 的跨場 GPR 有條件改善；保留為[歷史結果](../../phase5-trial9/reports/trial9_pooled_orbit_gpr_report.md) |
+| 上一圈有 L2 | Trial 9 的跨場 GPR 有條件改善；保留為[歷史結果](../../phase5-trial/trial9/reports/trial9_pooled_orbit_gpr_report.md) |
 
 Trial 10–12 修正的是**歷史 Phase 3 M1**，沒有試過修正 Phase 4 D-model。M1 的 $R_{\mathrm{P3},k}$ 使用同場暴前 L2，Phase 4 A 的 $R_{\mathrm{P41},k}$、$\tau_k^{\mathrm{P4A}}$ 使用同場事件 L2；本次只驗證 GPR **殘差層**的留場表現，沒有完成端到端無 L2 驗證。這 25 場也曾用來設計特徵，新的修正主張需用新磁暴檢驗。
 
 ## 證據與重算入口
 
-- [Trial 13 同圈核對](../../phase5-trial13/reports/trial13_m1_gpr_final_audit.md)：三版留場預測、圈與折號一致；無新 GPR 訓練
+- [Trial 13 同圈核對](../../phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)：三版留場預測、圈與折號一致；無新 GPR 訓練
 - [Trial 1–13 整合報告](phase_5_trial1_13_report.md)：各次嘗試與圖
-- [Trial 13 核對程式](../../phase5-trial13/code/prep_gpr_comparison.py)：本機 SQLite `phases/phase5-trial13/data/sqlite/swarm_a_phase5_m1_gpr_comparison_v1.sqlite`
+- [Trial 13 核對程式](../../phase5-trial/trial13/code/prep_gpr_comparison.py)：本機 SQLite `phases/phase5-trial/trial13/data/sqlite/swarm_a_phase5_m1_gpr_comparison_v1.sqlite`
 - [訓練分數補算](../code/prep_phase5_train_fit_audit.py)：本機 SQLite `data/sqlite/swarm_a_phase5_train_fit_audit_v1.sqlite`
 - [D-model 同圈評分](../code/prep_phase5_d_model_score.py)：本機 SQLite `data/sqlite/swarm_a_phase5_d_model_same_orbits_v1.sqlite`
 

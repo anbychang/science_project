@@ -53,7 +53,7 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 | 25 場全部 | 0.000689835 |
 | 逐場留一（拿掉一場重擬），範圍 | 0.000680036 至 0.000708432 |
 | 逐場留一的 jackknife 標準誤 | 0.000030（約 4.3%） |
-| 以場次重抽 300 次，95% 範圍 | 0.000638 至 0.000757（約 −7% 至 +10%） |
+| 以場次重抽 5,000 次，95% 範圍 | 0.000642 至 0.000754（約 −7% 至 +9%） |
 
 - 拿掉 S20231105T1654 時 G 最小，拿掉 S20240511T0214 時 G 最大。
 - 正式表不存 G 與 R 的不確定度。
@@ -82,6 +82,7 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 - 格點上最好的是 4.8 小時，RMSE 0.113047，比 4.75 小時（0.113044）還高一點。4.0 至 5.7 小時都在最佳值 1% 內。
 - 逐場各自擬合 `tau`（Phase 4 A 模型 D），RMSE 只改善 2.7%。
 - 逐場留一：每次拿掉一場，用其他 24 場選共同 `tau`。25 次結果為 4.7 至 5.3 小時，中位數 4.7，其中 24 次是 4.7 或 4.8。所以共同 `tau` 不是由某一場決定的。
+- 4.75 小時本身最早也是從這 25 場選出來的（2026-11-01，git 提交 `c0fb24d`）。所以「最低點就是 4.75 小時」只表示結果可以重現，不是獨立的證據。
 
 這些是同批資料內的檢查，沒有測試新事件的密度預測，也沒有取代 `tau_shared`。
 
@@ -89,22 +90,42 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 
 - 誤差最大的是 S20260321T0139（逐場 RMSE 0.215），其次是 S20260120T1152（0.213）與 S20240511T0214（0.205）。[Phase 2 審查](../../phase2/reports/phase2_audit.md)已記錄 S20240511T0214 的恢復期被窗口切斷。最小的是 S20250517T0516（0.048）。
 - 299 分鐘沒有觀測，來自 [Phase 3 審查](../../phase3/reports/phase3_audit.md#資料與參數)第 9 項。一圈平均把它們附近的 642 個窗口也排除，因為樣本不足 80%。
+- 窗口內樣本數的下限改成 50%、95% 或 100% 時，G 與 RMSE 的改變都不到 0.1%，所以 80% 不影響結論。
+
+## 與其他算法比較
+
+同樣的 214,912 分鐘、同樣的 25 場等權 RMSE：
+
+| 算法 | 每場調整基準 | 地磁活動 | RMSE |
+| --- | --- | --- | ---: |
+| 平靜密度 × `R_quiet` × `exp(G·H)`（4 A 的模型 A） | 只用磁暴前平靜期 | 有 | 0.205 |
+| 平靜密度，每場擬合一個倍率 | 有 | 沒有 | 0.222 |
+| 完整 MSIS，不調整 | 沒有 | 有（實際 ap） | 0.234 |
+| 完整 MSIS，每場擬合一個倍率 | 有 | 有（實際 ap） | 0.136 |
+| **正式 Phase 4** | 有 | 有（SME） | **0.113** |
+
+- 加入地磁活動那一項，RMSE 從 0.222 降到 0.113，少了約一半。
+- 和 MSIS 比較時，要用「完整 MSIS，每場擬合一個倍率」那一列（0.136），兩者才都用觀測調整過每場基準。Phase 4 少約 17%。拿 0.234 來比不公平。
+- Phase 4 多用了一個由同批資料擬合的 `G_fit`，還有一個從同批資料選出的 `tau_shared`。這張表仍是資料內比較，不能證明對新磁暴也比較好。
 
 ## 下游與保存研究
 
-**沒有程式讀正式 Phase 4 的輸出。** Phase 5 與 Phase 6 讀的是 Phase 4 的保存研究：
+**只有 4 A 與 4 B 讀正式 Phase 4 的輸出。** Phase 5 與 Phase 6 的程式讀的是這兩個保存研究：
 
 | 保存研究 | 響應時間 | 讀它的程式 |
 | --- | --- | --- |
 | [Phase 4 A](../../phase4-a/README.md) 的 `swarm_a_phase4_a_storm_tau.sqlite` | `tau_4A`，每場各自擬合 | Phase 3 Trial、Phase 5、Phase 5 Trial 1/7/8、Phase 5 V2、Phase 6，共 14 支 |
-| [Phase 4 B](../../phase4-b/README.md) | `tau_4B`，共同 4.75 小時 | Phase 5 V2 Ridge 的倍率目標 |
+| [Phase 4 B](../../phase4-b/README.md) | `tau_4B`，共同 4.75 小時 | Phase 5 V2 的 6 支程式，例如 Ridge 的倍率目標。它們讀舊表名 `phase4_v2_events` 或 `phase4_v2_minute`，現在讀不到 |
 
 `R_4B` 和 `R_fit` 現在用同樣的一圈平均和同樣的 4.75 小時，所以兩者完全相同。保存研究維持唯讀；要讓 Phase 5 改讀正式 Phase 4，須由 Anby 決定，並另建輸出。
 
 **Phase 4 A、B 已重建。** 2026-12-26 兩者改讀本 Phase 的 `storm_orbit_minute`，可以重跑；結果見兩份報告。下游還沒跟著重建，剩下的問題如下：
 
-- Phase 3 Trial 2、Phase 5 Trial 1 從 `prep_h_tau_phase` 匯入。這個模組與它的一圈平均 H 檔 `swarm_a_phase3_h_tau_phase.sqlite` 已刪除，所以匯入會失敗。
+- Phase 3 Trial 2、Phase 5 Trial 1、Phase 5 Trial 7 從 `prep_h_tau_phase` 匯入。這個模組已刪除，所以匯入會失敗。
+- Phase 5 讀 `swarm_a_phase3_h_tau_phase.sqlite`，這個一圈平均 H 檔已刪除。
+- Phase 5 V2 讀 4 B 的舊表名 `phase4_v2_events`、`phase4_v2_minute`。現在的表名是 `phase4_b_events`、`phase4_b_minute`。
 - Phase 3 Trial 1、Trial 2 與 Phase 5 Trial 10 讀舊的 `swarm_a_phase3_h_tau_phase_v1.sqlite`，這個檔已不存在。
-- 讀 4 A、4 B 欄位的下游要改用新欄名，例如 `h_orbit_nt`、`rho_l2_orbit_kg_m3`。
+- 讀 4 A、4 B 欄位的下游要改用新欄名，例如 `h_phase_nt` 改成 `h_orbit_nt`，`rho_l2_phase_kg_m3` 改成 `rho_l2_orbit_kg_m3`。
+- 不能只改名稱就沿用舊結論：舊欄位是前後各半圈的平均，新欄位是以前一整圈的平均，數值不同。
 
 這些下游程式依規則不改。要重跑其中任何一份，先由 Anby 決定怎麼修正。

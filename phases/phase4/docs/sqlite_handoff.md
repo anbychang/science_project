@@ -16,13 +16,13 @@ rho_fit[k,t] = rho_quiet_orbit[k,t] * R_fit[k] * exp(G_fit * H_orbit[t])
 
 ## 一圈平均（固定規則）
 
-Phase 4 以後只用這一種一圈平均。Phase 4 算一次，存進 `storm_orbit_minute`；4 A、4 B、Phase 5 與 Phase 6 直接讀這張表，不另外計算，也不改用其他窗口。
+Phase 4 以後只用這一種一圈平均。Phase 4 算一次，存進 `storm_orbit_minute`；4 A、4 B、Phase 5 與 Phase 6 都要直接讀這張表，不另外計算，也不改用其他窗口。4 A 與 4 B 已經這樣做；Phase 5 與 Phase 6 的保存結果還是舊版。
 
 - 窗口：只用這一分鐘**以前**的一整圈。`u` 是 Phase 1 的軌道角 `u_rad`，展開成連續遞增後，窗口是 `u` 落在 `(u[t] - 2*pi, u[t]]` 的分鐘，包含分鐘 `t` 本身。
 - 標籤：平均值標在窗口的結束分鐘 `t`。不使用前後各半圈的置中窗口，所以平均不用到 `t` 之後的資料。
 - 加權：每分鐘用 Phase 1 的 `paired_sample_count`（0、1 或 2 筆 30 秒樣本）加權。
 - 有效條件：窗口的開頭不早於該場第一分鐘（完整一圈）；窗口內實際樣本數至少是最多可能樣本數的 80%；三個平均值（`H`、觀測密度、平靜密度）都存在。
-- 代價：每場前約一圈（約 94 分鐘）沒有平均值。
+- 代價：每場前約一圈（93 至 95 分鐘）沒有平均值。
 
 程式是 [calc_orbit_average.py](../code/calc_orbit_average.py)。
 
@@ -58,11 +58,34 @@ H_shared[t]  = F[t] - 65
 
 `G_fit` 是 0.000689835 /nT。`H_orbit` 為 500 nT 時，`exp(0.000689835 * 500)` 約為 1.41，表示擬合密度比 `H_orbit = 0` 時高約 41%。
 
+| `H_orbit`（nT） | `exp(G_fit * H_orbit)` | 密度比 `H_orbit = 0` 時高 |
+| ---: | ---: | ---: |
+| 0 | 1.00 | 0% |
+| 100 | 1.07 | 7% |
+| 500 | 1.41 | 41% |
+| 1,000 | 1.99 | 99% |
+| 2,157（25 場的最大值，2024 年 5 月磁暴） | 4.43 | 343% |
+
+### 完整算一次
+
+`S20230805T0546` 的第一個有效分鐘（2023-08-03 06:37 UTC），數字都在 SQLite：
+
+```text
+rho_quiet_orbit = 6.530e-13 kg/m^3
+R_fit           = 0.9343
+H_orbit         = 131.9 nT
+
+地磁活動的增加 = exp(0.000689835 * 131.9)       = 1.095
+rho_fit        = 6.530e-13 * 0.9343 * 1.095     = 6.68e-13 kg/m^3
+觀測值         = 6.920e-13 kg/m^3
+殘差           = ln(6.920e-13 / 6.682e-13)      = 0.035，模型低估約 3.6%
+```
+
 ### 容易誤解的地方
 
-- `R_fit` 不是磁暴造成的增加倍數。磁暴的部分在 `exp(G_fit * H_shared)`。
+- `R_fit` 不是磁暴造成的增加倍數。磁暴的部分在 `exp(G_fit * H_orbit)`。
 - `R_fit` 也不是 Phase 3 的 `R_quiet`（欄名 `quiet_density_multiplier`）。`R_quiet` 只看磁暴前的平靜期；`R_fit` 用整個磁暴窗口擬合。
-- `tau_shared` 是這批資料選出的設定值，不是量到的物理時間。
+- `tau_shared` 是從這 25 場選出、再固定的設定值，不是量到的物理時間。[怎麼定的](plans/phase_4_execution_plan.md#響應時間-475-小時)
 - `H_shared` 和 `H_orbit` 可以小於 0，表示地磁活動比 65 nT 更平靜。
 
 ## storm_fit
@@ -78,7 +101,7 @@ H_shared[t]  = F[t] - 65
 
 ## storm_orbit_minute
 
-一場的一個有效分鐘一列，共 214912 列。鍵是 `(storm_id, minute_time_us)`。`minute_time_us` 是窗口結束分鐘的 Phase 1 `minute_time_us`。
+一場的一個有效分鐘一列，共 214,912 列。鍵是 `(storm_id, minute_time_us)`。`minute_time_us` 是窗口結束分鐘的 Phase 1 `minute_time_us`。
 
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |

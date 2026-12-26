@@ -1,6 +1,6 @@
 # Trial 索引
 
-狀態：[done]。本頁是所有 Trial 的入口，不把不同資料、不同校準機會或資料內／held-out 分數混成同一場競賽。現行下游密度基線是 Phase 4 B（25 場共用響應時間）；Phase 4 A 只保留給舊 Phase 5 的歷史追溯。Phase 5 的採用條件與各 Trial 決定見[總入口](../phases/phase5/README.md)。
+狀態：[done]。本頁是所有 Trial 的入口，不把不同資料、不同校準機會或資料內／held-out 分數混成同一場競賽。現行密度基線是[正式 Phase 4](../phases/phase4/README.md)（25 場共用響應時間），Phase 4 B 的結果與它相同；Phase 4 A 保留作比較。Phase 5 的保存結果來自 2026-12-26 重建前的 4 A、4 B。Phase 5 的採用條件與各 Trial 決定見[總入口](../phases/phase5/README.md)。
 
 ## 狀態定義
 
@@ -19,8 +19,8 @@
 
 | 位置 | 狀態 | 問題與結果 | 報告 |
 | --- | --- | --- | --- |
-| `phase4-a/` | [retained: descriptive] | Phase 4 A：每場自由擬合 `R_4A[k]` 與 `tau_4A[k]` 的模型 D，RMSE 0.109953；既有 Phase 5 仍讀 Phase 4 A | [joint-fit 報告](../phases/phase4-a/reports/trial4_joint_fit_tau15_report.md)、[資料血緣](../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md) |
-| `phase4-b/` | [retained] | Phase 4 B：4.75 小時共同響應的軌道相位平均研究；25 場、214,907 筆結果 | [保存報告](../phases/phase4-b/reports/shared_tau_grid_report.md)、[資料血緣](../phases/phase4-b/docs/lineage/shared_tau.md) |
+| `phase4-a/` | [retained: descriptive] | Phase 4 A：每場自由擬合 `R_4A[k]` 與 `tau_4A[k]` 的模型 D，RMSE 0.109947；既有 Phase 5 的結果來自重建前的 Phase 4 A | [joint-fit 報告](../phases/phase4-a/reports/trial4_joint_fit_tau15_report.md)、[資料血緣](../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md) |
+| `phase4-b/` | [retained] | Phase 4 B：固定 4.75 小時共同響應，檢查響應時間的敏感度；25 場、214,912 筆一圈平均，R 與 G 和正式 Phase 4 相同 | [保存報告](../phases/phase4-b/reports/shared_tau_grid_report.md)、[資料血緣](../phases/phase4-b/docs/lineage/shared_tau.md) |
 
 ## Phase 5 V2
 
@@ -30,32 +30,34 @@
 
 ## Phase5 殘差模型試驗
 
+13 個試驗的資料夾都在 [Phase 5 Trial](../phases/phase5-trial/README.md)。
+
 共同規則：Trial2--Trial5 對固定的 Phase 4 A 模型 D 做 20-train/5-test storm-group 評估，基線對數 RMSE 為 0.11005。Trial1 是同資料描述，不能與後四者並列為驗證成績。下表的 M1 是舊名，指 Phase 4 A 報告的模型 A；其他舊名見 [GLOSSARY](../GLOSSARY.md#舊報告的符號)。
 
 | Trial | 狀態 | 特徵／方法 | 結果 | 報告 |
 | --- | --- | --- | --- | --- |
-| 1 | [historical] | `H_tau_k, H_24h, SME, SYM-H, altitude` 的資料內 GPR | RMSE 0.02029；只代表貼合能力 | [Trial1](../phases/phase5-trial1/reports/phase_5_trial4_altitude_gpr_report.md) |
-| 2 | [done: negative] | 同五特徵固定 20/5 GPR | RMSE 0.11028，較基線 +0.00023 | [Trial2](../phases/phase5-trial2/reports/phase_5_trial4_groupcv20_5_report.md) |
-| 3 | [done: negative] | 移除高度的四 geomagnetic 特徵 nested GPR | RMSE 0.12014，較基線 +0.01009 | [Trial3](../phases/phase5-trial3/reports/phase_5_trial4_nested_groupcv_report.md) |
-| 4 | [done: negative] | `relative_time, tau, season_sin, season_cos` nested GPR | RMSE 0.11323，較基線 +0.00318；`tau` 只可回溯使用 | [Trial4](../phases/phase5-trial4/reports/phase_5_time_tau_season_report.md) |
-| 5 | [done: negative] | `dSYM-H/dt, ap_step, F10.7` nested GPR | RMSE 0.13203，較基線 +0.02198 | [Trial5](../phases/phase5-trial5/reports/phase_5_trial5_driver_report.md) |
-| 6 | [done: descriptive] | 同場短缺口內插；$t_0$、強變化區及事前選擇規則 | 定期選段全補 RMSE 0.04737；部分缺口補壞，尚無已驗證選擇器 | [Trial6 報告](../phases/phase5-trial6/reports/trial6_within_storm_ridge_report.md) |
-| 7 | [done: descriptive] | 原生一分鐘 L2 與 Phase 4 A 公式的點尺度延伸；只用前 60 分鐘殘差移動平均 | 20/25 場改善；合併 RMSE 0.18056 → 0.15374，仍非獨立預測 | [25 場 Trial7 報告](../phases/phase5-trial7/reports/trial7_25storm_past_mean_report.md) |
-| 8 | [done: descriptive] | 同場逐圈 GPR，只用過去 L2 估計下一圈 | 在相同 2,115 圈上，四輸入 GPR 0.04581，直接沿用上一圈 0.04211 | [Trial8 報告](../phases/phase5-trial8/reports/trial8_next_orbit_gpr_report.md) |
-| 9 | [historical] | 20 場訓練／5 場整場留出的共用逐圈 GPR；需上一圈 L2 | 在相同 2,115 圈上，GPR 0.03926；逐場 17/25 場勝過直接沿用；不作無 L2 終版 | [Trial9 報告](../phases/phase5-trial9/reports/trial9_pooled_orbit_gpr_report.md) |
-| 10 | [done: negative] | M1 大小、前一圈變化與三圈彎曲的 GPR | 2,235 圈對數密度 RMSE 0.20663 → 0.21960；不採用 | [Trial10 報告](../phases/phase5-trial10/reports/trial10_m1_shape_gpr_report.md) |
-| 11 | [done: negative] | M1、事件時間與局部斜率的 GPR | 2,235 圈對數密度 RMSE 0.20663 → 0.21922；不採用 | [Trial11 報告](../phases/phase5-trial11/reports/trial11_temporal_shape_gpr_report.md) |
-| 12 | [done: negative] | M1 峰值與累積高密度的 GPR | 2,235 圈對數密度 RMSE 0.20663 → 0.21395；不採用 | [Trial12 報告](../phases/phase5-trial12/reports/trial12_peak_context_gpr_report.md) |
-| 13 | [done: negative] | 相同 25 場與 2,235 圈統一核對 Trial10--Trial12，無新 GPR 訓練 | 三版對數密度 RMSE 均高於 M1；沒有可採用的無同場 L2 修正 | [Trial13 報告](../phases/phase5-trial13/reports/trial13_m1_gpr_final_audit.md) |
+| 1 | [historical] | `H_tau_k, H_24h, SME, SYM-H, altitude` 的資料內 GPR | RMSE 0.02029；只代表貼合能力 | [Trial1](../phases/phase5-trial/trial1/reports/phase_5_trial4_altitude_gpr_report.md) |
+| 2 | [done: negative] | 同五特徵固定 20/5 GPR | RMSE 0.11028，較基線 +0.00023 | [Trial2](../phases/phase5-trial/trial2/reports/phase_5_trial4_groupcv20_5_report.md) |
+| 3 | [done: negative] | 移除高度的四 geomagnetic 特徵 nested GPR | RMSE 0.12014，較基線 +0.01009 | [Trial3](../phases/phase5-trial/trial3/reports/phase_5_trial4_nested_groupcv_report.md) |
+| 4 | [done: negative] | `relative_time, tau, season_sin, season_cos` nested GPR | RMSE 0.11323，較基線 +0.00318；`tau` 只可回溯使用 | [Trial4](../phases/phase5-trial/trial4/reports/phase_5_time_tau_season_report.md) |
+| 5 | [done: negative] | `dSYM-H/dt, ap_step, F10.7` nested GPR | RMSE 0.13203，較基線 +0.02198 | [Trial5](../phases/phase5-trial/trial5/reports/phase_5_trial5_driver_report.md) |
+| 6 | [done: descriptive] | 同場短缺口內插；$t_0$、強變化區及事前選擇規則 | 定期選段全補 RMSE 0.04737；部分缺口補壞，尚無已驗證選擇器 | [Trial6 報告](../phases/phase5-trial/trial6/reports/trial6_within_storm_ridge_report.md) |
+| 7 | [done: descriptive] | 原生一分鐘 L2 與 Phase 4 A 公式的點尺度延伸；只用前 60 分鐘殘差移動平均 | 20/25 場改善；合併 RMSE 0.18056 → 0.15374，仍非獨立預測 | [25 場 Trial7 報告](../phases/phase5-trial/trial7/reports/trial7_25storm_past_mean_report.md) |
+| 8 | [done: descriptive] | 同場逐圈 GPR，只用過去 L2 估計下一圈 | 在相同 2,115 圈上，四輸入 GPR 0.04581，直接沿用上一圈 0.04211 | [Trial8 報告](../phases/phase5-trial/trial8/reports/trial8_next_orbit_gpr_report.md) |
+| 9 | [historical] | 20 場訓練／5 場整場留出的共用逐圈 GPR；需上一圈 L2 | 在相同 2,115 圈上，GPR 0.03926；逐場 17/25 場勝過直接沿用；不作無 L2 終版 | [Trial9 報告](../phases/phase5-trial/trial9/reports/trial9_pooled_orbit_gpr_report.md) |
+| 10 | [done: negative] | M1 大小、前一圈變化與三圈彎曲的 GPR | 2,235 圈對數密度 RMSE 0.20663 → 0.21960；不採用 | [Trial10 報告](../phases/phase5-trial/trial10/reports/trial10_m1_shape_gpr_report.md) |
+| 11 | [done: negative] | M1、事件時間與局部斜率的 GPR | 2,235 圈對數密度 RMSE 0.20663 → 0.21922；不採用 | [Trial11 報告](../phases/phase5-trial/trial11/reports/trial11_temporal_shape_gpr_report.md) |
+| 12 | [done: negative] | M1 峰值與累積高密度的 GPR | 2,235 圈對數密度 RMSE 0.20663 → 0.21395；不採用 | [Trial12 報告](../phases/phase5-trial/trial12/reports/trial12_peak_context_gpr_report.md) |
+| 13 | [done: negative] | 相同 25 場與 2,235 圈統一核對 Trial10--Trial12，無新 GPR 訓練 | 三版對數密度 RMSE 均高於 M1；沒有可採用的無同場 L2 修正 | [Trial13 報告](../phases/phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md) |
 
-十三個 Trial 的共同解讀見[Phase 5 整合報告](../phases/phase5/reports/phase_5_trial1_13_report.md)。[最終報告](../phases/phase5/reports/phase_5_report.md)記錄整場沒有目標 L2 時不採用已測 GPR 的決定；重算與歷史入口見[Phase 5 README](../phases/phase5/README.md)。這批測試沒有完成端到端無 L2 密度預報驗證。Trial1--Trial5 的特徵與消融見[特徵貢獻整理](../phases/phase5-trial2/reports/phase_5_feature_contribution_summary.md)及[單一特徵 GPR 消融](../phases/phase5-trial2/reports/phase_5_feature_ablation_report.md)。
+十三個 Trial 的共同解讀見[Phase 5 整合報告](../phases/phase5/reports/phase_5_trial1_13_report.md)。[最終報告](../phases/phase5/reports/phase_5_report.md)記錄整場沒有目標 L2 時不採用已測 GPR 的決定；重算與歷史入口見[Phase 5 README](../phases/phase5/README.md)。這批測試沒有完成端到端無 L2 密度預報驗證。Trial1--Trial5 的特徵與消融見[特徵貢獻整理](../phases/phase5-trial/trial2/reports/phase_5_feature_contribution_summary.md)及[單一特徵 GPR 消融](../phases/phase5-trial/trial2/reports/phase_5_feature_ablation_report.md)。
 
 ## 採用界線
 
 ```text
 Phase3 historical trials ──> retained only
 Phase4 A (model D) ───────> retained; old Phase 5 only
-Phase4 B (shared tau) ────> current descriptive density baseline
+Phase4 (shared tau) ──────> current descriptive density baseline; Phase4 B gives the same fit
 Phase3 Trial5 ────────────> working; not downstream
 Phase5 Trial1--Trial13 ───> research evidence
 Phase5 historical Trial9 -> Phase4 A + previous-orbit L2 to pooled GPR

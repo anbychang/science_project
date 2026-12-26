@@ -6,7 +6,7 @@
 
 ## 用途
 
-這份備忘保存擬合當時的資料邊界與規格。數值結論只以 [Phase 4 A 報告](trial4_joint_fit_tau15_report.md)和其 SQLite 為準。
+這份備忘保存這次擬合的資料邊界與規格。數值結論只以 [Phase 4 A 報告](trial4_joint_fit_tau15_report.md)和其 SQLite 為準。
 
 ## 資料邊界
 
