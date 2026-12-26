@@ -5,8 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from calc_phase4_v2_fit import fit_shared_tau
-from load_phase4_v2_inputs import load_storm_orbit_inputs, storm_response
+from calc_phase4_b_fit import fit_shared_tau
+from load_phase4_b_inputs import load_storm_orbit_inputs, storm_response
 
 
 OUTPUT = Path("phases/phase4-b/data/sqlite/swarm_a_phase4_b_tau_grid.sqlite")
@@ -38,7 +38,7 @@ def main() -> None:
             );
         """)
         database.executemany("INSERT INTO shared_tau_grid VALUES (?,?,?,?)",
-                             ((tau, gain, rmse, "shared_tau_grid_v1")
+                             ((tau, gain, rmse, "shared_tau_grid")
                               for tau, gain, rmse in results))
     print(f"best shared tau={best[0]:.1f} h, RMSE={best[2]:.6f}, G={best[1]:.9f}")
 

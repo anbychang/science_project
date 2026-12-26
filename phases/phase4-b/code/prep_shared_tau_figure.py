@@ -15,7 +15,7 @@ OUTPUT = Path("phases/phase4-b/figures/shared_tau_rmse.png")
 
 
 def load_scores(database_name: str, table_name: str) -> list[tuple[float, float]]:
-    """Input: V2 SQLite name and table. Output: [(tau h, event-equal log RMSE)]."""
+    """Input: Phase 4 B SQLite name and table. Output: [(tau h, event-equal log RMSE)]."""
     source = DATA_DIR / database_name
     uri = f"file:{source.resolve().as_posix()}?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as database:

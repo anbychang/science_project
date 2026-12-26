@@ -21,7 +21,7 @@ $$
 
 Phase 4 B 的 $R_{\mathrm{P4},k}$ 用同場 L2 密度回溯擬合，並非物理真值，也不是事件發生時已知的答案。逐分鐘資料用來做事件特徵；獨立的 $R_{\mathrm{P4},k}$ 標籤仍只有 25 個。
 
-Phase 4 B 來源庫在本次整理期間重新產生，`r_fit` 完整精度出現約 $10^{-13}$ 的差異。先前的 `phase4_v2_r_targets_v1.sqlite` 與 `storm_r_ridge_v20.sqlite` 保留為舊來源快照；現行目標快照 v2 與 Ridge 結果 v21 已重算，25 個 `r_fit` 均與目前來源 SQL 逐筆完全相同。報告中的六位小數結果未因此改變。
+Phase 4 B 來源庫在本次整理期間重新產生，`r_fit` 完整精度出現約 $10^{-13}$ 的差異。舊來源快照已刪除；現行目標快照 v2 與 Ridge 結果 v21 已重算，25 個 `r_fit` 均與目前來源 SQL 逐筆完全相同。報告中的六位小數結果未因此改變。
 
 ## Phase 4 B 與資料串接核對
 
@@ -145,4 +145,4 @@ Ridge 曲線在這 25 場的逐場 log-density RMSE 均高於同場擬合 V1 的
 
 重算入口是 `code/prep_phase4_v2_r_targets.py`、`code/prep_storm_r_ridge.py`、`code/prep_storm_r_ridge_density.py` 與 `code/prep_storm_r_ridge_density_figure.py`；既有輸出不覆寫。資料血緣見[Phase 5 V2 Ridge](../docs/lineage/storm_r_ridge.md)。Ridge 結果庫 `data/sqlite/storm_r_ridge_v21.sqlite` 有 25 場目標、575 筆因素、137 組候選、5 筆折分數、25 場留出預測、3 筆最終係數。密度比較庫 `data/sqlite/storm_r_ridge_density_v1.sqlite` 有 214,907 筆分鐘值及 25 筆逐場分數。25 個 $R_{\mathrm{P4},k}$ 與 Phase 4 B 來源逐筆完全一致；20 個校準段在切分時保持完整，五組各 5 場算分，兩庫 SQLite `integrity_check=ok`。
 
-決定：Phase 5 V2 的 Ridge 保留為**探索性候選**；先前 GPR 試驗保留在[歷史報告](storm_r_gpr_report.md)，不進目前主線。Phase 7 固定三個因素、既有標準化、係數與截距，沒有用新事件答案重新挑因素；五場逐圈 MAE 與 RMSE 差距極小，未支持它優於 M0，因此不升級為正式下游輸入。若要主張即時預報，仍須改寫依首次強 SYM-H 低點選校準段的流程，並增加外部事件數。
+決定：Phase 5 V2 的 Ridge 保留為**探索性候選**；先前的 GPR 試驗已刪除，不進目前主線。Phase 7 固定三個因素、既有標準化、係數與截距，沒有用新事件答案重新挑因素；五場逐圈 MAE 與 RMSE 差距極小，未支持它優於 M0，因此不升級為正式下游輸入。若要主張即時預報，仍須改寫依首次強 SYM-H 低點選校準段的流程，並增加外部事件數。

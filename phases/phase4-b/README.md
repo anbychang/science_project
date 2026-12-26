@@ -8,9 +8,9 @@
 
 ## 保存檔案
 
-讀取本目錄 `data/sqlite/swarm_a_phase4_b_shared_tau.sqlite`，表為 `phase4_v2_minute`。
+讀取本目錄 `data/sqlite/swarm_a_phase4_b_shared_tau.sqlite`，表為 `phase4_b_minute`。
 
-每場的 `R_4B[k]` 讀同一個 SQLite 的 `phase4_v2_tau_fixed_r_v1.r_k_tau_fixed`；[報告內的 25 場表格](reports/shared_tau_grid_report.md)列出六位小數。`phase4_v2_events.r_fit` 與逐分鐘 `r_fit` 保留同一完整精度，供既有 Phase 4 B 讀取端使用。共同固定的 `tau_4B` 記在 `phase4_v2_metadata.tau_fixed_hours`；沒有儲存或讀取 Phase 4 A 的逐場 `tau_4A[k]`。
+每場的 `R_4B[k]` 讀同一個 SQLite 的 `phase4_b_tau_fixed_r.r_k_tau_fixed`；[報告內的 25 場表格](reports/shared_tau_grid_report.md)列出六位小數。`phase4_b_events.r_fit` 與逐分鐘 `r_fit` 保留同一完整精度，供既有 Phase 4 B 讀取端使用。共同固定的 `tau_4B` 記在 `phase4_b_metadata.tau_fixed_hours`；沒有儲存或讀取 Phase 4 A 的逐場 `tau_4A[k]`。
 
 ## 使用前要知道
 

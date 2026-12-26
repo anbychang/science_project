@@ -26,7 +26,3 @@ Phase 3 原本 R + Phase 2／1 天氣 -> 25 場 × 23 因素
 | 來源、key 與表結構 | [Ridge 資料血緣](docs/lineage/storm_r_ridge.md) |
 
 在乾淨工作目錄依序執行 `python phases/phase5-v2/code/prep_phase4_v2_r_targets.py`、`python phases/phase5-v2/code/prep_storm_r_ridge.py`、`python phases/phase5-v2/code/prep_storm_r_ridge_density.py`、`python phases/phase5-v2/code/prep_storm_r_ridge_density_figure.py`。既有輸出拒絕覆寫；來源庫唯讀。
-
-## 歷史探索
-
-先前的 GPR、單因素線性、分組驗證與第十四至十九輪特徵搜尋都保留為[歷史試驗紀錄](reports/storm_r_gpr_report.md)。它們的程式和 SQLite 不作現行 Ridge 主線輸入。

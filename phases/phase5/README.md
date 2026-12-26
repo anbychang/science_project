@@ -23,6 +23,6 @@
 
 ## 歷史 Trial9 輸出
 
-本目錄 `code/prep_phase5_direct_gpr.py`、`code/prep_phase5_density_overview.py`、`data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`、`data/models/` 與 `figures/phase5_density_25storm_overview.png` 重現的是**有上一圈 L2**的 Trial9 延伸版。原檔保留供查核，不作無 L2 終版的推論入口。[歷史資料血緣](docs/lineage/phase5_pooled_orbit_gpr.md)記錄來源、欄位與相位錨點。早期 CSV/JSON 留在 `data/retained_csv_v1/`，只作歷史對照。
+本目錄 `code/prep_phase5_direct_gpr.py`、`code/prep_phase5_density_overview.py`、`data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`、`data/models/` 與 `figures/phase5_density_25storm_overview.png` 重現的是**有上一圈 L2**的 Trial9 延伸版。原檔保留供查核，不作無 L2 終版的推論入口。[歷史資料血緣](docs/lineage/phase5_pooled_orbit_gpr.md)記錄來源、欄位與相位錨點。
 
 `code/` 也保留 Trial1--Trial5 的共用計算程式；[原 Trial1--Trial7 計畫](docs/plans/PLAN.md)是歷史方法紀錄。這些檔案與 Trial9 模型都不因終版判定而刪除；它們的數字不能被改稱為整場無 L2 的修正效果。

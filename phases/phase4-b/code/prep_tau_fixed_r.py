@@ -12,45 +12,45 @@ EXPECTED_MINUTES = 214_912
 
 
 def save_tau_fixed_r() -> None:
-    """Input: existing v2 event/minute tables. Output: keyed tau-fixed R table in v2 SQLite."""
+    """Input: existing Phase 4 B event and minute tables. Output: keyed tau-fixed R table in the Phase 4 B SQLite."""
     with closing(sqlite3.connect(SOURCE)) as database:
         if database.execute("""
             SELECT 1 FROM sqlite_master WHERE type='table'
-            AND name='phase4_v2_tau_fixed_r_v1'
+            AND name='phase4_b_tau_fixed_r'
         """).fetchone():
             raise FileExistsError("Fixed-tau R table already exists; refusing to replace it.")
         events = database.execute("""
             SELECT storm_id,r_fit,tau_hours
-            FROM phase4_v2_events ORDER BY storm_id
+            FROM phase4_b_events ORDER BY storm_id
         """).fetchall()
         minute_count, mismatches = database.execute("""
             SELECT count(*),sum(CASE WHEN m.r_fit!=e.r_fit OR
                 m.tau_hours!=e.tau_hours OR m.gain_per_nt!=e.gain_per_nt
                 THEN 1 ELSE 0 END)
-            FROM phase4_v2_minute AS m
-            JOIN phase4_v2_events AS e USING (storm_id)
+            FROM phase4_b_minute AS m
+            JOIN phase4_b_events AS e USING (storm_id)
         """).fetchone()
         if (len(events) != EXPECTED_EVENTS or minute_count != EXPECTED_MINUTES
                 or mismatches or len({tau for _, _, tau in events}) != 1
                 or any(r_fit <= 0 for _, r_fit, _ in events)):
-            raise ValueError("Phase 4 v2 event parameters do not match the minute output.")
+            raise ValueError("Phase 4 B event parameters do not match the minute output.")
         with database:
             database.execute("""
-                CREATE TABLE phase4_v2_tau_fixed_r_v1 (
+                CREATE TABLE phase4_b_tau_fixed_r (
                     storm_id TEXT PRIMARY KEY,
                     r_k_tau_fixed REAL NOT NULL CHECK(r_k_tau_fixed>0),
                     algorithm_version TEXT NOT NULL
                 )
             """)
             database.executemany("""
-                INSERT INTO phase4_v2_tau_fixed_r_v1 VALUES (?,?,?)
+                INSERT INTO phase4_b_tau_fixed_r VALUES (?,?,?)
             """, ((storm_id, r_fit, ALGORITHM_VERSION)
                   for storm_id, r_fit, _ in events))
             database.execute("""
-                INSERT OR REPLACE INTO phase4_v2_metadata VALUES (?,?)
+                INSERT OR REPLACE INTO phase4_b_metadata VALUES (?,?)
             """, ("tau_fixed_hours", str(events[0][2])))
         if database.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-            raise ValueError("Phase 4 v2 SQLite integrity check failed.")
+            raise ValueError("Phase 4 B SQLite integrity check failed.")
     print(f"Saved {len(events)} fixed-tau R values in {SOURCE}")
 
 

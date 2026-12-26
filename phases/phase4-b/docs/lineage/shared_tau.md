@@ -46,7 +46,7 @@ shared_tau_grid (derived；欄位節錄)
     tau_hours: 4.750e+0 (h),
     gain_per_nt: 6.898e-4 (1/nT),
     event_equal_rmse_log_density: 1.130e-1,
-    algorithm_version: shared_tau_grid_v1
+    algorithm_version: shared_tau_grid
   },
   ...
 ]
@@ -57,7 +57,7 @@ shared_tau_grid (derived；欄位節錄)
 #### [P4.B.2] 固定共同 tau -> 一圈平均密度 [done]
 
 ```text
-prep_phase4_v2_density.py -> fitted_density() -> main()
+prep_phase4_b_density.py -> fitted_density() -> main()
 
 tau_4B 固定為 Phase 4 的 4.75 h（讀 prep_storm_fit.TAU_HOURS），重新擬合 25 個 R_4B[k] 與共同 G_4B。
 rho_4B = rho_quiet_orbit * R_4B[k] * exp(G_4B * H_4B)。
@@ -69,13 +69,13 @@ swarm_a_minute_features、storm_orbit_minute
 ```
 
 ```text
-phase4_v2_minute (derived；欄位節錄)
+phase4_b_minute (derived；欄位節錄)
 [
   {
     storm_id: S20230805T0546,
     time_us: 1691044620000000 (us),
     h_orbit_nt: 1.319e+2 (nT),
-    rho_phase4_v2_orbit_kg_m3: 6.682e-13 (kg/m^3),
+    rho_phase4_b_orbit_kg_m3: 6.682e-13 (kg/m^3),
     residual_log_density: 3.502e-2,
     r_fit: 9.343e-1,
     tau_hours: 4.750e+0 (h),
@@ -86,7 +86,7 @@ phase4_v2_minute (derived；欄位節錄)
 ]
 ```
 
-輸出 key 是 `{storm_id, time_us}`，`time_us` 就是 Phase 4 `storm_orbit_minute` 的 `minute_time_us`；`time_us` 仍是同一 UTC 分鐘錨點。`phase4_v2_events` 保存每場 `R_4B[k]`、筆數、RMSE；`tau_hours` 均為固定值 4.75 h，不是 Phase 4 A 的逐場 `tau_4A[k]`。metadata 保存選模與回溯界線。214,912 筆分鐘列、25 場，`PRAGMA integrity_check=ok`；逐分鐘重算的事件等權 RMSE 0.113043556076 與格點在 4.75 h 的分數一致；25 個 R 與 G 和正式 Phase 4 相同。Phase 5／6 既有結果是用重建前的 Phase 4 A 算的，尚未重建。
+輸出 key 是 `{storm_id, time_us}`，`time_us` 就是 Phase 4 `storm_orbit_minute` 的 `minute_time_us`；`time_us` 仍是同一 UTC 分鐘錨點。`phase4_b_events` 保存每場 `R_4B[k]`、筆數、RMSE；`tau_hours` 均為固定值 4.75 h，不是 Phase 4 A 的逐場 `tau_4A[k]`。metadata 保存選模與回溯界線。214,912 筆分鐘列、25 場，`PRAGMA integrity_check=ok`；逐分鐘重算的事件等權 RMSE 0.113043556076 與格點在 4.75 h 的分數一致；25 個 R 與 G 和正式 Phase 4 相同。Phase 5／6 既有結果是用重建前的 Phase 4 A 算的，尚未重建。
 
 #### [P4.B.3] 固定 tau 的每場 R 表 [done]
 
@@ -98,7 +98,7 @@ prep_tau_fixed_r.py -> save_tau_fixed_r()
 ```
 
 ```text
-phase4_v2_events (derived；欄位節錄)
+phase4_b_events (derived；欄位節錄)
 [
   {
     storm_id: S20230805T0546,
@@ -110,7 +110,7 @@ phase4_v2_events (derived；欄位節錄)
 ```
 
 ```text
-phase4_v2_tau_fixed_r_v1 (derived；欄位節錄)
+phase4_b_tau_fixed_r (derived；欄位節錄)
 [
   {
     storm_id: S20230805T0546,
@@ -121,4 +121,4 @@ phase4_v2_tau_fixed_r_v1 (derived；欄位節錄)
 ]
 ```
 
-輸出以 `storm_id` 對應同一場事件；`phase4_v2_metadata.tau_fixed_hours=4.75`。每個 `R_4B[k]` 是同場 L2 回溯擬合值，不是可預報的物理參數。
+輸出以 `storm_id` 對應同一場事件；`phase4_b_metadata.tau_fixed_hours=4.75`。每個 `R_4B[k]` 是同場 L2 回溯擬合值，不是可預報的物理參數。

@@ -11,7 +11,7 @@
 P6.4 差異直接出現在重建的逐圈 POD mean，並傳入 observed delta 與 error；模型預測欄未變。其量級與浮點聚合差異相容，但未找回原始 iter5000 庫，不能把浮點運算順序認定為已證明的唯一原因。保留差異，不修改方法或容差。
 
 重建來源：`phases/phase1/data/sqlite/swarm_a_legacy_2023_2026_rebuilt.sqlite`。比較輸入：`phases/phase6/data/sqlite/swarm_a_phase6_4_decay_comparison_v1.sqlite`，唯讀開啟。
-隔離輸出：`phases/phase6/data/sqlite/rebuilt_2023_2026/`。DNSAPOD manifest 共 1096 天，原 `load_manifest` 的檔案、日期及 SHA-256 驗證通過。
+隔離輸出：`phases/phase6/data/sqlite/rebuilt_2023_2026/`（2026-12-26 已刪除，因為它是重複的驗證複本）。DNSAPOD manifest 共 1096 天，原 `load_manifest` 的檔案、日期及 SHA-256 驗證通過。
 
 ## 逐鍵逐欄比較
 

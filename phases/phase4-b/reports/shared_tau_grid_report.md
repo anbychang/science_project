@@ -14,13 +14,13 @@
 
 | 名稱 | 意思 | 怎麼得到 | 單位 | 存在哪裡 |
 | --- | --- | --- | --- | --- |
-| `rho_l2[k,i]` | 衛星觀測密度的一圈平均，也是擬合目標 | 讀正式 Phase 4 `storm_orbit_minute.rho_l2_orbit_kg_m3` | kg/m^3 | `phase4_v2_minute.rho_l2_orbit_kg_m3` |
-| `rho_quiet[k,i]` | 平靜密度的一圈平均 | 讀正式 Phase 4 `storm_orbit_minute.rho_msis_quiet_orbit_kg_m3`（Phase 3 平靜密度，ap = 4 的 NRLMSIS） | kg/m^3 | `phase4_v2_minute.rho_msis_quiet_orbit_kg_m3` |
-| `rho_4B[k,i]` | Phase 4 B 算出的密度 | 由[模型公式](#模型與估計量)計算 | kg/m^3 | `phase4_v2_minute.rho_phase4_v2_orbit_kg_m3` |
-| `R_4B[k]` | 第 `k` 場的密度倍率，調整該場的平靜密度基準 | 每場擬合一個，必須大於 0 | 無 | `phase4_v2_tau_fixed_r_v1.r_k_tau_fixed`；相同的值也在 `phase4_v2_events.r_fit` |
-| `G_4B` | 增益：SME 響應每增加 1 nT，密度對數增加多少 | 25 場共同擬合一個，限制大於 0 | 1/nT | `phase4_v2_events.gain_per_nt` |
-| `tau_4B` | 響應時間：過去的 SME 影響多久才消退 | 固定為正式 Phase 4 的 4.75 h，25 場共用 | 小時 | `phase4_v2_metadata` 中 `name='tau_fixed_hours'` 的 `value` |
-| `H_4B[k,i]` | SME 響應的一圈平均 | SME 做記憶時間 `tau_4B` 的記憶平均並扣 65 nT，再用 Phase 4 的窗口取一圈平均 | nT | `phase4_v2_minute.h_orbit_nt` |
+| `rho_l2[k,i]` | 衛星觀測密度的一圈平均，也是擬合目標 | 讀正式 Phase 4 `storm_orbit_minute.rho_l2_orbit_kg_m3` | kg/m^3 | `phase4_b_minute.rho_l2_orbit_kg_m3` |
+| `rho_quiet[k,i]` | 平靜密度的一圈平均 | 讀正式 Phase 4 `storm_orbit_minute.rho_msis_quiet_orbit_kg_m3`（Phase 3 平靜密度，ap = 4 的 NRLMSIS） | kg/m^3 | `phase4_b_minute.rho_msis_quiet_orbit_kg_m3` |
+| `rho_4B[k,i]` | Phase 4 B 算出的密度 | 由[模型公式](#模型與估計量)計算 | kg/m^3 | `phase4_b_minute.rho_phase4_b_orbit_kg_m3` |
+| `R_4B[k]` | 第 `k` 場的密度倍率，調整該場的平靜密度基準 | 每場擬合一個，必須大於 0 | 無 | `phase4_b_tau_fixed_r.r_k_tau_fixed`；相同的值也在 `phase4_b_events.r_fit` |
+| `G_4B` | 增益：SME 響應每增加 1 nT，密度對數增加多少 | 25 場共同擬合一個，限制大於 0 | 1/nT | `phase4_b_events.gain_per_nt` |
+| `tau_4B` | 響應時間：過去的 SME 影響多久才消退 | 固定為正式 Phase 4 的 4.75 h，25 場共用 | 小時 | `phase4_b_metadata` 中 `name='tau_fixed_hours'` 的 `value` |
+| `H_4B[k,i]` | SME 響應的一圈平均 | SME 做記憶時間 `tau_4B` 的記憶平均並扣 65 nT，再用 Phase 4 的窗口取一圈平均 | nT | `phase4_b_minute.h_orbit_nt` |
 
 - `R_4B[k]` 用同場的觀測密度擬合，不是事前已知的物理量，也不能當預報參數。
 - `tau_4B` 是決定的固定值，不是測得的物理時間常數。
@@ -120,7 +120,7 @@ tau 不從這個搜尋選出，固定用 Phase 4 的 4.75 h。搜尋只用來看
 
 ## 固定 tau 後的每場結果
 
-固定 `tau_4B` = 4.75 h 後，從上游重算 `H_4B[k,i]`、`R_4B[k]` 與 `G_4B`，並在每個有效分鐘產生 `rho_4B[k,i]`。`R_4B` 欄取自 `phase4_v2_tau_fixed_r_v1.r_k_tau_fixed`；事件 RMSE 取自 `phase4_v2_events.rmse_log_density`。表中顯示值經四捨五入，資料庫保留完整精度。
+固定 `tau_4B` = 4.75 h 後，從上游重算 `H_4B[k,i]`、`R_4B[k]` 與 `G_4B`，並在每個有效分鐘產生 `rho_4B[k,i]`。`R_4B` 欄取自 `phase4_b_tau_fixed_r.r_k_tau_fixed`；事件 RMSE 取自 `phase4_b_events.rmse_log_density`。表中顯示值經四捨五入，資料庫保留完整精度。
 
 | 事件 `storm_id` | 有效分鐘 | `R_4B` | 事件對數 RMSE |
 | --- | ---: | ---: | ---: |
@@ -159,12 +159,12 @@ tau 不從這個搜尋選出，固定用 Phase 4 的 4.75 h。搜尋只用來看
 | SQLite | Table | 主鍵與內容 |
 | --- | --- | --- |
 | `swarm_a_phase4_b_tau_grid.sqlite` | `shared_tau_grid` | `tau_hours`；61 個候選的 G 與事件等權 RMSE |
-| `swarm_a_phase4_b_shared_tau.sqlite` | `phase4_v2_minute` | `{storm_id, time_us}`；214,912 筆 `H_4B[k,i]`、L2／quiet／Phase 4 B 一圈平均密度、對數殘差、參數 |
-| 同上 | `phase4_v2_events` | `storm_id`；25 場的 `R_4B[k]`、有效分鐘數、事件 RMSE |
-| 同上 | `phase4_v2_tau_fixed_r_v1` | `storm_id`；25 個明確命名的 `r_k_tau_fixed` |
-| 同上 | `phase4_v2_metadata` | 選模方式、來源、回溯狀態及 `tau_fixed_hours=4.75` |
+| `swarm_a_phase4_b_shared_tau.sqlite` | `phase4_b_minute` | `{storm_id, time_us}`；214,912 筆 `H_4B[k,i]`、L2／quiet／Phase 4 B 一圈平均密度、對數殘差、參數 |
+| 同上 | `phase4_b_events` | `storm_id`；25 場的 `R_4B[k]`、有效分鐘數、事件 RMSE |
+| 同上 | `phase4_b_tau_fixed_r` | `storm_id`；25 個明確命名的 `r_k_tau_fixed` |
+| 同上 | `phase4_b_metadata` | 選模方式、來源、回溯狀態及 `tau_fixed_hours=4.75` |
 
-`phase4_v2_minute` 和 `phase4_v2_events` 的 `tau_hours` 都是同一個固定值 4.75 h；沒有 Phase 4 A 的逐場 `tau_4A[k]`。獨立的 `R_4B[k]` 表不重複儲存 tau。各衍生表保留 `algorithm_version`；原始與凍結上游表保持唯讀。
+`phase4_b_minute` 和 `phase4_b_events` 的 `tau_hours` 都是同一個固定值 4.75 h；沒有 Phase 4 A 的逐場 `tau_4A[k]`。獨立的 `R_4B[k]` 表不重複儲存 tau。各衍生表保留 `algorithm_version`；原始與凍結上游表保持唯讀。
 
 核對結果：格點 61 筆、事件 25 筆、固定 tau 的 `R_4B[k]` 25 筆、分鐘 214,912 筆；事件與分鐘參數一致，沒有孤立的分鐘事件鍵。逐分鐘殘差回算的事件等權 RMSE 與格點在 4.75 h 的分數一致。Phase 4 B SQLite 的 `PRAGMA integrity_check=ok`。
 
@@ -172,6 +172,6 @@ tau 不從這個搜尋選出，固定用 Phase 4 的 4.75 h。搜尋只用來看
 
 ## 重算入口與研究界線
 
-從專案根目錄，以 `PYTHONPATH=.` 依序執行 [tau 格點](../code/prep_shared_tau_grid.py)、[一圈平均密度](../code/prep_phase4_v2_density.py)、[固定 tau 的 R 表](../code/prep_tau_fixed_r.py)；先重建正式 Phase 4。密度步驟會重建整個 SQLite，所以之後一定要重跑 R 表步驟；[產圖程式](../code/prep_shared_tau_figure.py)讀取格點 SQLite 重畫上圖。重建時直接取代舊輸出。資料流詳見[資料血緣](../docs/lineage/shared_tau.md)。SQLite 依專案規則不提交 Git，報告、圖與程式有版本紀錄。
+從專案根目錄，以 `PYTHONPATH=.` 依序執行 [tau 格點](../code/prep_shared_tau_grid.py)、[一圈平均密度](../code/prep_phase4_b_density.py)、[固定 tau 的 R 表](../code/prep_tau_fixed_r.py)；先重建正式 Phase 4。密度步驟會重建整個 SQLite，所以之後一定要重跑 R 表步驟；[產圖程式](../code/prep_shared_tau_figure.py)讀取格點 SQLite 重畫上圖。重建時直接取代舊輸出。資料流詳見[資料血緣](../docs/lineage/shared_tau.md)。SQLite 依專案規則不提交 Git，報告、圖與程式有版本紀錄。
 
 本報告只支持「在既定 25 場、既定密度產品與事件等權損失下，固定共同 tau 的描述性擬合結果」。25 場全部同時用於 tau 選擇、R 與 G 擬合，沒有 20/5 留出驗證。模型沒有處理未見事件、因果辨識、物理時間常數校準或無 L2 的預報。Phase 5 等既有下游結果須按其實際來源版本辨識，不能因本報告改標為 Phase 4 B。
