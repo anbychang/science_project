@@ -13,6 +13,7 @@
 | Phase 4 | 2026-12-26 改用「這一分鐘以前一整圈」的平均重建。25 場共用響應時間 4.75 小時，整體誤差 0.113044。4 A、4 B 已跟著重建 |
 | Phase 5 | 已交付 2,640 個練習樣本與 25 場倍率估計。Phase 4 到 Phase 5 的輸入與查法見[交接規格](../phases/phase5/sqlite_handoff.md#phase-4-交接) |
 | Phase 6 | 已使用 Phase 5 正式倍率。25 場總下降改善率為 41.64%，屬回溯比較。 [Phase 6 結果](../phases/phase6/README.md#使用前要知道) |
+| Phase 7 | 2026-12-27 完成外部驗證。24 場早期磁暴（2015-01 至 2023-05）總下降改善率 51.26%，95% 區間 35.17% 至 63.34%。改善主要來自 `R_near2`。十秒平均軌道沿用十二年庫，已逐列核對。 [Phase 7 結果](../phases/phase7/README.md#使用前要知道) |
 
 Phase 0–3 的正式鏈已完成唯讀查核，見[整理與複查紀錄](../reports/three_year_chain_check.md)。
 
@@ -23,6 +24,17 @@ Phase 0–3 的正式鏈已完成唯讀查核，見[整理與複查紀錄](../re
 - **重建有順序。** Phase 1 重建後，要依序重建 Phase 2、3、4。`ap_now` 的意義不變，Phase 3 不用改程式。
 - **下游先檢查欄位。** 讀分鐘表前呼叫 `minute_limits.check_minute_use`；Phase 2–4 已使用。
 - **Phase 4 重建後，依序重建 Phase 5 的一圈倍率庫與倍率估計庫。** 命令見 [Phase 5](../phases/phase5/README.md#重跑)。
+
+## 下一個工作：從 Phase 0 重建到 Phase 6
+
+Anby 於 2026-12-27 決定從 Phase 0 依序重建到 Phase 6。開始前先告知 Anby 順序與預估時間，因為建庫會讓電腦變慢。
+
+- 順序：Phase 0 原始庫與驅動庫 → Phase 1 十秒平均軌道與分鐘表 → Phase 2 → 3 → 4（含 4 A、4 B）→ Phase 5 一圈倍率庫與倍率估計庫 → Phase 6 有效比例庫與磁暴下降庫。
+- Phase 1 重建後改成現行程式的 46 欄，上面「程式比正式表新」與回歸測試的限制隨之解除。
+- 十秒平均軌道（含 `u_rad` 與 `mean_semi_major_axis_m`）不整段重算：2026-06-30 以前從十二年庫 `swarm_a_mean_features_2014_2026.sqlite` 複製（已確認與三年主線逐列相同），只有之後的新日子用 Orekit 計算。Anby 於 2026-12-27 決定，以減少 CPU 負荷。
+- Phase 5 重建時一起套用 `R_near` 改名，見[專案記憶](project_memory.md#有效決策)。
+- 每步重建後和舊結果比對，數值有變就停下來回報。
+- 完成後重跑 Phase 7 計分：它的三年檢查會核對新的 Phase 5、6 結果。
 
 ## 未處理
 
