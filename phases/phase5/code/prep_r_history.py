@@ -22,8 +22,8 @@ from phases.phase3.code.calc_sme_filter_and_orbit_average import sme_response  #
 from phases.phase4.code.prep_storm_fit import START_US, STOP_US, minute_sme  # noqa: E402
 from phases.phase5.code.calc_r_history import DAY, FEATURES, ORBIT_STEP, History, kalman_levels  # noqa: E402
 from phases.phase5.code.calc_r_near import long_quiet_log_r  # noqa: E402
-from phases.phase5.code.calc_storm_score import (CUTOFF_US, MinuteStats, paired_summary,  # noqa: E402
-                                                 quiet_groups, scored_minutes, storm_minimum_us)
+from phases.phase5.code.calc_storm_score import (CUTOFF_US, MinuteStats, quiet_groups,  # noqa: E402
+                                                 scored_minutes, storm_minimum_us)
 from phases.phase5.code.load_minutes import read_minutes  # noqa: E402
 from phases.phase5.code.load_r_estimate_inputs import MINUTE_US, PHASE1, PHASE4, load_inputs, sha256_file  # noqa: E402
 from phases.phase5.code.save_sqlite import write_sqlite  # noqa: E402
@@ -50,9 +50,16 @@ CREATE TABLE pseudo_sample (cutoff_time_us INTEGER PRIMARY KEY NOT NULL, month I
 CREATE TABLE storm_history_test (storm_id TEXT PRIMARY KEY NOT NULL, quiet_group INTEGER NOT NULL,
     log_r_after REAL NOT NULL, log_r_quiet REAL NOT NULL, log_r_near REAL NOT NULL,
     {", ".join(f"log_r_{c} REAL NOT NULL" for c in COLUMNS)},
-    {", ".join(f"rmse_{c} REAL NOT NULL" for c in COLUMNS)}) WITHOUT ROWID;
+    rmse_near REAL NOT NULL, {", ".join(f"rmse_{c} REAL NOT NULL" for c in COLUMNS)}) WITHOUT ROWID;
 CREATE TABLE analysis_metadata (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID;
 """
+
+
+def paired_25(mse, base_mse) -> str:
+    """Output: storms better, mean storm MSE difference and its SE; every storm weighs the same."""
+    difference = mse - base_mse
+    se = difference.std(ddof=1) / math.sqrt(len(difference))
+    return f"storms better {int((difference < 0).sum())}/{len(difference)}, mean {difference.mean():+.4f}, SE {se:.4f}"
 
 
 def rms(values) -> float:
@@ -157,10 +164,8 @@ def build() -> dict[str, str]:
            "Ridge": xs[:, 0] + ridge_fit(x, y, alpha)(xs), "gradient boosting": xs[:, 0] + boosting_fit(x, y)(xs)}
     mse = {k: np.array([s.mse(gain, v) for s, v in zip(stats, lr)]) for k, lr in est.items()}
     groups = quiet_groups([s.quiet_period_us for s in storms])
-    by_group = lambda v: np.array([v[groups == g].mean() for g in np.unique(groups)])  # noqa: E731
     lines = [f"{k}: {math.sqrt(v.mean()):.6f} (ln R vs R_after {rms(est[k] - log_r_after):.4f})" for k, v in mse.items()]
-    lines += [f"{k} vs {ref}: {paired_summary(by_group(mse[k]), by_group(mse[ref]))},"
-              f" storms better {int((mse[k] < mse[ref]).sum())}/25"
+    lines += [f"{k} vs {ref}: {paired_25(mse[k], mse[ref])}"
               for k in METHODS[1:] for ref in ("R_near2", "R_near (plan, 1 d)")]
     metadata = {
         "method_version": METHOD,
@@ -187,7 +192,7 @@ def build() -> dict[str, str]:
                           for c, mo, t, row in zip(cuts, months, target, x)],
         "storm_history_test": [(s.storm_id, int(groups[j]), float(log_r_after[j]), float(log_r_quiet[j]),
                                 float(log_r_near[j]), *(float(est[k][j]) for k in METHODS),
-                                *(math.sqrt(mse[k][j]) for k in METHODS)) for j, s in enumerate(storms)],
+                                math.sqrt(mse["R_near (plan, 1 d)"][j]), *(math.sqrt(mse[k][j]) for k in METHODS)) for j, s in enumerate(storms)],
         "analysis_metadata": metadata.items(),
     })
     return metadata

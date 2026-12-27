@@ -63,14 +63,14 @@ ln R_est[k]  = ln R_near2[k] + Ridge 修正量[k]
 | **`R_est`（Ridge）** | **0.160231** |
 | 最好的常數 R（`R_after`） | 0.112381 |
 
-- 模型在學習時完全沒看過這 25 場。Ridge 是在練習題上先選定的，每場只考一次。
+- Ridge 用練習題選定及訓練，再在 25 場磁暴上評分。練習題的答案時段避開磁暴評分時段。[資料重疊與評估限制](reports/phase5_audit.md#4-資料重疊)
 - Ridge 學到的主要規律是：最近的 R 會往長期平均退回去。[詳細](reports/phase_5_report.md#ridge-怎麼修正-r_near2)
 - 建置時會確認步驟 1 與 Phase 4 一致（最大差 4.16e-11），練習題的答案與 `R_after` 一致（差 < 1e-6），SQLite 完整，以及特徵不看截止點以後的資料。[詳細](reports/phase5_audit.md#結論)
 
 ## 使用前要知道
 
-- **這不是預報能力。** 這是磁暴結束後的回頭估計，`G` 也用了全部 25 場。
-- **還不能說比 `R_near` 好。** 按 20 個平靜組配對比較，只有 11/20 組變好，差距在一個標準誤以內。[詳細](reports/phase5_audit.md#1-對-r_near-的優勢在雜訊範圍內)
+- **結果屬於回溯評估。** Phase 4 用全部 25 場決定共用增益與響應時間。部分練習題的輸入也可能用到磁暴期間的 L2。
+- **還不能說比 `R_near` 好。** 25 場逐場配對比較，15/25 場變好，但平均 MSE 差只有標準誤的一半。[詳細](reports/phase5_audit.md#1-對-r_near-的優勢在雜訊範圍內)
 - **R 很極端的磁暴會修錯。** Ridge 只會往平均拉；25 場中有 10 場修錯方向。[詳細](reports/phase5_audit.md#2-ridge-只會往平均拉)
 - **`R_est` 不等於 Phase 4 的 `R_fit`。** `R_fit` 用整個磁暴窗口擬合，`R_after` 只用截止點 + 95 分鐘以後。
 - **Phase 6 還沒有讀本 Phase。** 它目前讀 Trial 28 與 Trial 29 的舊輸出。[詳細](reports/phase5_audit.md#下游與保存研究)

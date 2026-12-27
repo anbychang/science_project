@@ -91,6 +91,7 @@ storm_history_test（derived；欄位節錄）
     log_r_after: -4.665e-1,
     log_r_near2: -4.612e-1,
     log_r_ridge: -3.297e-1,
+    rmse_near: 2.245e-1,
     rmse_near2: 2.245e-1,
     rmse_ridge: 2.628e-1
   },

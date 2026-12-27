@@ -62,7 +62,7 @@ Trial 1 到 26、28、29 的資料夾都在 [Phase 5 Trial](../phases/phase5-tri
 | 24 | [done: negative] | `R_near2` 往前找到有安靜 3 圈為止；Ridge 從 `R_near2` 與 `R_quiet` 的中點開始，用 10 個特徵學該信哪一個 | 外層 20 次都選中點，0.178380；只用 `R_near2` 0.172412、`R_near` 0.168025、`R_quiet` 0.223897 | [Trial24 報告](../phases/phase5-trial/trial24/reports/trial24_ridge_choice_report.md) |
 | 25 | [done: negative] | 學一個權重 `w`：`ln R_est = ln R_quiet + w * (ln R_near2 - ln R_quiet)`，`w` 固定、常數、隨 3 圈天數線性或分段 | 外層 17 次選 `w = 1`，0.194941；只用 `R_near2` 0.172412；25 場一起學時 3 天內 `w` 0.92、更遠 0.41，但不穩定 | [Trial25 報告](../phases/phase5-trial/trial25/reports/trial25_weight_report.md) |
 | 26 | [done: negative] | 從 `R_near2` 往 `R_quiet` 或反方向調整，不限大小；調整量隨 3 圈天數（有上限）與 `|H|` 最大值或 3 圈標準差改變 | 0.180071，比不調整的 `R_near2` 0.172412 差；最需要調整的場，真正的 R 比兩個 R 都低或都高 | [Trial26 報告](../phases/phase5-trial/trial26/reports/trial26_adjust_report.md) |
-| 27 | [done: partial]，已改為 Phase 5 主線 | 三年每分鐘算一圈 R，用 2,640 個遠離磁暴的假截止點訓練卡爾曼濾波、Ridge 與梯度提升，再只在 25 場磁暴測一次 | 事先選定的 Ridge 0.160231，低於 `R_near` 0.168025；配對比較 11/20 組，差距在一個標準誤內 | [Phase 5 報告](../phases/phase5/reports/phase_5_report.md) |
+| 27 | [done: partial]，已改為 Phase 5 主線 | 三年每分鐘算一圈 R，用 2,640 個遠離磁暴的假截止點訓練卡爾曼濾波、Ridge 與梯度提升，再只在 25 場磁暴測一次 | 事先選定的 Ridge 0.160231，低於 `R_near` 0.168025；逐場比較 15/25 場變好，差距在一個標準誤內 | [Phase 5 報告](../phases/phase5/reports/phase_5_report.md) |
 | 28 | [done: negative] | 原 Phase 5 主線：整場沒有 L2 時的 GPR 終版判定，彙整 Trial 1 到 13；也保存 Trial 14 到 22 的 R 計畫書與總報告 | 沒有可採用的無 L2 GPR 修正 | [Trial28 README](../phases/phase5-trial/trial28/README.md) |
 | 29 | [done: exploratory] | 原 Phase 5 V2：以 Phase 4 B 事件 R 為目標，固定三因素 Ridge | 同批事件參與選特徵，不能當外測 | [Trial29 README](../phases/phase5-trial/trial29/README.md) |
 

@@ -104,7 +104,7 @@ ln R_after  = -0.077
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |
 | `storm_id` | TEXT | 磁暴場次，沿用 [Phase 2](../../phase2/docs/sqlite_handoff.md) |
-| `quiet_group` | INTEGER | Phase 3 平靜期分組，0 至 19；共用同一平靜期的磁暴同組 |
+| `quiet_group` | INTEGER | Phase 3 平靜期分組，0 至 19；共用同一平靜期的磁暴同組。只供參考，配對比較是 25 場逐場 |
 | `log_r_after` | REAL | `ln R_after` |
 | `log_r_quiet` | REAL | `ln R_quiet` |
 | `log_r_near` | REAL | `ln R_near`，沒有安靜圈時退回 `ln R_quiet` |
@@ -112,7 +112,7 @@ ln R_after  = -0.077
 | `log_r_kalman` | REAL | 卡爾曼濾波在截止點的估計 |
 | `log_r_ridge` | REAL | `ln R_est` |
 | `log_r_boosting` | REAL | 梯度提升的估計 |
-| `rmse_near2`、`rmse_kalman`、`rmse_ridge`、`rmse_boosting` | REAL | 該場評分分鐘上的 `ln` 密度 RMSE，算法見下方 |
+| `rmse_near`、`rmse_near2`、`rmse_kalman`、`rmse_ridge`、`rmse_boosting` | REAL | 該場評分分鐘上的 `ln` 密度 RMSE，算法見下方 |
 
 ## 誤差怎麼算
 

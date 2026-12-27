@@ -41,7 +41,7 @@ Phase 4–6 的既有報告保留研究結果。引用已退役 Phase 0–3 資�
 | [Phase 2](phases/phase2/README.md) | 只讀 Phase 1 合併分鐘表，交付 25 場磁暴的起訖。 | [SQLite 交接規格](phases/phase2/docs/sqlite_handoff.md) |
 | [Phase 3](phases/phase3/README.md) | 25 場磁暴前的平靜期與平靜期 R，以及磁暴期間每分鐘的平靜模型密度。 | 使用 Phase 2 的事件分鐘與 Phase 1 的完整 SME、ap、SYM-H 時序。 |
 | [Phase 4](phases/phase4/README.md) | Phase 1 地磁與觀測密度、Phase 3 平靜密度的 25 場共同響應擬合。 | 一圈平均密度的整體誤差約 12%。共同響應時間固定為 4.75 小時；使用同場觀測擬合，不是預報。 |
-| [Phase 5](phases/phase5/README.md) | 三年每分鐘算一圈 R，用 2,640 個遠離磁暴的練習題訓練 Ridge，只用截止點（t0 - 24 h）以前的資料估每場 R。 | 25 場截止點之後的對數密度 RMSE 0.160，低於 `R_near` 0.168；按 20 組配對比較 11/20 組變好，差距在一個標準誤內。舊的 Phase 5 與 Phase 5 V2 改為 [Trial 28、29](docs/trial_index.md)。 |
+| [Phase 5](phases/phase5/README.md) | 三年每分鐘算一圈 R，用 2,640 個遠離磁暴的練習題訓練 Ridge，只用截止點（t0 - 24 h）以前的資料估每場 R。 | 25 場截止點之後的對數密度 RMSE 0.160，低於 `R_near` 0.168；逐場比較 15/25 場變好，差距在一個標準誤內。舊的 Phase 5 與 Phase 5 V2 改為 [Trial 28、29](docs/trial_index.md)。 |
 | [Phase 6](phases/phase6/reports/phase_6_final_report.md) | 固定 `B_eff`，比較 25 場 M0、Ridge 與 POD 的逐圈下降。 | 每場等權平均誤差只差 0.035 m/orbit，沒有明顯優勢。 |
 
 Phase 6 先算每場的逐圈平均絕對誤差（MAE），再讓 25 場磁暴等權。
