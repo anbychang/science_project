@@ -38,12 +38,6 @@ def fit_beff(kernel: np.ndarray, observed_delta_a_m: np.ndarray) -> float:
     return b_eff
 
 
-def block_end_sum(values: np.ndarray, block: np.ndarray) -> float:
-    """Output: sum over blocks of the value at each block's last row (a covered-window total)."""
-    last = np.r_[np.flatnonzero(np.diff(block)), len(block) - 1]
-    return float(values[last].sum())
-
-
 def complete_orbits(minute: np.ndarray, u_rad: np.ndarray, a_m: np.ndarray) -> list[tuple[int, int, float]]:
     """Input: minutes with a usable POD a, their orbit angle in [0, 2 pi) and a. Output: (first minute,
     last minute, phase-weighted mean a) for every orbit from one u = 0 crossing to the next with no
@@ -73,3 +67,12 @@ def orbit_scores(orbits, minute: np.ndarray, block: np.ndarray, predicted: dict[
             continue
         rows.append((end0, end1, a1, a1 - a0, {k: float(v[j1] - v[j0]) for k, v in predicted.items()}))
     return rows
+
+
+def decay_diff(m0_error, ridge_error, resamples: int = 10_000, seed: int = 0) -> tuple[float, float, float]:
+    """Total-decay diff 1 - mean|ridge| / mean|m0| and its 95% storm-resample interval."""
+    m0, ridge = np.abs(np.asarray(m0_error, float)), np.abs(np.asarray(ridge_error, float))
+    pick = np.random.default_rng(seed).integers(0, len(m0), (resamples, len(m0)))
+    sample = 1 - ridge[pick].mean(axis=1) / m0[pick].mean(axis=1)
+    low, high = np.percentile(sample, [2.5, 97.5])
+    return float(1 - ridge.mean() / m0.mean()), float(low), float(high)

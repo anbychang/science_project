@@ -41,13 +41,13 @@ beff_block（derived；UTC）
 analysis_metadata：b_eff_m2_kg = 0.009232101544958073
 ```
 
-#### [P6.2–P6.4] M0 與 Phase 5 Ridge 密度 -> 下降與逐圈分數 [done: descriptive]
+#### [P6.2–P6.4] M0 與 Phase 5 Ridge 密度 -> 每場總下降誤差與總下降改善率 [done: descriptive]
 
 ```text
 prep_storm_decay.py -> build()
 
 Phase 4 一圈平均密度 + Phase 5 ln R_est + P6.1 B_eff + Phase 1 POD a 與 u
--> 兩個模型的 Δa_model = -B_eff * K；整窗下降與相鄰完整圈的下降誤差
+-> 兩個模型的 Δa_model = -B_eff * K；相鄰完整圈的變化加總成每場總下降；總下降改善率 = 1 - MAE_Ridge / MAE_M0
 ```
 
 ```text
@@ -69,11 +69,10 @@ storm_decay（derived）
 [
   {
     storm_id: "S20240511T0214",
-    minute_count: 8654,
-    block_count: 1,
-    observed_delta_a_m: -4.820e+2 (m),
-    predicted_m0_delta_a_m: -6.011e+2 (m),
-    predicted_ridge_delta_a_m: -4.961e+2 (m)
+    orbit_count: 91,
+    observed_delta_a_m: -4.262e+2 (m),
+    m0_error_m: -1.701e+2 (m),
+    ridge_error_m: -6.660e+1 (m)
   },
   ...
 ]
@@ -91,7 +90,7 @@ orbit_score（derived；UTC）
   ...
 ]
 
-storm_orbit_score（derived）：S20240511T0214，91 圈，m0_mae_m 6.018，ridge_mae_m 5.729，winner "ridge"
+analysis_metadata：decay_diff = 0.4164，decay_diff_95 = 0.2302 to 0.5731
 storm_decay_minute（derived；每場每分鐘的 Δa_POD 與兩個 Δa_model）
 ```
 

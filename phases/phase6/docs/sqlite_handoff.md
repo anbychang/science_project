@@ -17,22 +17,24 @@
 | `Δa_model` | `-B_eff * K` | m | `predicted_m0_delta_a_m`、`predicted_ridge_delta_a_m` |
 | M0 | 完整 MSIS 的一圈平均密度 | kg/m^3 | Phase 4，不另存 |
 | Ridge | 平靜 MSIS 一圈平均 * `R_est` * `exp(G * H_orbit)` | kg/m^3 | 由 Phase 4、5 重算，不另存 |
+| 總下降改善率 | `1 - (Ridge 每場總下降誤差的平均絕對值) / (M0 的)`，25 場等權；Phase 6 唯一的評分 | 無因次 | `analysis_metadata.decay_diff` |
 
 ### 完整算一次
 
 `S20240511T0214`，數字都在步驟 2 的 SQLite：
 
 ```text
-整個窗口（1 個 block，8,654 分鐘）
-POD 下降     = -482.0 m
-M0 預測      = -601.1 m   誤差 -119.1 m（高估下降）
-Ridge 預測   = -496.1 m   誤差  -14.1 m
-逐圈：91 圈，M0 MAE 6.018 m，Ridge MAE 5.729 m，Ridge 贏
+第一圈平均 -> 最後一圈平均（91 對相鄰圈）
+POD 總下降   = -426.2 m
+M0 誤差      = -170.1 m（高估下降）
+Ridge 誤差   =  -66.6 m
+25 場合起來：M0 平均絕對誤差 63.7 m，Ridge 37.2 m
+總下降改善率 = 1 - 37.2 / 63.7 = 0.42
 ```
 
 ### 容易誤解的地方
 
-- 單一分鐘的 `observed_delta_a_m` 帶約 60 m 的短週期殘差，不要逐分鐘和模型比。逐圈分數已用一圈平均消掉它。
+- `storm_decay_minute.observed_delta_a_m` 是單一分鐘的值，帶約 60 m 的短週期殘差，不要逐分鐘和模型比。評分用一圈平均，已消掉它。
 - 誤差都是「模型 - POD」。下降是負值，所以誤差大於 0 表示模型低估下降。
 - `B_eff` 不是量到的 `C_D A / m`。
 
@@ -62,14 +64,13 @@ Ridge 預測   = -496.1 m   誤差  -14.1 m
 
 ## storm_decay
 
-一場一列，共 25 列。鍵是 `storm_id`。整個窗口的下降是各 block 結尾值的加總。
+一場一列，共 25 列。鍵是 `storm_id`。總下降是該場 `orbit_score` 相鄰圈變化的加總，等於第一圈平均到最後一圈平均的下降。
 
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |
-| `minute_count`、`block_count` | INTEGER | 該場的分鐘數與 block 數 |
-| `observed_delta_a_m` | REAL | POD 整窗下降，m |
-| `predicted_m0_delta_a_m`、`predicted_ridge_delta_a_m` | REAL | 模型整窗下降，m |
-| `m0_error_m`、`ridge_error_m` | REAL | 模型 - POD，m |
+| `orbit_count` | INTEGER | 加總的相鄰圈數，85 至 91 |
+| `observed_delta_a_m` | REAL | POD 總下降，m |
+| `m0_error_m`、`ridge_error_m` | REAL | 模型總下降 - POD 總下降，m |
 
 ## orbit_score
 
@@ -83,16 +84,6 @@ Ridge 預測   = -496.1 m   誤差  -14.1 m
 | `observed_delta_a_m` | REAL | 後一圈平均 - 前一圈平均，m |
 | `m0_error_m`、`ridge_error_m` | REAL | 模型在兩個結尾分鐘之間的下降 - POD，m |
 
-## storm_orbit_score
-
-一場一列，共 25 列。鍵是 `storm_id`。
-
-| 欄位 | 型別 | 定義 |
-| --- | --- | --- |
-| `orbit_count` | INTEGER | 計分的相鄰圈數，85 至 91 |
-| `m0_mae_m`、`ridge_mae_m` | REAL | 該場逐圈誤差的平均絕對值，m |
-| `winner` | TEXT | MAE 較低的模型：`m0`、`ridge` 或 `tie` |
-
 ## analysis_metadata
 
 兩個檔都有，`name`、`value` 兩欄。
@@ -100,6 +91,6 @@ Ridge 預測   = -496.1 m   誤差  -14.1 m
 | 檔 | 重要的 `name` |
 | --- | --- |
 | 步驟 1 | `b_eff_m2_kg`、`minute_count`、`point_count`、`block_count`、擬合殘差（`mean_absolute_error_m` 等）、來源指紋 |
-| 步驟 2 | `b_eff_m2_kg`、`gain_per_nt`、`endpoint_error_m`、`orbit_error_m`、`storm_wins`、`storm_mean_orbit_mae_m`、`beff_sha256` 與來源指紋 |
+| 步驟 2 | `b_eff_m2_kg`、`gain_per_nt`、`decay_diff`、`decay_diff_95`、`decay_mae_m`、`beff_sha256` 與來源指紋 |
 
 實際範例見[資料血緣](lineage/storm_decay.md)。

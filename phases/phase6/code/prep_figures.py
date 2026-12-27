@@ -125,7 +125,7 @@ def density_time(gain: float):
 
 def symh_error(db):
     storms = read_storms()["storms"]
-    rows = db.execute("SELECT storm_id,m0_mae_m,ridge_mae_m FROM storm_orbit_score ORDER BY storm_id").fetchall()
+    rows = db.execute("SELECT storm_id,abs(m0_error_m),abs(ridge_error_m) FROM storm_decay ORDER BY storm_id").fetchall()
     sym = read_phase1(("minute_time_us", "sym_h_nt"))
     symh = {s: np.nanmin(sym[slice(*minute_index(v["window"])), 1]) for s, v in storms.items()}
     fig, ax = plt.subplots(figsize=(6.5, 4.2), dpi=150)
@@ -135,7 +135,7 @@ def symh_error(db):
     for r in rows:
         ax.plot([symh[r[0]]] * 2, [r[1], r[2]], color=GRID, linewidth=1, zorder=0)
     ax.set_xlabel("Lowest SYM-H in the storm window (nT)", fontsize=8)
-    ax.set_ylabel("Orbit MAE of Δa (m per orbit)", fontsize=8)
+    ax.set_ylabel("|Total decay error| (m)", fontsize=8)
     ax.legend(fontsize=7, frameon=False)
     style(ax)
     fig.tight_layout()
