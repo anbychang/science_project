@@ -2,7 +2,7 @@
 
 共用術語與符號：[GLOSSARY.md](../../../GLOSSARY.md)。
 
-本資料夾原是 Phase 5 V2，2026-12-27 改為 Trial 29；新的主線見 [Phase 5](../../phase5/README.md)。內容與資料都沒有改，只更新了路徑。[Phase 6](../../phase6/README.md) 仍讀本資料夾的 `data/sqlite/storm_r_ridge_density_v1.sqlite`。
+本資料夾原是 Phase 5 V2，2026-12-27 改為 Trial 29；新的主線見 [Phase 5](../../phase5/README.md)。內容與資料都沒有改，只更新了路徑。
 
 狀態：[done: exploratory]。以 Phase 4 B 事件倍率為回溯目標，搜尋特徵並建立 Ridge 候選。開發事件同時參與選模與評分，不能當獨立外測或正式採用依據。因素、分數、密度圖定義與限制見 [Ridge 報告](reports/storm_r_ridge_report.md)。
 

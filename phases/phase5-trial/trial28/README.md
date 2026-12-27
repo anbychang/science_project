@@ -2,7 +2,7 @@
 
 共用術語與符號：[GLOSSARY.md](../../../GLOSSARY.md)。
 
-本資料夾原是 Phase 5 主線，2026-12-27 改為 Trial 28；新的主線見 [Phase 5](../../phase5/README.md)。內容與資料都沒有改，只更新了路徑。下文的「Phase 5」指本資料夾。R 的舊計畫書 `docs/plans/phase_5_execution_plan.md` 與 Trial 14–22 的總報告 `reports/phase_5_r_estimate_report.md` 也在這裡。[Phase 6](../../phase6/README.md) 仍讀本資料夾的 `data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`。
+本資料夾原是 Phase 5 主線，2026-12-27 改為 Trial 28；新的主線見 [Phase 5](../../phase5/README.md)。內容與資料都沒有改，只更新了路徑。下文的「Phase 5」指本資料夾。R 的舊計畫書 `docs/plans/phase_5_execution_plan.md` 與 Trial 14–22 的總報告 `reports/phase_5_r_estimate_report.md` 也在這裡。
 
 狀態：[done: negative]。Phase 5 終版以「目標磁暴整場沒有可用 L2」為條件。Trial10--Trial13 的留場核對未找到可採用的 GPR 修正；**目前沒有部署用的無 L2 密度終版**。Phase 4 D-model 是已保存的描述性基線，但事件參數曾用同場 L2 擬合，不能直接移用到這個目標條件。各 Trial 的原始數據、程式與圖保留供核對。
 

@@ -14,6 +14,7 @@
 - **Phase 1 起以一分鐘為分析基準。** Phase 1 交付一份完整分鐘表，十秒 mean 只供重建。Phase 2 只讀該分鐘表並輸出場次和起訖。Phase 3 按窗口取 Phase 1 的分鐘資料，再按同一分鐘的代表位置與太陽資料計算平靜密度。 [三年資料交接](../README.md#三年資料交接)
 - **Phase 4 以後只用一種一圈平均。** 窗口是這一分鐘以前的一整圈，標在結束分鐘。只在 Phase 4 算一次，下游讀 `storm_orbit_minute`。Anby 於 2026-12-26 決定。 [規則](../phases/phase4/docs/sqlite_handoff.md#一圈平均固定規則)
 - **正式鏈的響應時間固定為 4.75 小時，SME 參考值固定為 65 nT。** Anby 於 2026-12-25 決定。 [4.75 小時怎麼定的](../phases/phase4/docs/plans/phase_4_execution_plan.md#響應時間-475-小時) · [65 nT 怎麼定的](../phases/phase3/docs/plans/phase_3_execution_plan.md#65-nt)
+- **下游只接主線，不接 Trial。** Trial 只是嘗試；沒有成功就留在原處，不再維持它和下一個 Phase 的連結。成功的方法要先改成主線，下游才讀它。Phase 6 要全部改接新的 Phase 5。Anby 於 2026-12-27 決定。 [Phase 5](../phases/phase5/README.md)
 - **整理與查核使用現有 SQLite，唯讀驗證。** 依當次授權另行重建資料庫。
 - **Graphify 只作導覽。** 關係圖不能證明資料正確或物理校準；驗證仍以實際資料、契約與報告為依據。
 

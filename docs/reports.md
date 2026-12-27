@@ -22,7 +22,6 @@ GitHub 可直接閱讀的成果捷徑見 [OUTPUT.md](../OUTPUT.md)；本機 SQLi
 
 - [Trial 28（原 Phase 5）最終報告](../phases/phase5-trial/trial28/reports/phase_5_report.md)：整場沒有目標 L2 時，已測 GPR 沒有可採用的修正；列出證據與資料界線。
 - [Trial 28 的 Trial1--Trial13 整合報告](../phases/phase5-trial/trial28/reports/phase_5_trial1_13_report.md)：依十三次嘗試的順序整理方法、結果與圖。
-- [Phase 6 重建來源驗證](../phases/phase6/reports/rebuilt_validation.md)：minute pairs 全欄一致；orbit score 保留微小數值差。
 - [Trial 29（原 Phase 5 V2）Ridge](../phases/phase5-trial/trial29/reports/storm_r_ridge_report.md)：事件倍率估計的探索性主報告。
 
 各 Trial 的報告、圖與消融實驗統一由 [Trial 索引](trial_index.md)進入。
