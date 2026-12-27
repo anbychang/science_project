@@ -1,15 +1,19 @@
 # Swarm-A 軌道衰減研究時間紀錄
 
-最後更新：2026-12-25
+最後更新：2026-12-27
 
-本檔依日期保留當時的決定與證據。舊段落中的路徑、檔名與待辦是當時狀態，不作現行操作指引；目前入口見 [README.md](README.md) 與 [CATALOG.md](CATALOG.md)。
+本檔依日期保留當時的決定與證據。舊段落中的路徑、檔名與待辦是當時狀態，不作現行操作指引；目前入口見 [README.md](../README.md) 與 [docs/file_catalog.md](../docs/file_catalog.md)。
+
+## 2026-12-27：整理根目錄
+
+把檔案目錄、已發布成果和未解問題移進 `docs/`，有日期的工作紀錄放進 `reports/`。三年範圍由專案記憶維護。文件入口和 Graphify 圖的來源路徑已同步。[文件分工](../README.md#文件分工)
 
 ## 2026-12-25：定義 `docs/` 與 `reports/`，改寫 Phase 0–3 文件
 
-Anby 要求把 Phase 0–3 的文件改得更好懂，並定清楚 `docs/` 與 `reports/` 的分界。規則寫在[寫作規則](docs/writing_style.md#docs-與-reports-的分界)：`docs/` 寫現況，`reports/` 寫有日期的證據。
+Anby 要求把 Phase 0–3 的文件改得更好懂，並定清楚 `docs/` 與 `reports/` 的分界。規則寫在[寫作規則](../docs/writing_style.md#docs-與-reports-的分界)：`docs/` 寫現況，`reports/` 寫有日期的證據。
 
-- Phase 0 的資料契約從首頁移到 [`docs/sqlite_handoff.md`](phases/phase0/docs/sqlite_handoff.md)，和 Phase 1、2 一致。
-- 公式稽核從 `docs/` 移到 [`reports/`](reports/formula_audit.md)。工作狀態中的驗證紀錄移到[整理與複查紀錄](reports/three_year_chain_check.md)。
+- Phase 0 的資料契約從首頁移到 [`docs/sqlite_handoff.md`](../phases/phase0/docs/sqlite_handoff.md)，和 Phase 1、2 一致。
+- 公式稽核從 `docs/` 移到 [`reports/`](formula_audit.md)。工作狀態中的驗證紀錄移到[整理與複查紀錄](three_year_chain_check.md)。
 - 修正過時內容：驅動庫的 `gfz_ap` 為 8,792 列、`supermag_sme` 有測站數欄；建庫程式會取代同名舊檔。
 
 只改 Markdown，沒有改程式或資料。
@@ -18,22 +22,22 @@ Anby 要求把 Phase 0–3 的文件改得更好懂，並定清楚 `docs/` 與 `
 
 Anby 認為 `VARIABLES.md` 內容太雜，決定先移除，也不再建立新的總表。
 
-- 命名與定義方法寫在[寫作規則](docs/writing_style.md#變數怎麼命名怎麼定義)。每個變數由算出它的 Phase 定義。
+- 命名與定義方法寫在[寫作規則](../docs/writing_style.md#變數怎麼命名怎麼定義)。每個變數由算出它的 Phase 定義。
 - Phase 0–2 的交接規格補上變數定義；Phase 3、Phase 4 新增交接規格 `docs/sqlite_handoff.md`。
 - 倍率改用能看出來源的名稱：平靜期 `R_quiet`、正式擬合 `R_fit`、保存研究 `R_4A` 與 `R_4B`。SQLite 欄名不變。
-- [GLOSSARY](GLOSSARY.md) 只留一般術語，以及舊報告的符號對照。
+- [GLOSSARY](../GLOSSARY.md) 只留一般術語，以及舊報告的符號對照。
 
 公式稽核與 Phase 5、Phase 6 報告維持原符號，引用改連到 [GitHub 上的舊版](https://github.com/anbychang/science_project/blob/59b4f5e/VARIABLES.md)。
 
 ## 2026-12-24：Phase 0–1 完整審查
 
-Anby 要求把 Phase 0–1 的疑點全部查清楚，並決定資料只留一版、重建同名覆蓋（已寫入 AGENTS.md）。結果見[審查報告](reports/phase0_1_audit.md)。
+Anby 要求把 Phase 0–1 的疑點全部查清楚，並決定資料只留一版、重建同名覆蓋（已寫入 AGENTS.md）。結果見[審查報告](phase0_1_audit.md)。
 
 主要結果：POD、DNSAPOD、SME 與 AE 的時間對齊都正確；三年沒有升軌。分鐘表的 Ap 7 欄與 MSIS 輸入每分鐘都不一致，程式已改正。平均半長軸有約 60 m 的短週期殘差，軌道平均後約 6 m。GFZ ap 已補前 3 天。2026-12-25：Anby 決定不重新下載 SME、不重建分鐘表。驅動庫已重建；正式分鐘表維持原樣，程式修正只在以後重建時生效。
 
 ## 2026-12-24：Phase 1 分鐘表與理想狀態的差距
 
-Anby 定義理想狀態：每個時間點都有資料、可信、沒有誤差、可以直接用、資料完整。依此逐欄量測正式分鐘表，寫成[差距報告](phases/phase1/reports/minute_table_against_ideal.md)。
+Anby 定義理想狀態：每個時間點都有資料、可信、沒有誤差、可以直接用、資料完整。依此逐欄量測正式分鐘表，寫成[差距報告](../phases/phase1/reports/minute_table_against_ideal.md)。
 
 結果：48 欄全滿；`sme_nt` 缺 79,045 分鐘，兩個配對密度缺 6,061 分鐘。9 個主要欄位全部有值的分鐘占 94.6%；25 場磁暴窗口內只有 299 分鐘缺配對密度。表裡沒有誤差欄；觀測與 MSIS 比值的 5% 至 95% 為 0.656 至 1.289。
 
@@ -69,7 +73,7 @@ Anby 要求只找出疑點，不改入口。以唯讀查詢核對 Phase 0–1 �
 
 結果：資料與程式都不改，疑點只記錄。CelesTrak Ap 與 GFZ ap 在 8,768 個 3 小時格完全相同，所以兩者只是取格不同。AE 有 99.5% 是京都 WDC 的即時速報值，SYM-H 是暫定值。SME 在 2026-05-06 至 05-07 有 214 分鐘為 0，疑似異常。這些時段與開頭 2.5 天的未配對密度都不在 25 場磁暴窗口內，不影響 Phase 2–5 的結果。
 
-紀錄位置：[ISSUE](ISSUE.md) 新增 4 筆資料疑點與 9 筆程式疑點；[Phase 1 交接規格](phases/phase1/docs/sqlite_handoff.md#各欄的時間窗)補上各欄時間窗與邊界缺口；[Phase 0 契約](phases/phase0/README.md#正式交付)補上地磁版本。
+紀錄位置：[ISSUE](../docs/issues.md) 新增 4 筆資料疑點與 9 筆程式疑點；[Phase 1 交接規格](../phases/phase1/docs/sqlite_handoff.md#各欄的時間窗)補上各欄時間窗與邊界缺口；[Phase 0 契約](../phases/phase0/README.md#正式交付)補上地磁版本。
 
 另外移除了 `prep_orbit_weather_minutes` 會覆寫十秒 mean 庫的舊發布入口；mean 改由 `prep_orbit_mean_10s --output` 重建到新檔。
 
@@ -77,15 +81,15 @@ Anby 要求只找出疑點，不改入口。以唯讀查詢核對 Phase 0–1 �
 
 Anby 要求每個 Phase 把負責的資料寫進 SQLite，其他 Phase 直接讀 SQLite。審查時發現 Phase 1 直接讀 Phase 0 的 SME 日檔、GFZ ap JSON 與 `SW-All.csv`，Phase 2–4 則 import 上游 Python 常數。
 
-依 Anby 授權，Phase 0 新增[驅動庫](phases/phase0/README.md#正式交付) `swarm_a_drivers_2023_2026.sqlite`，原始四表庫不改。Phase 1 改讀驅動庫；Phase 2–4 改用本地預期契約，並以上游 metadata 與分鐘時鐘核對。
+依 Anby 授權，Phase 0 新增[驅動庫](../phases/phase0/README.md#正式交付) `swarm_a_drivers_2023_2026.sqlite`，原始四表庫不改。Phase 1 改讀驅動庫；Phase 2–4 改用本地預期契約，並以上游 metadata 與分鐘時鐘核對。
 
 驗證：全專案測試 251 項通過。驅動庫與原檔給出的 MSIS 驅動在 17,536 個時點完全相同；SME 與正式 Phase 1 表 1,578,240 分鐘無差異。正式 Phase 1–4 庫未重建。
 
 ## 2026-12-22：文件分工整理
 
-工作規則與必要保護留在 `AGENTS.md`，詳細寫作要求集中到 [writing_style.md](docs/writing_style.md)。[README](README.md#文件分工)負責分工與研究全貌；檔案目錄、成果捷徑、報告索引與血緣索引不再複製完整結果或規格。
+工作規則與必要保護留在 `AGENTS.md`，詳細寫作要求集中到 [writing_style.md](../docs/writing_style.md)。[README](../README.md#文件分工)負責分工與研究全貌；檔案目錄、成果捷徑、報告索引與血緣索引不再複製完整結果或規格。
 
-Phase 2 峰值比較移到[所屬報告](phases/phase2/reports/sme_l2_peak_comparison.md)，原文未變。原血緣索引中的下載稽核拆到[歷史來源報告](phases/phase2/reports/source_download_audit.md)；跨 Phase 文件改為[方法比較](docs/method_comparison.md)。共用血緣規則改連各 Phase 契約，避免維護另一份版本摘要。
+Phase 2 峰值比較移到[所屬報告](https://github.com/anbychang/science_project/blob/ae73517b03cc3279a6d279b77ef6b60e8fb29167/phases/phase2/reports/sme_l2_peak_comparison.md)，原文未變。原血緣索引中的下載稽核拆到[歷史來源報告](https://github.com/anbychang/science_project/blob/ae73517b03cc3279a6d279b77ef6b60e8fb29167/phases/phase2/reports/source_download_audit.md)；跨 Phase 文件改為[方法比較](../docs/method_comparison.md)。共用血緣規則改連各 Phase 契約，避免維護另一份版本摘要。
 
 驗證：掃描 176 份專案 Markdown，整理文件的本機連結檢查通過；既有報告與血緣正文內容指紋未變。未改程式、資料庫或重算研究。歷史查核引用的已移除程式路徑保留為文字，不冒充現行實作。產生式 Graphify 導覽未重建，仍是先前的圖快照。
 
@@ -878,6 +882,6 @@ SQLite integrity 為 `ok`、foreign-key violation 為 `0`。manifest 的
 
 **結果**：Trial1--Trial13 的方法、分數與圖統整到 `phase_5_trial1_13_report.md`；`phase_5_report.md` 改記無同場 L2 的最後判定。相同 25 場、2,235 圈的對數密度 RMSE：M1 0.20663，Trial10--Trial12 依序為 0.21960、0.21922、0.21395，三版都未改善。Trial13 核對三版使用相同圈和折號；原 Trial9 SQLite、模型與個別報告保留供歷史核對。
 
-**證據**：[Phase 5 最終報告](phases/phase5-trial/trial28/reports/phase_5_report.md)、[Trial1--Trial13 整合報告](phases/phase5-trial/trial28/reports/phase_5_trial1_13_report.md)、[Trial13 同圈核對](phases/phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)。
+**證據**：[Phase 5 最終報告](../phases/phase5-trial/trial28/reports/phase_5_report.md)、[Trial1--Trial13 整合報告](../phases/phase5-trial/trial28/reports/phase_5_trial1_13_report.md)、[Trial13 同圈核對](../phases/phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)。
 
 **未解決**：Phase 3 M1 與 Phase 4 D-model 的事件參數曾使用同場 L2；本次只評估 GPR 殘差層，沒有完成可部署的端到端無 L2 密度基線。

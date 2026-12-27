@@ -1,4 +1,4 @@
-# Phase 1 執行計畫
+# Phase 1 分鐘表執行規格
 
 狀態：[done]。本頁說明分鐘表怎麼算出來，以及為什麼這樣選。命令見 [Phase 1 首頁](../../README.md#重跑)，欄位見[交接規格](../sqlite_handoff.md)。
 
@@ -30,7 +30,7 @@
 
 Orekit 需要 Java，所以建庫要用 `.orekitvenv` 這個環境。程式在 [calc_mean_orbit.py](../../code/calc_mean_orbit.py)。
 
-## 計算步驟
+## 執行步驟
 
 1. **算十秒平均軌道。** 唯讀 Phase 0 的原始 POD，每筆算一次平均根數。
 2. **準備軌道與天氣分鐘。** 每分鐘取第一筆 POD，接上同一分鐘的地磁和所在 3 小時格的天氣。結果只放在暫存位置。

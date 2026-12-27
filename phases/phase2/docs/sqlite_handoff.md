@@ -1,12 +1,19 @@
 # Phase 2 三年 SQLite 交接規格
 
-狀態：[done]。檔案有兩張表：`storm_window` 記錄每場磁暴的起訖，`analysis_metadata` 記錄方法與來源。
+狀態：[done]。
 
-檔案為 `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`，範圍為 UTC `[2023-07-01, 2026-07-01)`。
+## 檔案與鍵
+
+正式交付為[磁暴窗口庫](../data/sqlite/swarm_a_storm_windows_2023_2026.sqlite)。
+
+| 資料表 | 鍵 | 粒度 |
+| --- | --- | --- |
+| `storm_window` | `storm_id` | 每場一列，共 25 場 |
+| `analysis_metadata` | `name` | 每項建庫資訊一列 |
+
+範圍為 UTC `[2023-07-01, 2026-07-01)`。
 
 ## storm_window
-
-一場一列，共 25 列。鍵是 `storm_id`。
 
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |

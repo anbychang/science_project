@@ -2,11 +2,31 @@
 
 狀態：[done]。本頁說明兩個 SQLite 每張表的欄位、單位、取樣時間與缺值規則。要寫程式讀這些表時，看這頁。檔案、範圍與使用限制見 [Phase 0 首頁](../README.md)。
 
+## 檔案與鍵
+
+正式交付之一是[原始庫](../data/sqlite/swarm_a_raw_2023_2026.sqlite)。
+
+| 資料表 | 鍵 | 粒度 |
+| --- | --- | --- |
+| `swarm_a_states` | `time_us` | 位置與速度，約每 10 秒一列 |
+| `space_weather` | `time_us` | 每個 3 小時格一列 |
+| `geomagnetic` | `time_us` | 每分鐘一列 |
+| `swarm_a_density` | `time_us` | 密度觀測，約每 30 秒一列 |
+
+另一份正式交付是[驅動庫](../data/sqlite/swarm_a_drivers_2023_2026.sqlite)。
+
+| 資料表 | 鍵 | 粒度 |
+| --- | --- | --- |
+| `supermag_sme` | `time_us` | 每分鐘一列 |
+| `gfz_ap` | `time_us` | 每個 3 小時格一列 |
+| `solar_daily` | `time_us` | 每個 UTC 日一列 |
+| `driver_metadata` | `name` | 每項建庫資訊一列 |
+
+`time_us` 是 UTC Unix 微秒。範圍從 UTC 2023-07-01 起至 2026-07-01 前。`gfz_ap` 和 `solar_daily` 另含前 3 天。完整型別與約束見 [prep_raw_database_schema.py](../code/data/database/prep_raw_database_schema.py)。
+
 ## 各表內容
 
-所有資料表都以 `time_us` 為主鍵，意思是 UTC Unix 微秒。完整欄位、型別與 NULL 規則以 [prep_raw_database_schema.py](../code/data/database/prep_raw_database_schema.py) 為準。每張表的實際範例見[資料血緣](lineage/raw_sources_to_sqlite.md)。
-
-| table | 取樣與值 | 缺值規則 |
+| 資料表 | 取樣與值 | 缺值規則 |
 | --- | --- | --- |
 | `swarm_a_states` | 原始 POD 時刻，約 10 s；ITRF `x_m, y_m, z_m` 為 m，`vx_m_s, vy_m_s, vz_m_s` 為 m/s | 七欄皆非 NULL；未提供觀測時不產生 row |
 | `space_weather` | UTC 00／03／06／09／12／15／18／21 時；F10.7 三欄為 sfu；Ap 七欄為來源指數 | 只有 `f107a_last81_sfu` 可為 NULL；缺 driver 不補值 |

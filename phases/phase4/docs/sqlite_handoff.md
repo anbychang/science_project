@@ -2,7 +2,15 @@
 
 狀態：[done]。本頁定義擬合結果檔的每個欄位、Phase 4 公式的每個變數，以及全專案唯一的一圈平均規則。要讀這個檔或重算密度時，看這頁。
 
-檔案為 `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite`。
+## 檔案與鍵
+
+正式交付為[磁暴密度擬合庫](../data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite)。
+
+| 資料表 | 鍵 | 粒度 |
+| --- | --- | --- |
+| `storm_fit` | `storm_id` | 每場一列，共 25 場 |
+| `storm_orbit_minute` | `(storm_id, minute_time_us)` | 每場有效的一圈結束分鐘一列，共 214,912 列 |
+| `analysis_metadata` | `name` | 每項建庫資訊一列 |
 
 ## 公式
 
@@ -16,7 +24,7 @@ rho_fit[k,t] = rho_quiet_orbit[k,t] * R_fit[k] * exp(G_fit * H_orbit[t])
 
 ## 一圈平均（固定規則）
 
-Phase 4 以後只用這一種一圈平均。Phase 4 算一次，存進 `storm_orbit_minute`；4 A、4 B、Phase 5 與 Phase 6 都要直接讀這張表，不另外計算，也不改用其他窗口。4 A 與 4 B 已經這樣做；Phase 5 與 Phase 6 的保存結果還是舊版。
+磁暴窗口的一圈平均由 Phase 4 計算並存入 `storm_orbit_minute`。使用本 Phase 磁暴一圈資料的下游直接讀這張表，沿用同一窗口。
 
 - 窗口：只用這一分鐘**以前**的一整圈。`u` 是 Phase 1 的軌道角 `u_rad`，展開成連續遞增後，窗口是 `u` 落在 `(u[t] - 2*pi, u[t]]` 的分鐘，包含分鐘 `t` 本身。
 - 標籤：平均值標在窗口的結束分鐘 `t`。不使用前後各半圈的置中窗口，所以平均不用到 `t` 之後的資料。

@@ -1,6 +1,6 @@
 # 跨 Phase 方法比較與解讀限制
 
-本頁只說明不同研究為何不能直接混用。整體現況見 [README](../README.md)，檔案位置見 [CATALOG](../CATALOG.md)，數值與逐式證據見[公式稽核](../reports/formula_audit.md)。本頁不另維護進度或輸出清單。
+本頁只說明不同研究為何不能直接混用。整體現況見 [README](../README.md)，檔案位置見 [CATALOG](file_catalog.md)，數值與逐式證據見[公式稽核](../reports/formula_audit.md)。本頁不另維護進度或輸出清單。
 
 | 比較對象 | 必須保留的區別 | 詳細依據 |
 | --- | --- | --- |
@@ -15,4 +15,4 @@
 | Phase 5 V2 搜尋分數與外測誤差 | 同批事件參與挑因素與評分；回溯目標與 quiet-run 選段不等於事前可用特徵。 | [Ridge 報告](../phases/phase5-trial/trial29/reports/storm_r_ridge_report.md) |
 | 事件總下降與磁暴額外下降 | 窗口含背景下降；固定有效比例與 POD 血緣不能代替獨立校準或無磁暴基準。 | [Phase 6 報告](../phases/phase6/reports/phase_6_final_report.md) |
 
-新工作是否立項依 Anby 確認的計畫；未解問題與解除條件由 [ISSUE](../ISSUE.md) 維護，本頁不另列下一階段計畫。
+新工作是否立項依 Anby 確認的計畫；未解問題與解除條件由 [ISSUE](issues.md) 維護，本頁不另列下一階段計畫。

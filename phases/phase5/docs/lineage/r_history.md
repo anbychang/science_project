@@ -2,7 +2,7 @@
 
 狀態：[done: partial]，2026-12-27。方法、篩選與限制見[執行規格](../plans/phase_5_execution_plan.md)。
 
-- 輸入：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`、`phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite`、`phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite`。
+- 輸入：Phase 1 分鐘庫、Phase 2 磁暴窗口庫、Phase 3 平靜基準庫、Phase 4 磁暴密度擬合庫。檔案入口見 [Phase 5 首頁](../../README.md#sqlite-交接)。
 - 輸出：`phases/phase5/data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite`（步驟 1）與 `phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite`（步驟 2）。兩者都在本機重建，不納入 Git。
 
 #### [P5.1] Phase 1 分鐘與 Phase 4 參數 -> 三年每分鐘的一圈 `ln R` [done]
@@ -24,6 +24,8 @@ swarm_a_minute_features（Phase 1；UTC；欄位節錄）
   f107_sfu: 2.234e+2 (sfu),
   sme_nt: 1.665e+3 (nT)
 }
+analysis_metadata（Phase 4；gain_per_nt、tau_hours 與來源指紋）
+storm_orbit_minute（Phase 4；逐場分鐘鍵；供核對一圈平均）
 ```
 
 ```text
@@ -54,15 +56,19 @@ minute_orbit_r（derived；UTC；time_us 是一圈的結束分鐘）
 ```text
 prep_r_history.py -> build()
 
-P5.1 一圈 ln R + Phase 1 F10.7、SME + Phase 3 R_quiet + Phase 4 評分分鐘與 R_fit
+P5.1 一圈 ln R + Phase 1 分鐘資料 + Phase 2 磁暴窗口、Phase 3 平靜期與 Phase 4 擬合和評分分鐘
 -> 遠離磁暴的假截止點：12 個截止點前特徵與之後約 5 天的平均 ln R
 -> 在練習題上選模型，再在 25 場截止點（t0 - 24 h）考一次
 ```
 
 ```text
 minute_orbit_r（P5.1；見上）
+minute_quiet_msis（P5.1；見上）
+swarm_a_minute_features（Phase 1；分鐘資料）
+storm_window（Phase 2；storm_id 與起訖）
 storm_orbit_minute（Phase 4；storm_id + minute_time_us；截止點 + 95 分鐘以後是評分分鐘）
-storm_fit（Phase 4；storm_id；R_fit、G）
+storm_fit（Phase 4；storm_id；R_fit）
+analysis_metadata（Phase 4；gain_per_nt、tau_hours 與來源指紋）
 quiet_r（Phase 3；storm_id；R_quiet 與平靜期）
 ```
 

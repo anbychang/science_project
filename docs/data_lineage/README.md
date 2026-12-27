@@ -10,6 +10,7 @@
 - [Phase 2 三年事件資料](../../phases/phase2/docs/lineage/storm_windows.md)
 - [Phase 3 三年平靜基準](../../phases/phase3/docs/lineage/quiet_baseline.md)
 - [Phase 4 三年磁暴密度擬合](../../phases/phase4/docs/lineage/storm_fit.md)
+- [Phase 5 密度倍率估計](../../phases/phase5/docs/lineage/r_history.md)
 
 ## 保存研究與下游來源
 
@@ -17,7 +18,6 @@
 
 - [Phase 4 A joint-fit 資料血緣](../../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md)
 - [Phase 4 B shared-tau 資料血緣](../../phases/phase4-b/docs/lineage/shared_tau.md)
-- [Phase 5 V2 Ridge 資料血緣](../../phases/phase5-trial/trial29/docs/lineage/storm_r_ridge.md)
 - [Phase 6 密度轉半長軸下降資料血緣](../../phases/phase6/docs/lineage/storm_decay.md)
 - [Phase5 Trial1 資料血緣](../../phases/phase5-trial/trial1/docs/lineage/phase_5_trial4_altitude_gpr.md)
 - [Phase5 Trial2 資料血緣](../../phases/phase5-trial/trial2/docs/lineage/phase_5_trial4_groupcv20_5.md)

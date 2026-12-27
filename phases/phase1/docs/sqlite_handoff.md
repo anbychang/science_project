@@ -4,11 +4,20 @@
 
 ## 檔案與鍵
 
-| 用途 | 檔案 | 表名 | 鍵 | 列／欄 |
-| --- | --- | --- | --- | ---: |
-| 唯一正式交付 | `swarm_a_analysis_minutes_2023_2026.sqlite` | `swarm_a_minute_features` | `minute_time_us` | 1,578,240／51 |
+正式交付為[三年分鐘庫](../data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite)。
 
-- 檔案位於 `phases/phase1/data/sqlite/`，範圍為 UTC `[2023-07-01,2026-07-01)`。
+| 資料表 | 鍵 | 粒度 |
+| --- | --- | --- |
+| `swarm_a_minute_features` | `minute_time_us` | 每分鐘一列，共 1,578,240 列、51 欄 |
+| `feature_metadata` | `name` | 每項建庫資訊一列 |
+
+[十秒平均軌道庫](../data/sqlite/swarm_a_mean_features_2023_2026.sqlite)供本階段重建。
+
+| 資料表 | 鍵 | 粒度 |
+| --- | --- | --- |
+| `swarm_a_mean_features` | `time_us` | 每筆十秒軌道狀態一列 |
+
+- 正式分鐘表範圍為 UTC `[2023-07-01, 2026-07-01)`。
 - `minute_time_us` 是分鐘的標籤，格式為 UTC Unix 微秒。它不是觀測發生的精確時刻。
 - 下游唯讀此庫，結果另存。Phase 2 用它決定磁暴窗口；Phase 3 用它的位置、太陽資料、SME、ap、SYM-H 與觀測密度；Phase 4 用它的 SME 與觀測密度。窗口的定義見 [Phase 2 交接規格](../../phase2/docs/sqlite_handoff.md)。
 

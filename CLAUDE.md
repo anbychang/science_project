@@ -7,9 +7,8 @@
 ## 執行環境
 
 - 從專案根目錄執行，模組用 `python -m phases.<phase>.code.<module>`。
-- 測試使用系統 `python -m pytest <phase>/tests -q`。`.orekitvenv` 沒有 pytest。
+- 測試依各 Phase 首頁執行。Phase 1 在 `.orekitvenv` 使用 `unittest`。
 - 正式建庫（例如 Phase 1 的 Orekit 計算）使用 `.\.orekitvenv\Scripts\python.exe -B`。
-- 測試中若出現 `Windows fatal exception: access violation`，這是 JPype 啟動 JVM 時的訊息，不是測試失敗。結果以 pytest 的結尾摘要為準。
 
 ## 操作限制
 

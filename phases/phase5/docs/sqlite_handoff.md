@@ -2,10 +2,35 @@
 
 狀態：[done: partial]。本頁定義 Phase 5 兩個 SQLite 的每個欄位、Phase 5 公式的每個變數，以及一場磁暴的 `R_est` 怎麼算。要讀這兩個檔或重算 `R_est` 時，看這頁。
 
-檔案：
+## 檔案與鍵
 
-- `phases/phase5/data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite`（步驟 1）
-- `phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite`（步驟 2）
+正式交付為[倍率估計庫](../data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite)。
+
+| 資料表 | 鍵 | 粒度 |
+| --- | --- | --- |
+| `pseudo_sample` | `cutoff_time_us` | 每個假截止點一列，共 2,640 列 |
+| `storm_history_test` | `storm_id` | 每場一列，共 25 場 |
+| `analysis_metadata` | `name` | 每項建庫、驗證或來源資訊一列 |
+
+[一圈倍率庫](../data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite)供本階段第二步使用。
+
+| 資料表 | 鍵 | 粒度 |
+| --- | --- | --- |
+| `minute_quiet_msis` | `time_us` | 每分鐘一列，共 1,578,240 列 |
+| `minute_orbit_r` | `time_us` | 每個有效的一圈結束分鐘一列，共 1,480,454 列 |
+| `analysis_metadata` | `name` | 每項建庫、驗證或來源資訊一列 |
+
+## Phase 4 交接
+
+Phase 5 以唯讀模式開啟 [Phase 4 磁暴密度擬合庫](../../phase4/README.md#正式交付)。
+
+| 資料表 | 使用方式 |
+| --- | --- |
+| `analysis_metadata` | 讀取方法、來源指紋、`gain_per_nt` 和 `tau_hours` |
+| `storm_fit` | 用 `storm_id` 與 Phase 2 的窗口及 Phase 3 的平靜期連接，並讀取 Phase 4 的擬合倍率 |
+| `storm_orbit_minute` | 按 `(storm_id, minute_time_us)` 讀取磁暴的一圈平均。第二步直接以這些資料評分 |
+
+第一步對三年分鐘資料沿用 Phase 4 的一圈窗口，建立練習樣本所需的倍率序列。它用 Phase 4 保存的每個磁暴一圈分鐘核對結果。第二步再確認 25 場的評分分鐘重現 `ln R_after`。兩步輸出記錄 Phase 4 的檔案指紋。
 
 ## 公式
 
