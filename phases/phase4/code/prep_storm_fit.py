@@ -24,11 +24,11 @@ from phases.phase4.code.calc_orbit_average import (
 OUTPUT = Path("phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite")
 METHOD = "phase4_storm_fit_3y"
 # Expected Phase 1 and Phase 3 contracts; build checks them against the SQLite inputs.
-PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
+PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite")
 PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
 PHASE3 = Path("phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite")
 PHASE3_METHOD = "phase3_quiet_baseline_3y"
-START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
+START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000  # three years; Phase 1 holds more
 MINUTE_US = 60_000_000
 EVENT_COUNT = 25
 TAU_HOURS = 4.75
@@ -40,8 +40,9 @@ def minute_sme(db):
     """Read the complete Phase 1 SME clock; few-station SME becomes NaN."""
     check_minute_use(("minute_time_us", "sme_nt"), START_US, STOP_US, allowed=("sme_few_stations",))
     rows = db.execute("""
-        SELECT minute_time_us,sme_nt FROM p1.swarm_a_minute_features ORDER BY minute_time_us
-    """)
+        SELECT minute_time_us,sme_nt FROM p1.swarm_a_minute_features
+        WHERE minute_time_us >= ? AND minute_time_us < ? ORDER BY minute_time_us
+    """, (START_US, STOP_US))
     sme = np.empty((STOP_US - START_US) // MINUTE_US)
     count = 0
     for time_us, value in rows:

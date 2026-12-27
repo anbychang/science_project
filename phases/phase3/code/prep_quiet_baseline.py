@@ -26,11 +26,11 @@ from phases.phase3.code.calc_sme_filter_and_orbit_average import SME_REFERENCE_N
 OUTPUT = Path("phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite")
 METHOD = "phase3_quiet_baseline_3y"
 # Expected Phase 1 and Phase 2 contracts; build checks them against the SQLite inputs.
-PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
+PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite")
 PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
 PHASE2 = Path("phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite")
 PHASE2_METHOD = "phase2_storm_windows_3y"
-START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
+START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000  # three years; Phase 1 holds more
 MINUTE_US = 60_000_000
 EVENT_COUNT = 25
 # SME from 2026-04-30 uses few stations, so the quiet search stops there.
@@ -89,8 +89,8 @@ def quiet_period_by_storm(db):
                      allowed=("ap_not_msis_input", "sme_few_stations"))
     rows = db.execute("""
         SELECT minute_time_us,sme_nt,ap_now,sym_h_nt FROM p1.swarm_a_minute_features
-        ORDER BY minute_time_us
-    """).fetchall()
+        WHERE minute_time_us >= ? AND minute_time_us < ? ORDER BY minute_time_us
+    """, (START_US, STOP_US)).fetchall()
     clock = np.array([row[0] for row in rows], dtype=np.int64)
     if (len(clock) != (STOP_US - START_US) // MINUTE_US or clock[0] != START_US
             or np.any(np.diff(clock) != MINUTE_US)):

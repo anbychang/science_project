@@ -1,13 +1,13 @@
-# Phase 1 三年合併分鐘血緣
+# Phase 1 合併分鐘血緣
 
 狀態：[done]。本頁用一筆實際資料，示範 Phase 0 的七張表怎麼變成一列分鐘資料。欄位意義見[交接規格](sqlite_handoff.md)，方法見[執行計畫](execution_plan.md)，驗收見[報告](report.md#怎麼核對過)。
 
-- **輸入**：`phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` 的四張表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。
-- **輸出**：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`。`swarm_a_minute_features` 共 1,578,240 列、51 欄，另有 `feature_metadata`。
+- **輸入**：`phases/phase0/data/sqlite/swarm_a_raw_2014_2026.sqlite` 的四張表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2014_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。範圍取自驅動庫 `driver_metadata` 的 `start_time_us`、`stop_time_us`。
+- **輸出**：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite` 的 `swarm_a_minute_features` 與 `feature_metadata`。2026-12-27 重建後共 6,444,000 列、46 欄。下面的範例是 2024-05-11 00:00，已用新表核對。
 
-正式表建立時直接讀 SME、GFZ ap 與太陽資料的原始檔。現行程式改讀驅動庫；兩者的輸入已核對相同，見[整理與複查紀錄](../../reports/three_year_chain_check.md#sqlite-交接整理2026-12-24)。
+正式表從 Phase 0 驅動庫讀 SME、GFZ ap 與太陽資料。2026-12-22 的舊三年表直接讀這些原始檔；兩者的輸入已核對相同，見[整理與複查紀錄](../../reports/three_year_chain_check.md#sqlite-交接整理2026-12-24)。
 
-#### [Phase 1 三年] 原始軌道與環境 -> 單一分鐘特徵 [done]
+#### [Phase 1] 原始軌道與環境 -> 單一分鐘特徵 [done]
 
 ```text
 Phase 0 原始四表 + Phase 0 驅動三表
@@ -99,6 +99,7 @@ swarm_a_minute_features（derived；欄位節錄）
     sym_h_nt: -3.200e2 (nT),
     ae_nt: 6.740e2 (nT),
     sme_nt: 1.032e3 (nT),
+    sme_station_count: 127,
     f107_sfu: 2.234e2 (sfu),
     ap_now: 4.000e2,
     rho_l2_kg_m3: 3.930e-12 (kg/m^3),

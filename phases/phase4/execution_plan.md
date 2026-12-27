@@ -1,6 +1,6 @@
 # Phase 4 三年磁暴密度擬合執行規格
 
-狀態：[done]。方法為 `phase4_storm_fit_3y`，只處理 UTC `[2023-07-01, 2026-07-01)`。輸入為 Phase 1 一分鐘 SQLite 與 Phase 3 平靜基準 SQLite。一圈平均由本 Phase 計算。命令見 [Phase 4 首頁](README.md#重跑)，變數見[交接規格](sqlite_handoff.md#變數)。
+狀態：[done]。方法為 `phase4_storm_fit_3y`，只處理 UTC `[2023-07-01, 2026-07-01)`。輸入為 Phase 1 一分鐘 SQLite 與 Phase 3 平靜基準 SQLite。Phase 1 涵蓋更長的範圍，本階段讀取時只取這三年的列。一圈平均由本 Phase 計算。命令見 [Phase 4 首頁](README.md#重跑)，變數見[交接規格](sqlite_handoff.md#變數)。
 
 ## 想法
 

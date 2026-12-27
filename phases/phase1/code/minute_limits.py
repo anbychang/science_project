@@ -16,14 +16,15 @@ def utc_us(*day):
     return int(datetime(*day, tzinfo=timezone.utc).timestamp()) * 1_000_000
 
 
-START_US, STOP_US = utc_us(2023, 7, 1), utc_us(2026, 7, 1)
+START_US, STOP_US = 0, utc_us(9999, 1, 1)  # the whole table, whatever its Phase 0 range
 LIMITS = (
     Limit("ap_not_msis_input", AP_COLUMNS, START_US, STOP_US,
           "the Ap columns start at the current 3-hour slot; MSIS used completed slots only"),
     Limit("ae_real_time", ("ae_nt",), START_US, STOP_US,
           "AE is Kyoto real-time data (version 0), not provisional or final"),
-    Limit("sme_few_stations", ("sme_nt",), utc_us(2026, 4, 30), STOP_US,
-          "SME uses fewer than 50 stations from 2026-04-30 and has no data after 2026-05-07 02:35"),
+    Limit("sme_few_stations", ("sme_nt",), utc_us(2026, 4, 30), utc_us(2026, 7, 1),
+          "SuperMAG had fewer than 50 stations from 2026-04-30 and no data after 2026-05-07 02:35; "
+          "the three-year chain keeps this span out of SME use (values here now come from CDPP)"),
     Limit("mean_short_period", ("mean_*",), START_US, STOP_US,
           "mean elements keep a short-period residual of about 60 m; use an orbit average"),
 )

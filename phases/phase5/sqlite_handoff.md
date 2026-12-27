@@ -30,7 +30,7 @@ Phase 5 以唯讀模式開啟 [Phase 4 磁暴密度擬合庫](../phase4/README.m
 | `storm_fit` | 用 `storm_id` 與 Phase 2 的窗口及 Phase 3 的平靜期連接，並讀取 Phase 4 的擬合倍率 |
 | `storm_orbit_minute` | 按 `(storm_id, minute_time_us)` 讀取磁暴的一圈平均。第二步直接以這些資料評分 |
 
-第一步對三年分鐘資料沿用 Phase 4 的一圈窗口，建立練習樣本所需的倍率序列。它用 Phase 4 保存的每個磁暴一圈分鐘核對結果。第二步再確認 25 場的評分分鐘重現 `ln R_after`。兩步輸出記錄 Phase 4 的檔案指紋。
+第一步只讀 Phase 1 分鐘表 2023-07-01 至 2026-07-01 的列，對這三年沿用 Phase 4 的一圈窗口，建立練習樣本所需的倍率序列。它用 Phase 4 保存的每個磁暴一圈分鐘核對結果。第二步再確認 25 場的評分分鐘重現 `ln R_after`。兩步輸出記錄 Phase 4 的檔案指紋。
 
 ## 公式
 
@@ -38,7 +38,7 @@ Phase 5 沿用 Phase 4 的模型，只換掉 `R` 的來源：
 
 ```text
 rho_est[k,t] = rho_quiet_orbit[k,t] * R_est[k] * exp(G_fit * H_orbit[t])
-ln R_est[k]  = ln R_near2[k] + Ridge 修正量[k]
+ln R_est[k]  = ln R_near[k] + Ridge 修正量[k]
 ```
 
 `k` 是磁暴場次，`t` 是一圈窗口的結束分鐘。`G_fit`、`tau_shared`、一圈平均與 `H_orbit` 的定義見 [Phase 4 交接規格](../phase4/sqlite_handoff.md#變數)。
@@ -51,11 +51,11 @@ ln R_est[k]  = ln R_near2[k] + Ridge 修正量[k]
 | 安靜圈 | 這一圈每一分鐘 `|H_shared| <= 100 nT` | 判斷 | 無 | `minute_orbit_r.quiet_orbit_100nt` |
 | 截止點 | 能用的資料到這裡為止 | 磁暴：`t0 - 24 h`；練習題：假設的時刻 | UTC | `pseudo_sample.cutoff_time_us` |
 | `R_after[k]` | 答案：截止點 + 95 分鐘以後最好的常數 R | 評分分鐘上 `log_r_orbit` 的平均，等於最小平方擬合 | 無 | `storm_history_test.log_r_after`（`ln`） |
-| `R_near2[k]` | 從截止點往前找到第一段安靜 3 圈的 R | [執行規格](execution_plan.md#名稱) | 無 | `log_r_near2`（`ln`） |
-| Ridge 修正量 | 依 12 個特徵把 `R_near2` 往上或往下修多少 | 用 2,640 題練習題訓練的 Ridge | 無 | 不保存；`log_r_ridge - log_r_near2` |
-| `R_est[k]` | Phase 5 的估計 | `ln R_near2 + 修正量` | 無 | `storm_history_test.log_r_ridge`（`ln`） |
+| `R_near[k]` | 從截止點往前找到第一段安靜 3 圈的 R（原名 `R_near2`） | [執行規格](execution_plan.md#名稱) | 無 | `log_r_near`（`ln`） |
+| Ridge 修正量 | 依 12 個特徵把 `R_near` 往上或往下修多少 | 用 2,640 題練習題訓練的 Ridge | 無 | 不保存；`log_r_ridge - log_r_near` |
+| `R_est[k]` | Phase 5 的估計 | `ln R_near + 修正量` | 無 | `storm_history_test.log_r_ridge`（`ln`） |
 
-`R_quiet`、`R_near`、卡爾曼濾波與梯度提升只當對手，一起存在 `storm_history_test`，不參與 `R_est`。
+`R_quiet`、卡爾曼濾波與梯度提升只當對手，一起存在 `storm_history_test`，不參與 `R_est`。
 
 ### 一圈 `ln R` 完整算一次
 
@@ -74,19 +74,19 @@ quiet_orbit_100nt                         = 1
 `S20250930T0759`，數字在步驟 2 的 SQLite：
 
 ```text
-ln R_near2  = 0.117
+ln R_near   = 0.117
 Ridge 修正  = -0.106
 ln R_est    = 0.117 - 0.106 = 0.012
 ln R_after  = -0.077
-評分 RMSE   = 0.244（R_near2） -> 0.172（R_est）
+評分 RMSE   = 0.244（R_near） -> 0.172（R_est）
 ```
 
-修正量怎麼由 12 個特徵組成，見[報告](report.md#ridge-怎麼修正-r_near2)。
+修正量怎麼由 12 個特徵組成，見[報告](report.md#ridge-怎麼修正-r_near2)（報告沿用舊名 `R_near2`）。
 
 ### 容易誤解的地方
 
 - `log_r_orbit` 在磁暴期間也有值。它不是「安靜時的 R」；只有 `quiet_orbit_100nt = 1` 的分鐘才是安靜圈。
-- `R_near2` 是往前找到的**第一段**安靜 3 圈，不是最安靜的 3 圈，也不限天數。
+- `R_near` 是往前找到的**第一段**安靜 3 圈，不是最安靜的 3 圈，也不限天數。
 - `R_est` 不等於 Phase 4 的 `R_fit`。`R_fit` 用整個磁暴窗口擬合；`R_after` 只用截止點 + 95 分鐘以後的分鐘。
 - `R_quiet` 不是特徵，也不是 `R_est` 的一部分。
 
@@ -132,12 +132,11 @@ ln R_after  = -0.077
 | `quiet_group` | INTEGER | Phase 3 平靜期分組，0 至 19；共用同一平靜期的磁暴同組。只供參考，配對比較是 25 場逐場 |
 | `log_r_after` | REAL | `ln R_after` |
 | `log_r_quiet` | REAL | `ln R_quiet` |
-| `log_r_near` | REAL | `ln R_near`，沒有安靜圈時退回 `ln R_quiet` |
-| `log_r_near2` | REAL | `ln R_near2` |
+| `log_r_near` | REAL | `ln R_near`（3 圈版本，原欄名 `log_r_near2`） |
 | `log_r_kalman` | REAL | 卡爾曼濾波在截止點的估計 |
 | `log_r_ridge` | REAL | `ln R_est` |
 | `log_r_boosting` | REAL | 梯度提升的估計 |
-| `rmse_near`、`rmse_near2`、`rmse_kalman`、`rmse_ridge`、`rmse_boosting` | REAL | 該場評分分鐘上的 `ln` 密度 RMSE，算法見下方 |
+| `rmse_near`、`rmse_kalman`、`rmse_ridge`、`rmse_boosting` | REAL | 該場評分分鐘上的 `ln` 密度 RMSE，算法見下方 |
 
 ## 誤差怎麼算
 

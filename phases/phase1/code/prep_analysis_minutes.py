@@ -1,4 +1,4 @@
-"""Build one unified three-year minute feature table with paired density."""
+"""Build one unified minute feature table with paired density over the Phase 0 range."""
 
 import argparse
 import math
@@ -12,18 +12,15 @@ from pathlib import Path
 from phases.phase0.code.calculation.density.calc_msis_density import calculate_msis_density, sample_drivers
 from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase0.code.data.space_weather.load_msis_solar_and_ap import msis_weather
-from phases.phase1.code.prep_orbit_mean_10s import RAW, START_US, STOP_US
+from phases.phase1.code.prep_orbit_mean_10s import DRIVERS, MEAN, RAW, phase0_bounds
 from phases.phase1.code.prep_orbit_weather_minutes import (
     DAY_US, FIELDS, MINUTE_US, TABLE as BASE_TABLE, build_minute_features)
 
 METHOD = "phase1_minute_environment_3y_v1"
-DRIVERS = Path("phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite")
 DRIVER_METHOD = "phase0_model_drivers_v1"
-MEAN = Path("phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite")
-OUTPUT = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
+OUTPUT = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite")
 UNIFIED_METHOD = "phase1_unified_paired_minutes_3y_v2"  # Phase 2-4 check this name.
 PAIRED_FIELDS = ("sme_nt","sme_station_count","rho_l2_kg_m3","rho_msis_kg_m3","l2_sample_count","paired_sample_count")
-BOUNDS = (START_US, STOP_US)
 MAX_SAMPLES_PER_MINUTE = 2  # DNSAPOD has one sample every 30 s.
 UNIFIED_FIELDS = (*FIELDS, *PAIRED_FIELDS)
 
@@ -48,7 +45,7 @@ def create_tables(db):
         CREATE TABLE minute_environment (
             minute_time_us INTEGER PRIMARY KEY,
             sme_nt REAL,
-            sme_station_count INTEGER NOT NULL,
+            sme_station_count INTEGER,
             rho_l2_kg_m3 REAL,rho_msis_kg_m3 REAL,
             l2_sample_count INTEGER NOT NULL DEFAULT 0,
             paired_sample_count INTEGER NOT NULL DEFAULT 0);
@@ -56,7 +53,7 @@ def create_tables(db):
     """)
 
 
-def check_drivers(db, bounds=BOUNDS):
+def check_drivers(db, bounds):
     """Input: attached Phase 0 drivers, UTC bounds. Output: reject another method or a shorter scope."""
     metadata = dict(db.execute("SELECT name,value FROM drivers.driver_metadata"))
     if (metadata.get("method_version") != DRIVER_METHOD
@@ -64,7 +61,7 @@ def check_drivers(db, bounds=BOUNDS):
         raise ValueError("Phase 0 driver SQLite does not cover the Phase 1 contract.")
 
 
-def insert_sme(db, bounds=BOUNDS):
+def insert_sme(db, bounds):
     """Input: attached Phase 0 drivers, UTC bounds. Output: complete minute clock and SME."""
     db.execute("""INSERT INTO minute_environment (minute_time_us,sme_nt,sme_station_count)
         SELECT time_us,sme_nt,sme_station_count FROM drivers.supermag_sme
@@ -81,7 +78,7 @@ def load_weather(db):
     return msis_weather(ap_slots,solar)
 
 
-def paired_day(rows, weather, bounds=BOUNDS):
+def paired_day(rows, weather, bounds):
     """Input: time-ordered native density rows, weather, UTC bounds. Output: minute counts and sums."""
     totals = {}
     candidates,drivers = [],[]
@@ -110,7 +107,7 @@ def paired_day(rows, weather, bounds=BOUNDS):
     return totals
 
 
-def insert_density(db, weather, bounds=BOUNDS):
+def insert_density(db, weather, bounds):
     """Input: attached Phase 0 density, weather, UTC bounds. Output: paired means at complete UTC minutes."""
     carry = {}
     days = range(bounds[0],bounds[1],DAY_US)
@@ -136,7 +133,7 @@ def insert_density(db, weather, bounds=BOUNDS):
             print(f"environment days {index}/{len(days)}",flush=True)
 
 
-def verify_environment(db, table="minute_environment", bounds=BOUNDS):
+def verify_environment(db, table, bounds):
     """Input: complete environment table, UTC bounds. Output: checked count, clock and density invariants."""
     count = check_clock(db, table, bounds)
     for row in db.execute(f"SELECT minute_time_us,sme_nt,sme_station_count,rho_l2_kg_m3,rho_msis_kg_m3,l2_sample_count,paired_sample_count FROM {table}"):
@@ -145,7 +142,7 @@ def verify_environment(db, table="minute_environment", bounds=BOUNDS):
             raise ValueError("Invalid minute sample count or clock.")
         if sme is not None and (not math.isfinite(sme) or sme<0):
             raise ValueError("Invalid SME value.")
-        if stations<0 or (sme is None)!=(stations==0):
+        if stations is not None and (stations<0 or (sme is None)!=(stations==0)):  # NULL: CDPP gives no count
             raise ValueError("Invalid SME station count.")
         if paired==0:
             if l2 is not None or model is not None:
@@ -185,7 +182,7 @@ def publish(output, sources, build):
     return result
 
 
-def build_environment(output, raw=RAW, drivers=DRIVERS, bounds=BOUNDS):
+def build_environment(output, bounds, raw=RAW, drivers=DRIVERS):
     """Input: Phase 0 raw and driver SQLite, unused output path, UTC bounds. Output: checked new SQLite."""
     def build(db, hashes):
         db.row_factory = sqlite3.Row
@@ -194,7 +191,7 @@ def build_environment(output, raw=RAW, drivers=DRIVERS, bounds=BOUNDS):
         insert_sme(db, bounds)
         weather = load_weather(db)
         insert_density(db, weather, bounds)
-        counts = verify_environment(db, bounds=bounds)
+        counts = verify_environment(db, "minute_environment", bounds)
         metadata = {"method_version":METHOD,"scope_utc":scope_text(bounds),
                     "density_support":"[minute-30s,minute+30s);native_L2_MSIS_pairs",
                     "weather":"existing_completed_Ap_slot_previous_daily_Ap;centered_F107A;missing_history_not_filled"}
@@ -211,7 +208,7 @@ def unified_query():
             "JOIN environment.minute_environment e USING(minute_time_us)")
 
 
-def build_features(output, base, environment, bounds=BOUNDS):
+def build_features(output, base, environment, bounds):
     """Input: orbit/weather and paired minutes, new path, UTC bounds. Output: one verified feature table."""
     def build(db, hashes):
         metadata=dict(db.execute("SELECT name,value FROM environment.environment_metadata"))
@@ -243,7 +240,7 @@ def build_features(output, base, environment, bounds=BOUNDS):
 
 
 def main():
-    """Input: output and optional verified paired cache. Output: unified three-year feature SQLite."""
+    """Input: output and optional verified paired cache. Output: unified feature SQLite over the Phase 0 range."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=OUTPUT)
     parser.add_argument("--environment",type=Path,help="Reuse an existing paired minute cache.")
@@ -251,12 +248,13 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".phase1_minutes_", dir=args.output.parent) as folder:
         base = Path(folder) / "orbit_weather.sqlite"
-        build_minute_features(MEAN, RAW, base, BOUNDS)
+        bounds = phase0_bounds(DRIVERS)
+        build_minute_features(MEAN, RAW, base, bounds)
         environment = args.environment
         if environment is None:
             environment = Path(folder) / "environment.sqlite"
-            build_environment(environment)
-        print(build_features(args.output, base, environment))
+            build_environment(environment, bounds)
+        print(build_features(args.output, base, environment, bounds))
 
 
 if __name__ == "__main__":

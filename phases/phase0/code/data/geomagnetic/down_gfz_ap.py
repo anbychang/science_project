@@ -9,11 +9,12 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+from phases.phase0.code.data.project_range import AP_HISTORY_DAYS, FIRST_DAY, LAST_DAY
 from phases.phase0.code.data.write_raw_file import write_file
 
 
 API_URL = "https://kp.gfz.de/app/json/"
-DEFAULT_DATES = (date(2023, 6, 28), date(2026, 6, 30))  # MSIS needs 57 h of ap history.
+DEFAULT_DATES = (FIRST_DAY - timedelta(days=AP_HISTORY_DAYS), LAST_DAY)  # MSIS needs 57 h of ap history.
 DEFAULT_OUTPUT_FOLDER = Path("phases/phase0/data/raw/geomagnetic")
 SLOT_DURATION = timedelta(hours=3)
 

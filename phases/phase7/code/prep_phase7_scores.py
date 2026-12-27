@@ -2,11 +2,13 @@
 
 Run from the project root: .\\.orekitvenv\\Scripts\\python.exe -B -m phases.phase7.code.prep_phase7_scores
 Step 1 runs the same code on the three-year Phase 1 table and must reproduce Phase 5 log_r_ridge and
-Phase 6 storm_decay for the 25 storms; otherwise it stops. Step 2 scores the Phase 7 segments.
+Phase 6 storm_decay for the 25 storms; otherwise it stops. Step 2 finds the Phase 7 storms in the Phase 1
+table with the Phase 2 rule and scores them: set 2023h1 [2023-01-01, 2023-07-01) and set 2026 from 2026-07-01.
 """
 
 import sqlite3
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -15,22 +17,22 @@ from phases.phase0.code.data.geomagnetic.down_supermag_sme import sha256_file
 from phases.phase1.code.minute_limits import LIMITS
 from phases.phase5.code.save_sqlite import write_sqlite
 from phases.phase6.code.calc_decay import decay_diff
+from phases.phase7.code.calc_phase7_segments import segments, storm_events, utc_us
 from phases.phase7.code.calc_phase7_storms import quiet_msis, segment_results
-from phases.phase7.code.load_phase7_inputs import (PHASE4, PHASE5, PHASE6_BEFF, frozen_parameters, read_clock,
+from phases.phase7.code.load_phase7_inputs import (PHASE1, PHASE4, PHASE5, PHASE6_BEFF, frozen_parameters, read_clock,
                                                    read_only)
-from phases.phase7.code.prep_phase7_minutes import OUTPUT as MINUTES
 
 METHOD = "phase7_storm_scores"
-PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
 PHASE5_ORBIT_R = Path("phases/phase5/data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite")
 PHASE6_DECAY = Path("phases/phase6/data/sqlite/swarm_a_phase6_storm_decay_2023_2026.sqlite")
-OUTPUT = Path("phases/phase7/data/sqlite/swarm_a_phase7_storm_scores_2014_2023.sqlite")
+OUTPUT = Path("phases/phase7/data/sqlite/swarm_a_phase7_storm_scores.sqlite")
+STORM_SETS = {"2023h1": (date(2023, 1, 1), date(2023, 7, 1)), "2026": (date(2026, 7, 1), None)}  # None: Phase 1 end
 THREE_YEARS = (1_688_169_600_000_000, 1_782_864_000_000_000)
 QUIET_CHECK_MINUTES = 2000
 SCHEMA = """
-CREATE TABLE storm_score (storm_id TEXT PRIMARY KEY NOT NULL, segment_id INTEGER NOT NULL,
+CREATE TABLE storm_score (storm_id TEXT PRIMARY KEY NOT NULL, storm_set TEXT NOT NULL, segment_id INTEGER NOT NULL,
     t0_time_us INTEGER NOT NULL, symh_min_nt REAL NOT NULL, window_start_time_us INTEGER,
-    window_end_time_us INTEGER, log_r_near2 REAL, log_r_ridge REAL, orbit_count INTEGER,
+    window_end_time_us INTEGER, log_r_near REAL, log_r_ridge REAL, orbit_count INTEGER,
     observed_delta_a_m REAL, m0_error_m REAL, ridge_error_m REAL, scored INTEGER NOT NULL,
     reason TEXT) WITHOUT ROWID;
 CREATE TABLE analysis_metadata (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID;
@@ -69,26 +71,43 @@ def three_year_check(frozen) -> str:
             f" quiet MSIS max relative diff {quiet_error:.3g} on {QUIET_CHECK_MINUTES} minutes")
 
 
+def storm_set_segments() -> list[tuple[str, int, int, int]]:
+    """Output: [(storm set, first storm t0_us allowed, segment start_us, stop_us)] from Phase 1 SYM-H.
+    Each segment runs 45 d before to 2 d after its storm windows, clipped to the Phase 1 table."""
+    found = []
+    with closing(read_only(PHASE1)) as db:
+        first_us, stop_us = db.execute("SELECT min(minute_time_us), max(minute_time_us) + 60000000"
+                                       " FROM swarm_a_minute_features").fetchone()
+        for name, (first, stop) in STORM_SETS.items():
+            start, end = utc_us(first), stop_us if stop is None else utc_us(stop)
+            sym_h = dict(db.execute("SELECT minute_time_us,sym_h_nt FROM swarm_a_minute_features"
+                                    " WHERE minute_time_us>=? AND minute_time_us<?", (start, end)))
+            found += [(name, start, max(utc_us(a), first_us), min(utc_us(b), stop_us))
+                      for a, b in segments(storm_events(sym_h, start, end))]
+    return found
+
+
 def build() -> dict[str, str]:
     frozen = frozen_parameters()
     check = three_year_check(frozen)
     print(check, flush=True)
-    with closing(read_only(MINUTES)) as db:
-        segments = db.execute("SELECT segment_id,start_time_us,stop_time_us FROM segment ORDER BY segment_id").fetchall()
+    found = storm_set_segments()
     rows = []
-    for segment_id, start, stop in segments:
-        for r in segment_results(read_clock(MINUTES, start, stop), frozen):
+    for segment_id, (storm_set, set_start, start, stop) in enumerate(found):
+        for r in segment_results(read_clock(PHASE1, start, stop), frozen):
+            if r["t0_time_us"] < set_start:
+                continue  # a storm before the set start, inside the segment's 45-day lead-in
             scored = int("reason" not in r)
-            rows.append((r["storm_id"], segment_id, r["t0_time_us"], r["symh_min_nt"], r.get("window_start_time_us"),
-                         r.get("window_end_time_us"), r.get("log_r_near2"), r.get("log_r_ridge"), r.get("orbit_count"),
-                         r.get("observed_delta_a_m"), r.get("m0_error_m"), r.get("ridge_error_m"), scored,
-                         r.get("reason")))
-        print(f"segment {segment_id + 1}/{len(segments)} scored", flush=True)
+            rows.append((r["storm_id"], storm_set, segment_id, r["t0_time_us"], r["symh_min_nt"],
+                         r.get("window_start_time_us"), r.get("window_end_time_us"), r.get("log_r_near"),
+                         r.get("log_r_ridge"), r.get("orbit_count"), r.get("observed_delta_a_m"),
+                         r.get("m0_error_m"), r.get("ridge_error_m"), scored, r.get("reason")))
+        print(f"segment {segment_id + 1}/{len(found)} scored", flush=True)
     ids = [r[0] for r in rows]
     if len(ids) != len(set(ids)):
         raise ValueError("A storm appears in two segments.")
-    scored = [r for r in rows if r[12]]
-    m0, ridge = np.array([r[10] for r in scored]), np.array([r[11] for r in scored])
+    scored = [r for r in rows if r[13]]
+    m0, ridge = np.array([r[11] for r in scored]), np.array([r[12] for r in scored])
     diff, low, high = decay_diff(m0, ridge)
     metadata = {
         "method_version": METHOD,
@@ -97,15 +116,19 @@ def build() -> dict[str, str]:
         "decay_diff": repr(diff), "decay_diff_95": f"{low!r},{high!r}",
         "decay_mae_m": f"m0 {np.abs(m0).mean():.3f}, ridge {np.abs(ridge).mean():.3f}",
         "ridge_closer_storms": f"{int((np.abs(ridge) < np.abs(m0)).sum())}/{len(scored)}",
-        "storms": f"{len(scored)} scored of {len(rows)}",
+        "storms": "; ".join(f"{name}: {sum(r[1] == name and r[13] for r in rows)} scored of"
+                            f" {sum(r[1] == name for r in rows)}" for name in STORM_SETS),
+        "per_storm": "; ".join(f"{r[0]} ({r[1]}) SYM-H {r[4]:.0f} nT: " + (
+            f"m0 error {r[11]:.1f} m, ridge error {r[12]:.1f} m" if r[13] else f"not scored ({r[14]})") for r in rows),
         "three_year_check": check,
         "frozen": f"G {frozen.gain_per_nt!r} 1/nT, tau {frozen.tau_hours} h, Kalman q {frozen.kalman_q_per_day}"
                   f" per day r {frozen.kalman_r}, B_eff {frozen.b_eff_m2_kg!r} m2/kg, Ridge alpha 100 rebuilt"
                   " from the Phase 5 pseudo samples",
         "kalman_start": "each segment start (45 d or more before the storm window); Phase 5 starts at 2023-07-01",
-        "status": "external retrospective comparison on storms before 2023-07-01; not a forecast",
+        "status": "external retrospective comparison on storms outside the three years; not a forecast."
+                  " decay_diff uses every scored storm of both sets",
         **{f"{name}_sha256": sha256_file(path) for name, path in
-           (("minutes", MINUTES), ("phase4", PHASE4), ("phase5", PHASE5), ("phase6_beff", PHASE6_BEFF))},
+           (("phase1", PHASE1), ("phase4", PHASE4), ("phase5", PHASE5), ("phase6_beff", PHASE6_BEFF))},
     }
     write_sqlite(OUTPUT, SCHEMA, {"storm_score": rows, "analysis_metadata": metadata.items()})
     return metadata

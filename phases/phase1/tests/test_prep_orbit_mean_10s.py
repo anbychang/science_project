@@ -43,7 +43,7 @@ class MeanFeaturesTest(unittest.TestCase):
                     f"SELECT time_us, pod_frame, x_m, y_m, z_m, vx_m_s, vy_m_s, vz_m_s, "
                     f"mean_frame, mean_semi_major_axis_m, u_rad, usable FROM {TABLE} ORDER BY time_us"
                 ))
-            self.assertEqual(counts, {"mean_rows": 2, "unusable_rows": 0})
+            self.assertEqual(counts, {"seed_rows": 0, "mean_rows": 2, "unusable_rows": 0})
             self.assertNotIn("chunk_id", columns)
             self.assertNotIn("algorithm_version", columns)
             self.assertEqual(rows, [(10_000_000, "ITRF", 1, 2, 3, 4, 5, 6,
@@ -108,7 +108,7 @@ class MeanFeaturesTest(unittest.TestCase):
                 side_effect=ValueError("no convergence"),
             ):
                 counts = build_mean_features(raw, target, (0, 60_000_000))
-            self.assertEqual(counts, {"mean_rows": 1, "unusable_rows": 1})
+            self.assertEqual(counts, {"seed_rows": 0, "mean_rows": 1, "unusable_rows": 1})
             self.assertNotEqual(target.read_bytes(), b"old mean")
 
 

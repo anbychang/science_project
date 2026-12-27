@@ -1,21 +1,19 @@
-"""Download the full three-year Swarm-A DNSAPOD pilot source range."""
+"""Download Swarm-A DNSAPOD for the Phase 0 range and write its manifest."""
 
 import json
 from datetime import date, timedelta
 from pathlib import Path
 
+from phases.phase0.code.data.project_range import FIRST_DAY, LAST_DAY
 from phases.phase0.code.data.write_raw_file import write_file
 from phases.phase0.code.data.density.down_dnsapod_source import (
     OUTPUT_FOLDER,
+    SOURCE_NAME,
     download_source_file,
     list_pod_source_files,
     select_source_files,
     sha256_file,
 )
-
-
-FIRST_DAY = date(2023, 7, 1)
-LAST_DAY = date(2026, 6, 30)
 
 
 def required_days(first_day: date, last_day: date) -> set[str]:
@@ -28,13 +26,16 @@ def required_days(first_day: date, last_day: date) -> set[str]:
     }
 
 
-def download_three_year(first_day: date, last_day: date, output_folder: Path) -> Path:
+def download_range(first_day: date, last_day: date, output_folder: Path) -> Path:
     """Input: UTC day bounds and raw folder. Output: verified ZIPs and new manifest."""
     output_folder = Path(output_folder)
     manifest_path = output_folder / f"manifest_dnsapod_{first_day:%Y%m%d}_{last_day:%Y%m%d}.json"
 
     days = required_days(first_day, last_day)
-    source_files = select_source_files(list_pod_source_files(), days)
+    listing = list_pod_source_files()
+    listed = {match[1] for f in listing if (match := SOURCE_NAME.fullmatch(f["name"]))}
+    missing_days = sorted(days - listed)  # ESA has no file for these days
+    source_files = select_source_files(listing, days - set(missing_days))
     output_folder.mkdir(parents=True, exist_ok=True)
     records = []
     for index, source_file in enumerate(source_files, start=1):
@@ -51,6 +52,7 @@ def download_three_year(first_day: date, last_day: date, output_folder: Path) ->
         "collection": "SW_OPER_DNSAPOD_2_",
         "first_day_utc": first_day.isoformat(),
         "last_day_utc": last_day.isoformat(),
+        "missing_days_utc": missing_days,
         "files": records,
     }
     write_file(manifest_path, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
@@ -58,8 +60,8 @@ def download_three_year(first_day: date, last_day: date, output_folder: Path) ->
 
 
 def main() -> None:
-    """Input: fixed three-year pilot range. Output: raw ZIPs and manifest."""
-    print(download_three_year(FIRST_DAY, LAST_DAY, OUTPUT_FOLDER))
+    """Input: the Phase 0 range. Output: raw ZIPs (existing ones verified) and manifest."""
+    print(download_range(FIRST_DAY, LAST_DAY, OUTPUT_FOLDER))
 
 
 if __name__ == "__main__":

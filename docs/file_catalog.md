@@ -7,12 +7,13 @@
 | 用途 | 本機位置 | 使用入口 |
 | --- | --- | --- |
 | 原始來源檔 | `phases/phase0/data/raw/` | [Phase 0](../phases/phase0/README.md) |
-| 三年 SME 日檔清單 | `phases/phase0/data/raw/sme/manifest_sme.json` | [Phase 0 來源](../phases/phase0/execution_plan.md#來源檔清單) |
-| 三年 POD、地磁、DNSAPOD 檔案清單 | `phases/phase0/data/raw/swarm_a_pod/manifest_swarm_a_pod.json`、`phases/phase0/data/raw/geomagnetic/manifest_geomagnetic.json`、`phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json` | [Phase 0 來源](../phases/phase0/execution_plan.md#來源檔清單) |
-| 三年 raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` | [Phase 0 交接規格](../phases/phase0/sqlite_handoff.md) |
-| 三年驅動 SQLite（SME、GFZ ap、F10.7） | `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` | [Phase 0 交接規格](../phases/phase0/sqlite_handoff.md) |
-| Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](../phases/phase1/orbit_mean_10s_lineage.md) |
-| Phase 1 三年正式一分鐘表 | `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` | [Phase 1](../phases/phase1/README.md#正式交付) |
+| SME 日檔清單（SuperMAG、CDPP） | `phases/phase0/data/raw/sme/manifest_sme.json`、`phases/phase0/data/raw/sme_cdpp/manifest_sme_cdpp.json` | [Phase 0 來源](../phases/phase0/execution_plan.md#來源檔清單) |
+| POD、地磁、DNSAPOD 檔案清單 | `phases/phase0/data/raw/swarm_a_pod/manifest_swarm_a_pod.json`、`phases/phase0/data/raw/geomagnetic/manifest_geomagnetic.json`、`phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20140701_20260930.json` | [Phase 0 來源](../phases/phase0/execution_plan.md#來源檔清單) |
+| Phase 0 範圍（2014-07-01 至 `LAST_DAY`） | [project_range.py](../phases/phase0/code/data/project_range.py) |
+| raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2014_2026.sqlite` | [Phase 0 交接規格](../phases/phase0/sqlite_handoff.md) |
+| 驅動 SQLite（SME、GFZ ap、F10.7） | `phases/phase0/data/sqlite/swarm_a_drivers_2014_2026.sqlite` | [Phase 0 交接規格](../phases/phase0/sqlite_handoff.md) |
+| Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2014_2026.sqlite` | [十秒 mean 血緣](../phases/phase1/orbit_mean_10s_lineage.md) |
+| Phase 1 正式一分鐘表 | `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite` | [Phase 1](../phases/phase1/README.md#正式交付) |
 | 三年磁暴窗口 | `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite` | [Phase 2](../phases/phase2/README.md) |
 | Phase 3 三年平靜基準 | `phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite` | [Phase 3](../phases/phase3/README.md#正式交付) |
 | Phase 4 三年磁暴密度擬合 | `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite` | [Phase 4](../phases/phase4/README.md) |
@@ -21,6 +22,7 @@
 | Phase 5 倍率估計庫 | `phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite` | [Phase 5 正式交付](../phases/phase5/README.md#正式交付) |
 | Phase 6 有效比例庫（本階段使用） | `phases/phase6/data/sqlite/swarm_a_phase6_beff_2023_2026.sqlite` | [Phase 6 檔案與鍵](../phases/phase6/sqlite_handoff.md#檔案與鍵) |
 | Phase 6 磁暴下降庫 | `phases/phase6/data/sqlite/swarm_a_phase6_storm_decay_2023_2026.sqlite` | [Phase 6 正式交付](../phases/phase6/README.md#正式交付) |
+| Phase 7 外部驗證分數 | `phases/phase7/data/sqlite/swarm_a_phase7_storm_scores.sqlite` | [Phase 7](../phases/phase7/README.md) |
 | 臨時工作檔 | `tmp/` | 非正式交付 |
 
 各 Phase 的 README 指向實際存在的檔案及正式交付。目錄與文件格式見 [Phase 檔案與交接格式](writing_style.md#正式-phase-檔案與交接格式)。

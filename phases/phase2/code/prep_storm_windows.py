@@ -17,9 +17,9 @@ METHOD = "phase2_storm_windows_3y"
 OUTPUT = Path("phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite")
 EVENT_COUNT = 25
 # Expected Phase 1 contract; build_storm_windows checks it against the SQLite.
-PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
+PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite")
 PHASE1_METHOD = "phase1_unified_paired_minutes_3y_v2"
-START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000
+START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000  # three years; Phase 1 holds more
 MINUTE_US = 60_000_000
 
 
@@ -41,8 +41,9 @@ def insert_windows(db):
     check_minute_use(("minute_time_us", "sym_h_nt", "usable", "u_rad"), START_US, STOP_US)
     rows = db.execute("""
         SELECT minute_time_us,sym_h_nt,NULL,NULL
-        FROM minute.swarm_a_minute_features ORDER BY minute_time_us
-    """)
+        FROM minute.swarm_a_minute_features WHERE minute_time_us >= ? AND minute_time_us < ?
+        ORDER BY minute_time_us
+    """, (START_US, STOP_US))
     _, events = merge_minima(find_local_minima(rows))
     if len(events) != EVENT_COUNT:
         raise ValueError(f"Expected {EVENT_COUNT} storms, found {len(events)}.")
@@ -50,8 +51,9 @@ def insert_windows(db):
         t0 = event["t0_time_us"]
         rows = db.execute("""
             SELECT minute_time_us,usable,u_rad FROM minute.swarm_a_minute_features
-            WHERE minute_time_us BETWEEN ? AND ? ORDER BY minute_time_us
-        """, (t0 - FETCH_BEFORE_US, t0 + FETCH_AFTER_US))
+            WHERE minute_time_us BETWEEN ? AND ? AND minute_time_us >= ? AND minute_time_us < ?
+            ORDER BY minute_time_us
+        """, (t0 - FETCH_BEFORE_US, t0 + FETCH_AFTER_US, START_US, STOP_US))
         window = storm_window(rows, t0)
         if window is None:
             raise ValueError(f"No complete minute window for {event['storm_id']}.")
@@ -76,7 +78,8 @@ def build_storm_windows(output=OUTPUT, phase1=PHASE1):
             if metadata.get("method_version") != PHASE1_METHOD:
                 raise ValueError("Unsupported Phase 1 minute method.")
             clock = db.execute("SELECT count(*),min(minute_time_us),max(minute_time_us) "
-                               "FROM minute.swarm_a_minute_features").fetchone()
+                               "FROM minute.swarm_a_minute_features WHERE minute_time_us >= ? AND minute_time_us < ?",
+                               (START_US, STOP_US)).fetchone()
             if tuple(clock) != ((STOP_US - START_US) // MINUTE_US, START_US, STOP_US - MINUTE_US):
                 raise ValueError("Phase 1 minute clock differs from the expected scope.")
             create_tables(db)

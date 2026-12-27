@@ -2,7 +2,7 @@
 
 狀態：[done: descriptive]，2026-12-27。方法、篩選與限制見[執行規格](execution_plan.md)。
 
-- 輸入：Phase 1 分鐘庫、Phase 2 磁暴窗口庫、Phase 4 磁暴密度擬合庫、Phase 5 R 估計庫。
+- 輸入：Phase 1 分鐘庫（只讀 `[2023-07-01, 2026-07-01)` 的列）、Phase 2 磁暴窗口庫、Phase 4 磁暴密度擬合庫、Phase 5 R 估計庫。
 - 輸出：`phases/phase6/data/sqlite/swarm_a_phase6_beff_2023_2026.sqlite`（P6.1）與 `phases/phase6/data/sqlite/swarm_a_phase6_storm_decay_2023_2026.sqlite`（P6.2 至 P6.4）。兩者都在本機重建，不納入 Git。
 
 #### [P6.1] Phase 1 三年 L2 與 POD -> 一個 `B_eff` [done]
@@ -38,7 +38,7 @@ beff_block（derived；UTC）
   },
   ...
 ]
-analysis_metadata：b_eff_m2_kg = 0.009232101544958073
+analysis_metadata：b_eff_m2_kg = 0.009232116322189492
 ```
 
 #### [P6.2–P6.4] M0 與 Phase 5 Ridge 密度 -> 每場總下降誤差與總下降改善率 [done: descriptive]

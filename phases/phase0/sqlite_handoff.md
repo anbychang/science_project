@@ -4,7 +4,7 @@
 
 ## 檔案與鍵
 
-正式交付之一是[原始庫](data/sqlite/swarm_a_raw_2023_2026.sqlite)。
+正式交付之一是[原始庫](data/sqlite/swarm_a_raw_2014_2026.sqlite)。
 
 | 資料表 | 鍵 | 粒度 |
 | --- | --- | --- |
@@ -13,7 +13,7 @@
 | `geomagnetic` | `time_us` | 每分鐘一列 |
 | `swarm_a_density` | `time_us` | 密度觀測，約每 30 秒一列 |
 
-另一份正式交付是[驅動庫](data/sqlite/swarm_a_drivers_2023_2026.sqlite)。
+另一份正式交付是[驅動庫](data/sqlite/swarm_a_drivers_2014_2026.sqlite)。
 
 | 資料表 | 鍵 | 粒度 |
 | --- | --- | --- |
@@ -22,7 +22,7 @@
 | `solar_daily` | `time_us` | 每個 UTC 日一列 |
 | `driver_metadata` | `name` | 每項建庫資訊一列 |
 
-`time_us` 是 UTC Unix 微秒。範圍從 UTC 2023-07-01 起至 2026-07-01 前。`gfz_ap` 和 `solar_daily` 另含前 3 天。完整型別與約束見 [prep_raw_database_schema.py](code/data/database/prep_raw_database_schema.py)。
+`time_us` 是 UTC Unix 微秒。範圍從 UTC 2014-07-01 起，到 `LAST_DAY` 的隔天前（`LAST_DAY` 在 [project_range.py](code/data/project_range.py) 設定）。ESA 缺 2020-10-19 至 2020-10-28 的 POD 與 2020-10-18 至 2020-10-29 的 DNSAPOD，這些日子沒有 row。`gfz_ap` 和 `solar_daily` 另含前 3 天。完整型別與約束見 [prep_raw_database_schema.py](code/data/database/prep_raw_database_schema.py)。
 
 ## 各表內容
 
@@ -32,19 +32,20 @@
 | `space_weather` | UTC 00／03／06／09／12／15／18／21 時；F10.7 三欄為 sfu；Ap 七欄為來源指數 | 只有 `f107a_last81_sfu` 可為 NULL；缺 driver 不補值 |
 | `geomagnetic` | UTC 分鐘起點；`sym_h_nt, ae_nt` 為 nT；兩個 `*_version` 保留來源版本 | 各指數可獨立為 NULL；99999 不作觀測值 |
 | `swarm_a_density` | 原始 DNSAPOD 時刻，約 30 s；經緯度為 deg，高度為 m，兩種密度為 kg/m^3 | 兩種密度可各自為 NULL，但至少一種有效 |
-| `supermag_sme` | UTC 分鐘起點；`sme_nt` 為 nT；`sme_station_count` 為該分鐘的測站數 | 來源填值（999999 且 0 站）的 `sme_nt` 存 NULL |
+| `supermag_sme` | UTC 分鐘起點；`sme_nt` 為 nT；`sme_station_count` 為該分鐘的測站數 | 來源填值（999999 且 0 站）的 `sme_nt` 存 NULL。從 2026-04-30 起 SME 來自 CDPP，`sme_station_count` 都是 NULL |
 | `gfz_ap` | GFZ definitive ap 的 3 小時格起點；`ap` 為來源指數 | 只收 `def` 狀態；非 `def` 時建庫失敗 |
 | `solar_daily` | UTC 日起點；`f107_obs_sfu` 為當日 `F10.7_OBS`，`f107_obs_center81_sfu` 為當日 `F10.7_OBS_CENTER81` | 只收 `OBS`、`INT`；其他類型不產生 row |
 
 ### driver_metadata
 
-驅動庫另有 `driver_metadata(name, value)`，共 6 列。`value` 都是文字。原始庫沒有 metadata 表。
+驅動庫另有 `driver_metadata(name, value)`，共 8 列。`value` 都是文字。原始庫沒有 metadata 表。
 
 | `name` | 定義 |
 | --- | --- |
 | `method_version` | 建庫方法，值為 `phase0_model_drivers_v1`；Phase 1 用它核對輸入 |
-| `start_time_us`, `stop_time_us` | 正式範圍 `[2023-07-01, 2026-07-01)`，UTC Unix 微秒；不含 `gfz_ap` 與 `solar_daily` 多收的前 3 天 |
-| `sme_manifest_sha256` | SME 日檔清單的指紋（SHA-256） |
+| `start_time_us`, `stop_time_us` | 正式範圍 `[2014-07-01, LAST_DAY 的隔天)`，UTC Unix 微秒；不含 `gfz_ap` 與 `solar_daily` 多收的前 3 天。Phase 1 從這兩列讀自己的範圍 |
+| `sme_cdpp_first_day` | SME 改用 CDPP 的第一天，值為 `2026-04-30` |
+| `sme_manifest_sha256`, `sme_cdpp_manifest_sha256` | SuperMAG 與 CDPP SME 日檔清單的指紋（SHA-256） |
 | `gfz_ap_sha256`, `solar_sha256` | GFZ ap 原始檔、`SW-All.csv` 的指紋 |
 
 ## 每個欄位的意思
@@ -60,8 +61,8 @@
 | `rho_l2_orbitmean_kg_m3` | 同一產品提供的整圈軌道平均密度 | kg/m^3 | 不是本專案自己算的平均 |
 | `sym_h_nt` | SYM-H 指數。磁暴越強，數值越低 | nT | 負值才是強磁暴 |
 | `ae_nt` | AE 指數，極光區的地磁活動。數值越大，活動越強 | nT | 與 `sme_nt` 的測站不同，不可互換 |
-| `sme_nt` | SME 指數，SuperMAG 用較多測站算出的極光區地磁活動 | nT | 測站太少時不可靠，要看 `sme_station_count` |
-| `sme_station_count` | 算出該分鐘 SME 的測站數 | 個 | 少於 50 個時，SME 不可靠；只有 1 個時，SME 一定是 0 |
+| `sme_nt` | SME 指數，SuperMAG 用較多測站算出的極光區地磁活動。從 2026-04-30 起取自 CDPP 鏡像 | nT | 測站太少時不可靠，要看 `sme_station_count` |
+| `sme_station_count` | 算出該分鐘 SME 的測站數 | 個 | 少於 50 個時，SME 不可靠；只有 1 個時，SME 一定是 0。CDPP 段是 NULL，表示來源沒有測站數，不表示 0 站 |
 | `sym_h_version`, `ae_version` | 京都 WDC 的版本碼。十位數 0、1、2 分別是即時、暫定、最終 | 無 | 現有資料沒有最終值 |
 | `ap` | GFZ 每 3 小時一個的全球地磁活動指數 | 無 | 名稱沒有單位字尾 |
 | `ap_*` | CelesTrak 的 Ap。取哪一格或哪一日見[下節](#天氣欄位取哪一天的值) | 無 | 不是 MSIS 實際用的 ap；MSIS 用 `gfz_ap` |

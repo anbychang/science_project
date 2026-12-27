@@ -8,7 +8,7 @@
 
 ## SQLite 交接
 
-**輸入**是 [Phase 1 的正式分鐘表](../phase1/README.md#正式交付)和 [Phase 3 的平靜基準庫](../phase3/README.md#正式交付)。
+**輸入**是 [Phase 1 的正式分鐘表](../phase1/README.md#正式交付)（只讀 2023-07-01 至 2026-07-01 的列）和 [Phase 3 的平靜基準庫](../phase3/README.md#正式交付)。
 
 ### 正式交付
 

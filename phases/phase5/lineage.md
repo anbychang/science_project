@@ -2,7 +2,7 @@
 
 狀態：[done: partial]，2026-12-27。方法、篩選與限制見[執行規格](execution_plan.md)。
 
-- 輸入：Phase 1 分鐘庫、Phase 2 磁暴窗口庫、Phase 3 平靜基準庫、Phase 4 磁暴密度擬合庫。檔案入口見 [Phase 5 首頁](README.md#sqlite-交接)。
+- 輸入：Phase 1 分鐘庫（只讀 2023-07-01 至 2026-07-01 的列）、Phase 2 磁暴窗口庫、Phase 3 平靜基準庫、Phase 4 磁暴密度擬合庫。檔案入口見 [Phase 5 首頁](README.md#sqlite-交接)。
 - 輸出：`phases/phase5/data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite`（步驟 1）與 `phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite`（步驟 2）。兩者都在本機重建，不納入 Git。
 
 #### [P5.1] Phase 1 分鐘與 Phase 4 參數 -> 三年每分鐘的一圈 `ln R` [done]
@@ -10,7 +10,7 @@
 ```text
 prep_orbit_r.py -> build()
 
-Phase 1 三年分鐘的位置、F10.7、SME、L2 與軌道角 + Phase 4 G、tau
+Phase 1 分鐘（只取 [2023-07-01, 2026-07-01)）的位置、F10.7、SME、L2 與軌道角 + Phase 4 G、tau
 -> 每分鐘平靜 MSIS；以每分鐘為結尾的一圈 ln R = ln(L2 / 平靜 MSIS) - G * H
 ```
 
@@ -79,8 +79,8 @@ pseudo_sample（derived；UTC；欄位節錄）
     cutoff_time_us: 1717524000000000 (us),
     month: 653,
     target_log_r: -1.776e-1,
-    log_r_near2: -5.836e-1,
-    near2_age_days: 2.249e+0 (d),
+    log_r_near: -5.836e-1,
+    near_age_days: 2.249e+0 (d),
     quiet_mean_1d: null,
     quiet_mean_27d: -2.779e-1,
     f107_1d_sfu: 1.844e+2 (sfu),
@@ -95,14 +95,13 @@ storm_history_test（derived；欄位節錄）
     storm_id: "S20240511T0214",
     quiet_group: 7,
     log_r_after: -4.665e-1,
-    log_r_near2: -4.612e-1,
+    log_r_near: -4.612e-1,
     log_r_ridge: -3.297e-1,
     rmse_near: 2.245e-1,
-    rmse_near2: 2.245e-1,
     rmse_ridge: 2.628e-1
   },
   ...
 ]
 ```
 
-`1717524000000000` 是 2024-06-04T18:00Z。`month` 是從 1970-01-01 起、每 30.4375 天一個月的編號，只用來分組驗證。`quiet_mean_1d` 為 null 表示截止點前 1 天的安靜圈少於 94 個。
+`1717524000000000` 是 2024-06-04T18:00Z。`month` 是從 1970-01-01 起、每 30.4375 天一個月的編號，只用來分組驗證。`quiet_mean_1d` 為 null 表示截止點前 1 天的安靜圈少於 94 個。`log_r_near`、`near_age_days` 在 2026-12-27 以前叫 `log_r_near2`、`near2_age_days`。

@@ -10,6 +10,7 @@ import numpy as np
 from phases.phase5.code.calc_r_history import FEATURES
 from phases.phase7.code.calc_phase7_storms import Frozen, ridge_model
 
+PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite")
 PHASE4 = Path("phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite")
 PHASE5 = Path("phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite")
 PHASE6_BEFF = Path("phases/phase6/data/sqlite/swarm_a_phase6_beff_2023_2026.sqlite")
@@ -38,7 +39,7 @@ def frozen_parameters() -> Frozen:
     with closing(read_only(PHASE5)) as db:
         rows = np.array(db.execute(f"SELECT target_log_r,{','.join(FEATURES)} FROM pseudo_sample"
                                    " ORDER BY cutoff_time_us").fetchall(), dtype=float)
-    x, y = rows[:, 1:], rows[:, 0] - rows[:, 1]  # target minus ln R_near2, as in Phase 5
+    x, y = rows[:, 1:], rows[:, 0] - rows[:, 1]  # target minus ln R_near, as in Phase 5
     return Frozen(gain_per_nt=float(p4["gain_per_nt"]), tau_hours=float(p4["tau_hours"]), kalman_q_per_day=q,
                   kalman_r=r, b_eff_m2_kg=float(metadata(PHASE6_BEFF)["b_eff_m2_kg"]),
                   ridge=ridge_model(x, y, RIDGE_ALPHA))

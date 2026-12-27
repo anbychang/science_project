@@ -2,6 +2,8 @@
 
 日期：2026-12-27。狀態：[done: partial]。這份審查只找疑點，沒有改資料或程式。數字都來自唯讀查詢兩個 Phase 5 SQLite，或來自程式重跑。
 
+> 2026-12-27 補充：本審查寫成後，名稱已改。本審查的 `R_near2`（欄位 `log_r_near2`、`near2_age_days`、`kalman_minus_near2`）就是現行的 `R_near`（`log_r_near`、`near_age_days`、`kalman_minus_near`）。本審查的 `R_near` 是計畫原本的 1 天版，已刪除，相關數字只留作紀錄。現行名稱見[執行規格](execution_plan.md#名稱)。
+
 ## 結論
 
 **一句話：輸出符合規格，特徵也沒有用到截止點以後的資料；但 Ridge 比 `R_near` 好多少，還在雜訊範圍內。**

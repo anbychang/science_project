@@ -2,6 +2,8 @@
 
 日期 2026-12-27。狀態：[done: partial]。用平常日子學出的 Ridge 在 25 場磁暴上分數最低，配對差距仍小於一個標準誤。方法見[執行規格](execution_plan.md)。
 
+> 2026-12-27 補充：本報告寫成後，名稱已改。本報告的 `R_near2`（欄位 `log_r_near2`、`near2_age_days`、`kalman_minus_near2`）就是現行的 `R_near`（`log_r_near`、`near_age_days`、`kalman_minus_near`）。本報告的 `R_near` 是計畫原本的 1 天版，已刪除，相關數字只留作紀錄。現行名稱見[執行規格](execution_plan.md#名稱)。
+
 ## 要解決的問題
 
 三年資料提供足夠多的假截止點。Phase 5 用這些時刻建立訓練樣本，再在 25 場磁暴的截止點上評估估計結果。

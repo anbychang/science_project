@@ -20,8 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from phases.phase3.code.calc_sme_filter_and_orbit_average import sme_response  # noqa: E402
 from phases.phase4.code.prep_storm_fit import START_US, STOP_US, minute_sme  # noqa: E402
-from phases.phase5.code.calc_r_history import DAY, FEATURES, H_QUIET_NT, ORBIT_STEP, History, kalman_levels  # noqa: E402
-from phases.phase5.code.calc_r_near import long_quiet_log_r  # noqa: E402
+from phases.phase5.code.calc_r_history import DAY, FEATURES, ORBIT_STEP, History, kalman_levels  # noqa: E402
 from phases.phase5.code.calc_storm_score import (CUTOFF_US, MinuteStats, quiet_groups,  # noqa: E402
                                                  scored_minutes, storm_minimum_us)
 from phases.phase5.code.load_minutes import read_minutes  # noqa: E402
@@ -43,15 +42,15 @@ Q_GRID = (0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05)
 R_GRID = (0.001, 0.003, 0.01, 0.03)
 RIDGE_ALPHAS = (0.1, 1.0, 10.0, 100.0)
 GB = dict(max_iter=300, learning_rate=0.05, max_depth=3, min_samples_leaf=30, random_state=0)
-METHODS = ("R_near2", "Kalman", "Ridge", "gradient boosting")
-COLUMNS = ("near2", "kalman", "ridge", "boosting")
+METHODS = ("R_near", "Kalman", "Ridge", "gradient boosting")
+COLUMNS = ("near", "kalman", "ridge", "boosting")
 SCHEMA = f"""
 CREATE TABLE pseudo_sample (cutoff_time_us INTEGER PRIMARY KEY NOT NULL, month INTEGER NOT NULL,
     target_log_r REAL NOT NULL, {", ".join(f"{name} REAL" for name in FEATURES)}) WITHOUT ROWID;
 CREATE TABLE storm_history_test (storm_id TEXT PRIMARY KEY NOT NULL, quiet_group INTEGER NOT NULL,
-    log_r_after REAL NOT NULL, log_r_quiet REAL NOT NULL, log_r_near REAL NOT NULL,
+    log_r_after REAL NOT NULL, log_r_quiet REAL NOT NULL,
     {", ".join(f"log_r_{c} REAL NOT NULL" for c in COLUMNS)},
-    rmse_near REAL NOT NULL, {", ".join(f"rmse_{c} REAL NOT NULL" for c in COLUMNS)}) WITHOUT ROWID;
+    {", ".join(f"rmse_{c} REAL NOT NULL" for c in COLUMNS)}) WITHOUT ROWID;
 CREATE TABLE analysis_metadata (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID;
 """
 
@@ -90,7 +89,7 @@ def read_history(inputs) -> tuple[History, dict]:
     log_r[i], quiet_orbit[i] = r[:, 1], r[:, 2] == 1
     m["h"], m["quiet"] = sme_response(m["sme"], inputs.tau_hours), quiet
     return History(m["pairs"], m["rho_l2"], quiet, m["h"], log_r, quiet_orbit, m["f107"], m["sme"],
-                   inputs.gain_per_nt), m
+                   inputs.gain_per_nt)
 
 
 def ridge_fit(x, y, alpha):
@@ -122,9 +121,9 @@ def month_cv(fit, x, y, months, cuts, gap) -> float:
 def build() -> dict[str, str]:
     inputs = load_inputs()
     gain, storms = inputs.gain_per_nt, inputs.storms
-    history, m = read_history(inputs)
+    history = read_history(inputs)
 
-    # storm cutoffs, score windows, R_after and the plan's R_near
+    # storm cutoffs, score windows and R_after
     with closing(sqlite3.connect("file::memory:", uri=True)) as db:
         db.execute(f"ATTACH DATABASE 'file:{PHASE1.as_posix()}?mode=ro' AS p1")
         db.execute(f"ATTACH DATABASE 'file:{PHASE4.as_posix()}?mode=ro' AS p4")
@@ -139,17 +138,14 @@ def build() -> dict[str, str]:
     check = np.array([history.target(c + SCORE_MARGIN_MIN, e) for c, e in zip(storm_cut, storm_end)]) - log_r_after
     if not np.all(np.abs(check) <= 1e-6):
         raise ValueError("Step 1 orbit ln R does not reproduce the storm R_after.")
-    log_r_near = np.array([long_quiet_log_r(*(m[k][c - DAY:c] for k in ("u", "pairs", "rho_l2", "quiet", "h")),
-                                            gain, H_QUIET_NT)[0] for c in storm_cut])
     log_r_quiet = np.log([s.r_quiet for s in storms])
-    log_r_near = np.where(np.isfinite(log_r_near), log_r_near, log_r_quiet)
 
     # pseudo cutoffs: at least one score span plus 2 days from every storm cutoff
     span = int(np.median(storm_end - storm_cut))
     cuts = np.arange(HISTORY_DAYS * DAY, history.n - span, PSEUDO_STEP_MIN, dtype=np.int64)
     cuts = cuts[np.all(np.abs(cuts[:, None] - storm_cut) >= span + EXCLUDE_DAYS * DAY, axis=1)]
     target = np.array([history.target(c + SCORE_MARGIN_MIN, c + span) for c in cuts])
-    keep = np.isfinite(target) & np.isfinite([history.near2(c)[0] for c in cuts])
+    keep = np.isfinite(target) & np.isfinite([history.near(c)[0] for c in cuts])
     cuts, target = cuts[keep], target[keep]
     months = ((START_US + cuts * MINUTE_US) // MONTH_US).astype(int)
     gap = span + CV_GAP_DAYS * DAY
@@ -166,16 +162,15 @@ def build() -> dict[str, str]:
     y = target - x[:, 0]
     ridge_cv = {a: month_cv(lambda tx, ty, a=a: ridge_fit(tx, ty, a), x, y, months, cuts, gap) for a in RIDGE_ALPHAS}
     alpha = min(ridge_cv, key=ridge_cv.get)
-    pseudo = {"R_near2": rms(y), "Kalman": rms(level - target), f"Ridge alpha={alpha:g}": ridge_cv[alpha],
+    pseudo = {"R_near": rms(y), "Kalman": rms(level - target), f"Ridge alpha={alpha:g}": ridge_cv[alpha],
               "gradient boosting": month_cv(boosting_fit, x, y, months, cuts, gap)}
 
-    est = {"R_quiet": log_r_quiet, "R_near (plan, 1 d)": log_r_near, "R_near2": xs[:, 0], "Kalman": level_storm,
+    est = {"R_quiet": log_r_quiet, "R_near": xs[:, 0], "Kalman": level_storm,
            "Ridge": xs[:, 0] + ridge_fit(x, y, alpha)(xs), "gradient boosting": xs[:, 0] + boosting_fit(x, y)(xs)}
     mse = {k: np.array([s.mse(gain, v) for s, v in zip(stats, lr)]) for k, lr in est.items()}
     groups = quiet_groups([s.quiet_period_us for s in storms])
     lines = [f"{k}: {math.sqrt(v.mean()):.6f} (ln R vs R_after {rms(est[k] - log_r_after):.4f})" for k, v in mse.items()]
-    lines += [f"{k} vs {ref}: {paired_25(mse[k], mse[ref])}"
-              for k in METHODS[1:] for ref in ("R_near2", "R_near (plan, 1 d)")]
+    lines += [f"{k} vs R_near: {paired_25(mse[k], mse['R_near'])}" for k in METHODS[1:]]
     metadata = {
         "method_version": METHOD,
         "status": STATUS,
@@ -202,8 +197,8 @@ def build() -> dict[str, str]:
                            *(float(v) if np.isfinite(v) else None for v in row))
                           for c, mo, t, row in zip(cuts, months, target, x)],
         "storm_history_test": [(s.storm_id, int(groups[j]), float(log_r_after[j]), float(log_r_quiet[j]),
-                                float(log_r_near[j]), *(float(est[k][j]) for k in METHODS),
-                                math.sqrt(mse["R_near (plan, 1 d)"][j]), *(math.sqrt(mse[k][j]) for k in METHODS)) for j, s in enumerate(storms)],
+                                *(float(est[k][j]) for k in METHODS),
+                                *(math.sqrt(mse[k][j]) for k in METHODS)) for j, s in enumerate(storms)],
         "analysis_metadata": metadata.items(),
     })
     return metadata

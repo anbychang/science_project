@@ -2,7 +2,7 @@
 
 狀態：[done]。本頁用第一場磁暴 `S20230805T0546`，示範輸入與輸出各長什麼樣子。
 
-- 輸入：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`。
+- 輸入：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite`，只讀 `[2023-07-01, 2026-07-01)` 的列。
 - 輸出：`phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`。
 
 欄位見[交接規格](sqlite_handoff.md)，方法見[執行規格](execution_plan.md)。

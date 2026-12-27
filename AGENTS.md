@@ -2,7 +2,7 @@
 
 依已確認計畫工作，不自行擴充研究範圍。專案介紹、現況與文件導覽放在 `README.md`，不在本檔重複。
 
-本工作區只做三年。工作範圍及跨任務決策統一見[專案記憶](docs/project_memory.md)。
+Phase 0、1 收進 2014-07-01 起的全部資料，結束日只在 `phases/phase0/code/data/project_range.py` 設定；Phase 2–6 只用 2023-07-01 至 2026-07-01 三年。工作範圍及跨任務決策統一見[專案記憶](docs/project_memory.md)。
 
 ## 工作方式
 

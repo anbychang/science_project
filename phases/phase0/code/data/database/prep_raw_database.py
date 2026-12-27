@@ -8,22 +8,19 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from phases.phase0.code.data.database.utc_timestamp import time_to_us
+from phases.phase0.code.data.project_range import DENSITY_MANIFEST_NAME, TIME_RANGE
 from phases.phase0.code.data.database.prep_raw_database_schema import connect_database, create_tables
 from phases.phase0.code.data.geomagnetic.prep_raw_geomagnetic import write_ae, write_sym_h
 from phases.phase0.code.data.density.prep_raw_dnsapod_density import write_density_files
 from phases.phase0.code.data.pod.prep_raw_pod import write_pod_files
 from phases.phase0.code.data.space_weather.prep_raw_space_weather import write_space_weather
 
-DEFAULT_DATABASE = Path("phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite")
+DEFAULT_DATABASE = Path("phases/phase0/data/sqlite/swarm_a_raw_2014_2026.sqlite")
 DEFAULT_POD_MANIFEST = Path("phases/phase0/data/raw/swarm_a_pod/manifest_swarm_a_pod.json")
-DEFAULT_DENSITY_MANIFEST = Path(
-    "phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json")
+DEFAULT_DENSITY_MANIFEST = Path("phases/phase0/data/raw/swarm_density_pod") / DENSITY_MANIFEST_NAME
 DEFAULT_WEATHER_FILE = Path("phases/phase0/data/raw/space_weather/SW-All.csv")
 DEFAULT_GEOMAGNETIC_MANIFEST = Path("phases/phase0/data/raw/geomagnetic/manifest_geomagnetic.json")
-DEFAULT_TIME_RANGE = (
-    time_to_us(datetime(2023, 7, 1, tzinfo=timezone.utc)),
-    time_to_us(datetime(2026, 7, 1, tzinfo=timezone.utc)),
-)
+DEFAULT_TIME_RANGE = TIME_RANGE
 
 
 def write_sqlite_database(

@@ -6,12 +6,13 @@
 
 - [Phase 0 原始來源](../../phases/phase0/lineage.md)
 - [Phase 1 mean](../../phases/phase1/orbit_mean_10s_lineage.md)
-- [Phase 1 三年合併分鐘](../../phases/phase1/lineage.md)
+- [Phase 1 合併分鐘](../../phases/phase1/lineage.md)
 - [Phase 2 三年事件資料](../../phases/phase2/lineage.md)
 - [Phase 3 三年平靜基準](../../phases/phase3/lineage.md)
 - [Phase 4 三年磁暴密度擬合](../../phases/phase4/lineage.md)
 - [Phase 5 密度倍率估計](../../phases/phase5/lineage.md)
 - [Phase 6 密度轉半長軸下降](../../phases/phase6/lineage.md)
+- [Phase 7 三年以外磁暴的外部驗證](../../phases/phase7/lineage.md)
 
 ## 保存研究與下游來源
 

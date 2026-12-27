@@ -1,4 +1,4 @@
-"""Checks for the full three-year DNSAPOD download selection."""
+"""Checks for the DNSAPOD range download selection."""
 
 import unittest
 import hashlib
@@ -8,8 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from phases.phase0.code.data.density.down_dnsapod_three_year import (
-    download_three_year,
+from phases.phase0.code.data.density.down_dnsapod_range import (
+    download_range,
     required_days,
 )
 
@@ -38,13 +38,13 @@ class RequiredDaysTest(unittest.TestCase):
             archive.write_bytes(b"retained source")
             source = {"name": name}
             with (
-                patch("phases.phase0.code.data.density.down_dnsapod_three_year.list_pod_source_files",
+                patch("phases.phase0.code.data.density.down_dnsapod_range.list_pod_source_files",
                       return_value=[source]),
-                patch("phases.phase0.code.data.density.down_dnsapod_three_year.download_source_file"),
+                patch("phases.phase0.code.data.density.down_dnsapod_range.download_source_file"),
             ):
-                manifest_path = download_three_year(date(2024, 2, 28), date(2024, 2, 28), output_folder)
+                manifest_path = download_range(date(2024, 2, 28), date(2024, 2, 28), output_folder)
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            self.assertEqual(set(manifest), {"collection", "first_day_utc", "last_day_utc", "files"})
+            self.assertEqual(set(manifest), {"collection", "first_day_utc", "last_day_utc", "missing_days_utc", "files"})
             self.assertEqual(manifest["files"], [{
                 "name": name, "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
             }])

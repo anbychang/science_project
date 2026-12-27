@@ -9,11 +9,15 @@ from urllib.error import ContentTooShortError
 from urllib.parse import quote
 from urllib.request import urlopen, urlretrieve
 
+from phases.phase0.code.data.database.source_manifest import write_inventory_manifest
+from phases.phase0.code.data.project_range import FIRST_DAY, LAST_DAY
+
 ESA_SERVER = "https://swarm-diss.eo.esa.int/"
 ESA_POD_FOLDER = "swarm/Level2daily/Latest_baselines/POD/RD/Sat_A"
-DEFAULT_FIRST_DAY = "2023-07-01"
-PROJECT_LAST_DAY = "2026-06-30"
+DEFAULT_FIRST_DAY = FIRST_DAY.isoformat()
+PROJECT_LAST_DAY = LAST_DAY.isoformat()
 DEFAULT_DATA_FOLDER = "phases/phase0/data/raw/swarm_a_pod"
+MANIFEST_NAME = "manifest_swarm_a_pod.json"
 MAX_DOWNLOAD_ATTEMPTS = 5
 RETRY_DELAY_SECONDS = 5
 
@@ -126,6 +130,13 @@ def download_swarm_a_pod_since(
     return downloaded_paths
 
 
+def write_pod_manifest(data_folder=DEFAULT_DATA_FOLDER, first_day=DEFAULT_FIRST_DAY, last_day=PROJECT_LAST_DAY):
+    """Input: local folder and inclusive range. Output: manifest of the latest local ZIP per day."""
+    local_files = [{"name": path.name} for path in Path(data_folder).glob("SW_OPER_SP3ACOM_2__*.ZIP")]
+    names = [record["name"] for record in select_latest_files(local_files, first_day, last_day)]
+    return write_inventory_manifest(data_folder, names, MANIFEST_NAME)
+
+
 def main():
     """Input: python -m ... [FIRST_DAY] [LAST_DAY].
     Output: count of downloaded POD ZIP files."""
@@ -140,6 +151,8 @@ def main():
 
     file_paths = download_swarm_a_pod_since(first_day, last_day=last_day)
     print(f"Complete: {len(file_paths)} files from {first_day} to {last_day}.")
+    if (first_day, last_day) == (DEFAULT_FIRST_DAY, PROJECT_LAST_DAY):
+        print(f"Manifest: {write_pod_manifest()}")
 
 
 if __name__ == "__main__":

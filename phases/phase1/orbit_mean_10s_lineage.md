@@ -3,7 +3,8 @@
 狀態：[done]。這張表只供 Phase 1 重建與查核，下游不讀。正式交付見[分鐘血緣](lineage.md)。
 
 - **輸入**：Phase 0 原始庫的 `swarm_a_states`，唯讀，見 [Phase 0 交接規格](../phase0/sqlite_handoff.md)。
-- **輸出**：`phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` 的 `swarm_a_mean_features`，共 9,469,438 列、34 欄。時間鍵沿用原始 POD 時刻。
+- **輸出**：`phases/phase1/data/sqlite/swarm_a_mean_features_2014_2026.sqlite` 的 `swarm_a_mean_features`，34 欄，範圍與 Phase 0 相同。2026-12-27 重建後共 38,577,598 列：37,782,718 列從 seed 複製，794,880 列用 Orekit 計算。擴大範圍前的三年表共 9,469,438 列。時間鍵沿用原始 POD 時刻。
+- **seed**：加 `--seed` 時，時間與六個 POD 狀態值都和 `swarm_a_states` 相同的列從較早的 mean 庫複製，其餘列用 Orekit 計算。2026-12-27 的 seed 是十二年工作區的 `swarm_a_mean_features_2014_2026.sqlite`（到 2026-06-30）。
 - **計算環境**：見[驗收環境](report.md#驗收環境)。
 
 #### [Phase 1.1] 10 秒 POD -> mean 查核資料 [done]

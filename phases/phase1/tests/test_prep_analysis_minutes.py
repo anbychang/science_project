@@ -9,10 +9,13 @@ from unittest.mock import patch
 
 from phases.phase1.code import prep_analysis_minutes as prep
 
+START_US, STOP_US = 1688169600000000, 1782864000000000  # any day-aligned test range
+BOUNDS = (START_US, STOP_US)
+
 
 def samples():
     """Input: none. Output: two native samples sharing one centered minute."""
-    label = prep.START_US+60_000_000
+    label = START_US+60_000_000
     return [{"time_us":label-30_000_000+i*30_000_000,"latitude_deg":20.0,
              "longitude_deg":30.0,"altitude_m":450_000.0,"rho_l2_kg_m3":value}
             for i,value in enumerate([4e-12,8e-12])]
@@ -26,60 +29,61 @@ class EnvironmentTests(unittest.TestCase):
             with patch("sys.argv", ["prep", "--output", str(output), "--environment", str(cache)]), \
                  patch.object(prep, "build_minute_features") as build_base, \
                  patch.object(prep, "build_environment") as build_env, \
-                 patch.object(prep, "build_features") as publish:
+                 patch.object(prep, "build_features") as publish, \
+                 patch.object(prep, "phase0_bounds", return_value=BOUNDS):
                 prep.main()
             base = build_base.call_args.args[2]
-            build_base.assert_called_once_with(prep.MEAN, prep.RAW, base, prep.BOUNDS)
+            build_base.assert_called_once_with(prep.MEAN, prep.RAW, base, BOUNDS)
             build_env.assert_not_called()
-            publish.assert_called_once_with(output, base, cache)
+            publish.assert_called_once_with(output, base, cache, BOUNDS)
             self.assertFalse(base.parent.exists())
 
     def test_scope_text_comes_from_bounds(self):
         """Input: three-year and one-day bounds. Output: matching UTC scope text."""
-        self.assertEqual(prep.scope_text(prep.BOUNDS), "[2023-07-01,2026-07-01)")
-        self.assertEqual(prep.scope_text((prep.START_US, prep.START_US+prep.DAY_US)), "[2023-07-01,2023-07-02)")
+        self.assertEqual(prep.scope_text(BOUNDS), "[2023-07-01,2026-07-01)")
+        self.assertEqual(prep.scope_text((START_US, START_US+prep.DAY_US)), "[2023-07-01,2023-07-02)")
 
     def test_pair_before_averaging(self):
         """Input: two observed/model pairs. Output: paired means, including the half-minute boundary."""
         with patch.object(prep,"sample_drivers",return_value={}), patch.object(
                 prep,"calculate_msis_density",return_value=[1e-12,3e-12]):
-            total = prep.paired_day(samples(),{})[prep.START_US+60_000_000]
+            total = prep.paired_day(samples(),{},BOUNDS)[START_US+60_000_000]
         self.assertEqual(total,[2,2,12e-12,4e-12])
 
     def test_missing_weather_does_not_enter_paired_mean(self):
         """Input: one sample without weather. Output: count both observations but pair only one."""
         with patch.object(prep,"sample_drivers",side_effect=[None,{}]), patch.object(
                 prep,"calculate_msis_density",return_value=[3e-12]):
-            total = prep.paired_day(samples(),{})[prep.START_US+60_000_000]
+            total = prep.paired_day(samples(),{},BOUNDS)[START_US+60_000_000]
         self.assertEqual(total,[2,1,8e-12,3e-12])
 
     def test_missing_model_and_invalid_sample(self):
         """Input: missing model or invalid native density. Output: no invented model or density."""
         with patch.object(prep,"sample_drivers",return_value={}), patch.object(
                 prep,"calculate_msis_density",return_value=[None,None]):
-            self.assertEqual(prep.paired_day(samples(),{})[prep.START_US+60_000_000],[2,0,0,0])
+            self.assertEqual(prep.paired_day(samples(),{},BOUNDS)[START_US+60_000_000],[2,0,0,0])
         for field,value in [("rho_l2_kg_m3",-1),("longitude_deg",500.0),("latitude_deg",95.0)]:
             rows=samples()
             rows[0][field]=value
             with self.subTest(field=field), self.assertRaisesRegex(ValueError,"native"):
-                prep.paired_day(rows,{})
+                prep.paired_day(rows,{},BOUNDS)
 
     def test_clock_and_output_over_source(self):
         """Input: incomplete minute table, or an output path that is a source. Output: stop, source kept."""
         with sqlite3.connect(':memory:') as db:
             prep.create_tables(db)
             with self.assertRaisesRegex(ValueError,"clock"):
-                prep.verify_environment(db)
+                prep.verify_environment(db,"minute_environment",BOUNDS)
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'saved.sqlite'
             path.write_bytes(b'preserved')
             with self.assertRaisesRegex(ValueError,"replace its source"):
-                prep.build_environment(path,raw=path,drivers=path)
+                prep.build_environment(path,BOUNDS,raw=path,drivers=path)
             self.assertEqual(path.read_bytes(),b'preserved')
 
     def test_midnight_pairs_are_merged(self):
         """Input: two samples on opposite UTC days. Output: one paired minute containing both."""
-        label=prep.START_US+prep.DAY_US
+        label=START_US+prep.DAY_US
         with sqlite3.connect(':memory:') as db:
             db.row_factory=sqlite3.Row
             prep.create_tables(db)
@@ -91,7 +95,7 @@ class EnvironmentTests(unittest.TestCase):
             db.execute("INSERT INTO minute_environment (minute_time_us,sme_station_count) VALUES (?,0)",(label,))
             with patch.object(prep,"sample_drivers",return_value={}), patch.object(
                     prep,"calculate_msis_density",side_effect=lambda rows,drivers:[2e-12]*len(rows)):
-                prep.insert_density(db,{},(prep.START_US,prep.START_US+2*prep.DAY_US))
+                prep.insert_density(db,{},(START_US,START_US+2*prep.DAY_US))
             row=db.execute("SELECT rho_l2_kg_m3,rho_msis_kg_m3,l2_sample_count,paired_sample_count "
                            "FROM minute_environment").fetchone()
             self.assertEqual(tuple(row),(6e-12,2e-12,2,2))
@@ -101,9 +105,9 @@ class EnvironmentTests(unittest.TestCase):
         with closing(sqlite3.connect(':memory:')) as db:
             prep.create_tables(db)
             db.executemany("INSERT INTO minute_environment VALUES (?,10,80,?,?,2,?)",
-                           [(prep.START_US,4e-12,None,0),(prep.START_US+prep.MINUTE_US,4e-12,2e-12,2)])
+                           [(START_US,4e-12,None,0),(START_US+prep.MINUTE_US,4e-12,2e-12,2)])
             with self.assertRaisesRegex(ValueError,"Unpaired density"):
-                prep.verify_environment(db,bounds=(prep.START_US,prep.START_US+2*prep.MINUTE_US))
+                prep.verify_environment(db,"minute_environment",bounds=(START_US,START_US+2*prep.MINUTE_US))
 
     def test_environment_reads_phase0_driver_sqlite(self):
         """Input: attached driver tables. Output: SME clock rows and MSIS weather maps."""
@@ -114,25 +118,25 @@ class EnvironmentTests(unittest.TestCase):
             with closing(sqlite3.connect(drivers)) as source, source:
                 create_driver_tables(source)
                 source.executemany("INSERT INTO supermag_sme VALUES (?,?,?)",
-                                   [(prep.START_US - prep.MINUTE_US, 1.0, 5), (prep.START_US, 2.0, 7),
-                                    (prep.START_US + prep.MINUTE_US, None, 0)])
-                source.execute("INSERT INTO gfz_ap VALUES (?,?)", (prep.START_US, 7.0))
+                                   [(START_US - prep.MINUTE_US, 1.0, 5), (START_US, 2.0, 7),
+                                    (START_US + prep.MINUTE_US, None, 0)])
+                source.execute("INSERT INTO gfz_ap VALUES (?,?)", (START_US, 7.0))
                 source.executemany("INSERT INTO solar_daily VALUES (?,?,?,'OBS')",
-                                   [(prep.START_US - prep.DAY_US, 120.0, 130.0),
-                                    (prep.START_US, 125.0, 131.0)])
+                                   [(START_US - prep.DAY_US, 120.0, 130.0),
+                                    (START_US, 125.0, 131.0)])
                 source.executemany("INSERT INTO driver_metadata VALUES (?,?)",
                                    [("method_version", prep.DRIVER_METHOD),
-                                    ("start_time_us", str(prep.START_US)),
-                                    ("stop_time_us", str(prep.STOP_US))])
+                                    ("start_time_us", str(START_US)),
+                                    ("stop_time_us", str(STOP_US))])
             with closing(sqlite3.connect(':memory:')) as db:
                 prep.create_tables(db)
                 db.execute("ATTACH DATABASE ? AS drivers", (str(drivers),))
-                prep.check_drivers(db)
-                prep.insert_sme(db)
+                prep.check_drivers(db,BOUNDS)
+                prep.insert_sme(db,BOUNDS)
                 weather = prep.load_weather(db)
                 rows = db.execute("SELECT minute_time_us,sme_nt,sme_station_count FROM minute_environment ORDER BY 1").fetchall()
-        self.assertEqual(rows, [(prep.START_US, 2.0, 7), (prep.START_US + prep.MINUTE_US, None, 0)])
-        start = datetime.fromtimestamp(prep.START_US / 1_000_000, timezone.utc)
+        self.assertEqual(rows, [(START_US, 2.0, 7), (START_US + prep.MINUTE_US, None, 0)])
+        start = datetime.fromtimestamp(START_US / 1_000_000, timezone.utc)
         self.assertEqual(weather["ap_slots"], {start: 7.0})
         self.assertEqual(weather["daily_solar"][date(2023, 7, 1)],
                          {"f107_day_utc": "2023-06-30", "f107_sfu": 120.0, "f107a_sfu": 131.0})
@@ -145,15 +149,15 @@ class EnvironmentTests(unittest.TestCase):
             with closing(sqlite3.connect(base)) as db, db:
                 create_table(db)
                 db.executemany(f"INSERT INTO {TABLE} (minute_time_us,usable) VALUES (?,0)",
-                               [(prep.START_US,),(prep.START_US+prep.MINUTE_US,)])
+                               [(START_US,),(START_US+prep.MINUTE_US,)])
             with closing(sqlite3.connect(env)) as db, db:
                 prep.create_tables(db)
                 db.executemany("INSERT INTO minute_environment (minute_time_us,sme_nt,sme_station_count,rho_l2_kg_m3,"
                                "rho_msis_kg_m3,l2_sample_count,paired_sample_count) VALUES (?,?,?,?,?,?,?)",
-                               [(prep.START_US,10,80,4e-12,2e-12,2,2),
-                                (prep.START_US+prep.MINUTE_US,20,75,None,None,1,0)])
+                               [(START_US,10,80,4e-12,2e-12,2,2),
+                                (START_US+prep.MINUTE_US,20,75,None,None,1,0)])
                 db.execute("INSERT INTO environment_metadata VALUES ('method_version',?)",(prep.METHOD,))
-            result=prep.build_features(out,base,env,(prep.START_US,prep.START_US+2*prep.MINUTE_US))
+            result=prep.build_features(out,base,env,(START_US,START_US+2*prep.MINUTE_US))
             self.assertEqual(result['columns'],46)
             with closing(sqlite3.connect(out)) as db:
                 fields={r[1] for r in db.execute('PRAGMA table_info(swarm_a_minute_features)')}

@@ -34,7 +34,7 @@ class Frozen:
     kalman_q_per_day: float
     kalman_r: float
     b_eff_m2_kg: float
-    ridge: object  # callable: feature matrix -> Ridge correction to ln R_near2
+    ridge: object  # callable: feature matrix -> Ridge correction to ln R_near
 
 
 def ridge_model(x: np.ndarray, y: np.ndarray, alpha: float):
@@ -134,9 +134,9 @@ def segment_results(m: dict, frozen: Frozen, quiet: np.ndarray | None = None) ->
             results.append({**row, "reason": "no complete Phase 2 window"})
             continue
         row["window_start_time_us"], row["window_end_time_us"] = event["window"]
-        row["log_r_near2"], row["log_r_ridge"] = float(x[0]), float(x[0] + frozen.ridge(x[None, :])[0])
+        row["log_r_near"], row["log_r_ridge"] = float(x[0]), float(x[0] + frozen.ridge(x[None, :])[0])
         if not math.isfinite(row["log_r_ridge"]):
-            results.append({**row, "reason": "no quiet block before the cutoff (R_near2 missing)"})
+            results.append({**row, "reason": "no quiet block before the cutoff (R_near missing)"})
             continue
         row.update(storm_decay(m, quiet, h, event["window"], row["log_r_ridge"], frozen))
         if row["orbit_count"] == 0:

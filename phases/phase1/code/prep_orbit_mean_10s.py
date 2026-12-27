@@ -23,8 +23,17 @@ MEAN_FIELDS = (
     "mean_true_anomaly_rad", "mean_x_m", "mean_y_m", "mean_z_m",
     "mean_vx_m_s", "mean_vy_m_s", "mean_vz_m_s",
 )
-RAW = Path("phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite")
-START_US, STOP_US = 1688169600000000, 1782864000000000
+RAW = Path("phases/phase0/data/sqlite/swarm_a_raw_2014_2026.sqlite")
+DRIVERS = Path("phases/phase0/data/sqlite/swarm_a_drivers_2014_2026.sqlite")
+MEAN = Path("phases/phase1/data/sqlite/swarm_a_mean_features_2014_2026.sqlite")
+STATE_FIELDS = ("x_m", "y_m", "z_m", "vx_m_s", "vy_m_s", "vz_m_s")
+
+
+def phase0_bounds(drivers=DRIVERS):
+    """Input: Phase 0 driver SQLite. Output: its UTC [start_us, stop_us); the range is set only in Phase 0."""
+    with closing(sqlite3.connect(Path(drivers).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        metadata = dict(db.execute("SELECT name, value FROM driver_metadata"))
+    return int(metadata["start_time_us"]), int(metadata["stop_time_us"])
 
 
 def state_from_row(row):
@@ -90,8 +99,8 @@ def calculate_batch(rows):
     return results
 
 
-def write_mean_rows(output, rows):
-    """Input: output connection and POD cursor. Output: mean table and written row count."""
+def create_mean_table(output):
+    """Input: output connection. Output: empty mean table."""
     mean_columns = ", ".join(f"{field} REAL" for field in MEAN_FIELDS)
     output.execute(f"""CREATE TABLE {TABLE} (
         time_us INTEGER PRIMARY KEY, pod_frame TEXT NOT NULL DEFAULT 'ITRF',
@@ -100,9 +109,25 @@ def write_mean_rows(output, rows):
         mean_frame TEXT, {mean_columns}, u_rad REAL,
         usable INTEGER NOT NULL CHECK (usable IN (0, 1))
     )""")
-    fields = ("time_us", "x_m", "y_m", "z_m", "vx_m_s", "vy_m_s", "vz_m_s",
-              "mean_frame", *MEAN_FIELDS, "u_rad", "usable")
-    insert = f"INSERT INTO {TABLE} ({', '.join(fields)}) VALUES ({', '.join('?' for _ in fields)})"
+
+
+FIELDS = ("time_us", *STATE_FIELDS, "mean_frame", *MEAN_FIELDS, "u_rad", "usable")
+
+
+def copy_seed_rows(output, bounds):
+    """Input: output with attached raw and seed, bounds. Output: rows copied where seed time and POD state equal raw."""
+    same = " AND ".join(f"s.{f} IS r.{f}" for f in STATE_FIELDS)
+    output.execute(f"""INSERT INTO {TABLE} ({', '.join(FIELDS)})
+        SELECT {', '.join('s.' + f for f in FIELDS)} FROM seed.{TABLE} s
+        JOIN raw.swarm_a_states r ON r.time_us = s.time_us AND {same}
+        WHERE s.time_us >= ? AND s.time_us < ?""", bounds)
+    output.commit()
+    return output.execute(f"SELECT count(*) FROM {TABLE}").fetchone()[0]
+
+
+def write_mean_rows(output, rows):
+    """Input: output connection and POD cursor. Output: computed mean rows written, and their counts."""
+    insert = f"INSERT INTO {TABLE} ({', '.join(FIELDS)}) VALUES ({', '.join('?' for _ in FIELDS)})"
     count = unusable = 0
     while batch := rows.fetchmany(2000):
         results = calculate_batch(batch)
@@ -115,13 +140,15 @@ def write_mean_rows(output, rows):
     return {"mean_rows": count, "unusable_rows": unusable}
 
 
-def build_mean_features(raw_path, target_path, bounds):
-    """Input: Phase 0 SQLite, output, [start_us, stop_us). Output: {mean_rows, unusable_rows}; output replaced."""
+def build_mean_features(raw_path, target_path, bounds, seed_path=None):
+    """Input: Phase 0 SQLite, output, [start_us, stop_us), optional earlier mean SQLite.
+    Output: {seed_rows, mean_rows, unusable_rows}; output replaced. Only rows not in the seed are computed."""
     raw_path = Path(raw_path)
     target_path = Path(target_path)
     if not raw_path.is_file():
         raise FileNotFoundError(raw_path)
-    if target_path.resolve() == raw_path.resolve():
+    sources = {raw_path.resolve()} | ({Path(seed_path).resolve()} if seed_path is not None else set())
+    if target_path.resolve() in sources:
         raise ValueError(f"Output would replace its source: {target_path}")
     target_path.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=target_path.name + ".", suffix=".building", dir=target_path.parent)
@@ -130,9 +157,19 @@ def build_mean_features(raw_path, target_path, bounds):
     try:
         with closing(sqlite3.connect(temporary, uri=True)) as output:
             output.execute("ATTACH DATABASE ? AS raw", (raw_path.resolve().as_uri() + "?mode=ro",))
-            rows = output.execute("""SELECT time_us, x_m, y_m, z_m, vx_m_s, vy_m_s, vz_m_s
-                FROM raw.swarm_a_states WHERE time_us >= ? AND time_us < ? ORDER BY time_us""", bounds)
+            create_mean_table(output)
+            seeded = 0
+            if seed_path is not None:
+                output.execute("ATTACH DATABASE ? AS seed", (Path(seed_path).resolve().as_uri() + "?mode=ro",))
+                seeded = copy_seed_rows(output, bounds)
+                print(f"seed rows: {seeded}", flush=True)
+            output.execute(f"""CREATE TEMP TABLE todo AS SELECT time_us, x_m, y_m, z_m, vx_m_s, vy_m_s, vz_m_s
+                FROM raw.swarm_a_states r WHERE time_us >= ? AND time_us < ?
+                AND NOT EXISTS (SELECT 1 FROM main.{TABLE} m WHERE m.time_us = r.time_us)""", bounds)
+            rows = output.execute("SELECT * FROM todo ORDER BY time_us")
             counts = write_mean_rows(output, rows)
+            counts = {"seed_rows": seeded, "mean_rows": counts["mean_rows"] + seeded,
+                      "unusable_rows": output.execute(f"SELECT count(*) FROM {TABLE} WHERE usable = 0").fetchone()[0]}
             expected = output.execute(
                 "SELECT count(*) FROM raw.swarm_a_states WHERE time_us >= ? AND time_us < ?",
                 bounds,
@@ -148,11 +185,12 @@ def build_mean_features(raw_path, target_path, bounds):
 
 
 def main():
-    """Input: --output NEW_MEAN.sqlite. Output: three-year ten-second mean SQLite."""
+    """Input: --output NEW_MEAN.sqlite [--seed EARLIER_MEAN.sqlite]. Output: ten-second mean SQLite over the Phase 0 range."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    output = parser.parse_args().output
-    print(build_mean_features(RAW, output, (START_US, STOP_US)))
+    parser.add_argument("--seed", type=Path, help="Copy rows whose time and POD state match; compute the rest.")
+    args = parser.parse_args()
+    print(build_mean_features(RAW, args.output, phase0_bounds(), args.seed))
 
 
 if __name__ == "__main__":

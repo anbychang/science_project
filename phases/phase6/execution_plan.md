@@ -70,7 +70,7 @@ Anby 於 2026-12-27 決定 Phase 6 只用這一個數字判斷誰預測得比較
 | `code/prep_storm_decay.py` | 步驟 2、3 入口 |
 | `code/prep_figures.py` | 報告的 4 張圖 |
 | `code/calc_decay.py` | block、積分、`B_eff`、完整一圈、相鄰圈變化、總下降改善率 |
-| `code/load_phase6_inputs.py` | 讀 Phase 1、2、4、5 並核對契約 |
+| `code/load_phase6_inputs.py` | 讀 Phase 1（只取 2023-07-01 至 2026-07-01 的列）、2、4、5 並核對契約 |
 
 SQLite 寫入沿用 `phases/phase5/code/save_sqlite.py`。
 

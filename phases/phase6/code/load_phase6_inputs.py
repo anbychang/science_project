@@ -13,11 +13,11 @@ sys.path.insert(0, str(ROOT))
 
 from phases.phase1.code.minute_limits import check_minute_use  # noqa: E402
 
-PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite")
+PHASE1 = Path("phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite")
 PHASE2 = Path("phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite")
 PHASE4 = Path("phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite")
 PHASE5 = Path("phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite")
-START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000  # 2023-07-01, 2026-07-01 UTC
+START_US, STOP_US = 1_688_169_600_000_000, 1_782_864_000_000_000  # 2023-07-01, 2026-07-01 UTC; Phase 1 holds more
 MINUTE_US = 60_000_000
 STORM_COUNT = 25
 # POD a: the minute value keeps a short-period residual of about 60 m. Phase 6 scores orbit means;
@@ -41,8 +41,10 @@ def read_phase1(columns: tuple[str, ...], where: str = "", args: tuple = ()) -> 
     """Output: float array of the Phase 1 minute-table columns (first is minute_time_us), time order."""
     check_minute_use(columns, START_US, STOP_US, allowed=("mean_short_period",))
     with closing(read_only(PHASE1)) as db:
+        scope = "minute_time_us >= ? AND minute_time_us < ?"
+        where = f"WHERE {scope} AND ({where.removeprefix('WHERE')})" if where.strip() else f"WHERE {scope}"
         rows = db.execute(f"SELECT {','.join(columns)} FROM swarm_a_minute_features {where}"
-                          " ORDER BY minute_time_us", args).fetchall()
+                          " ORDER BY minute_time_us", (START_US, STOP_US, *args)).fetchall()
     return np.array(rows, dtype=float)
 
 

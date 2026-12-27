@@ -37,7 +37,3 @@ def segments(events: list[dict]) -> list[tuple[date, date]]:
             merged.append((first, stop))
     return merged
 
-
-def segment_days(ranges: list[tuple[date, date]]) -> list[date]:
-    """Input: [first, stop) day ranges. Output: every UTC day in them, in order."""
-    return [first + timedelta(k) for first, stop in ranges for k in range((stop - first).days)]

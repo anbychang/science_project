@@ -10,16 +10,20 @@ SQLite 位於 `phases/phase0/data/sqlite/`，Phase 1 直接唯讀使用，沒有
 
 | 範圍 | SQLite | UTC 範圍，終點不含 |
 | --- | --- | --- |
-| 三年 | `swarm_a_raw_2023_2026.sqlite` | `[2023-07-01, 2026-07-01)` |
+| 2014-07-01 至 `LAST_DAY` | `swarm_a_raw_2014_2026.sqlite` | `[2014-07-01, LAST_DAY 的隔天)`；2026-12-27 為 `[2014-07-01, 2026-10-01)` |
 
-| 最終表 | 三年筆數 |
-| --- | ---: |
-| `swarm_a_states` | 9,469,438 |
-| `space_weather` | 8,768 |
-| `geomagnetic` | 1,578,240 |
-| `swarm_a_density` | 3,151,490 |
+下表是 2026-12-27 建庫的筆數（檔案 3.5 GB）。三年欄是擴大範圍前三年庫的筆數。
 
-範例取三年庫的第一筆有效觀測，已對回原始檔與 SQLite。Output 列出全部欄位，浮點數只縮短顯示。`time_us` 是 UTC 觀測時刻的 Unix 微秒。缺口不補值。
+| 最終表 | 全範圍筆數 | 三年筆數（舊三年庫） |
+| --- | ---: | ---: |
+| `swarm_a_states` | 38,577,598 | 9,469,438 |
+| `space_weather` | 35,800 | 8,768 |
+| `geomagnetic` | 6,444,000 | 1,578,240 |
+| `swarm_a_density` | 12,798,137 | 3,151,490 |
+
+在 [2023-07-01, 2026-07-01) 內，新庫每一列都和舊三年庫相同。只有 `swarm_a_states` 多 2 列：2026-06-30 23:59:42 與 23:59:52。這 2 列存在 2026-07-01 的 POD 檔裡，舊建庫沒有讀這個檔。
+
+範例取 2023-07-01 起的第一筆有效觀測，已對回原始檔與當時的三年庫。Output 列出全部欄位，浮點數只縮短顯示。`time_us` 是 UTC 觀測時刻的 Unix 微秒。缺口不補值。
 
 #### [P0.A1] POD SP3 ZIP -> `swarm_a_states` [done]
 
@@ -124,7 +128,7 @@ geomagnetic (raw；完整欄位)
 #### [P0.A4] DNSAPOD CDF ZIP -> `swarm_a_density` [done]
 
 ```text
-DNSAPOD CDF ZIP + manifest_dnsapod_20230701_20260630.json -> swarm_a_density
+DNSAPOD CDF ZIP + manifest_dnsapod_20140701_20260930.json -> swarm_a_density
 ```
 
 ```text
@@ -155,20 +159,25 @@ swarm_a_density (raw；完整欄位)
 
 ## 驅動庫
 
-驅動庫位於 `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite`，Phase 1 直接唯讀使用，沒有 checkpoint copy。
+驅動庫位於 `phases/phase0/data/sqlite/swarm_a_drivers_2014_2026.sqlite`，Phase 1 直接唯讀使用，沒有 checkpoint copy。
 
-`gfz_ap` 與 `solar_daily` 從範圍前 3 天（2023-06-28）開始。MSIS 需要前幾天的 ap，也需要前一日的 F10.7。
+`gfz_ap` 與 `solar_daily` 從範圍前 3 天（2014-06-28）開始。MSIS 需要前幾天的 ap，也需要前一日的 F10.7。
 
-| 最終表 | 三年筆數 |
-| --- | ---: |
-| `supermag_sme` | 1,578,240（`sme_nt` 非 NULL 1,499,195） |
-| `gfz_ap` | 8,792（範圍內 8,768，加上前 3 天的 24 格） |
-| `solar_daily` | 1,099（`OBS` 1,095，`INT` 4） |
+下表是 2026-12-27 建庫的筆數。三年欄是擴大範圍前三年庫的筆數（範圍前 3 天當時是 2023-06-28）。
+
+| 最終表 | 全範圍筆數 | 三年筆數（舊三年庫） |
+| --- | ---: | ---: |
+| `supermag_sme` | 6,444,000（2026-04-30 至 2026-09-30 的 221,760 分鐘來自 CDPP，`sme_station_count` 為 NULL） | 1,578,240（`sme_nt` 非 NULL 1,499,195） |
+| `gfz_ap` | 35,824 | 8,792（範圍內 8,768，加上前 3 天的 24 格） |
+| `solar_daily` | 4,478 | 1,099（`OBS` 1,095，`INT` 4） |
+
+在 [2023-07-01, 2026-07-01) 內，驅動表和舊驅動庫相同。舊庫範圍前 3 天（2023-06-28 至 06-30）的列在新範圍內，新庫也有。
 
 #### [P0.B1] SME 日檔 -> `supermag_sme` [done]
 
 ```text
-SME_YYYYMMDD.csv + manifest_sme.json -> supermag_sme
+SME_YYYYMMDD.csv + manifest_sme.json -> supermag_sme（2026-04-29 以前，SuperMAG）
+sme_cdpp/SME_YYYYMMDD.csv + manifest_sme_cdpp.json -> supermag_sme（從 2026-04-30 起，CDPP）
 ```
 
 ```text
@@ -197,14 +206,27 @@ supermag_sme (raw；完整欄位)
 
 `time_us` 是 2023-07-01T00:00:00Z 的分鐘起點。
 
+從 2026-04-30 起，SME 讀 CDPP 日檔。CDPP 檔沒有標頭，每行是 UTC 時間與 SME，沒有測站數，所以寫入的 `sme_station_count` 是 NULL。原始檔節錄如下：
+
+```text
+sme_cdpp/SME_20260430.csv (raw；UTC；欄位節錄)
+[
+  {
+    time: 2026-04-30T00:00:00.000Z (UTC),
+    sme: 1.645e2 (nT)
+  },
+  ...
+]
+```
+
 #### [P0.B2] GFZ ap JSON -> `gfz_ap` [done]
 
 ```text
-gfz_ap_2023-06-28_2026-06-30.json -> gfz_ap
+gfz_ap_2014-06-28_2026-09-30.json -> gfz_ap
 ```
 
 ```text
-gfz_ap_2023-06-28_2026-06-30.json (raw；UTC；欄位節錄)
+gfz_ap_2014-06-28_2026-09-30.json (raw；UTC；欄位節錄)
 {
   datetime: [
     ...,

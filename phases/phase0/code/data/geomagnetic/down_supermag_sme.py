@@ -11,10 +11,12 @@ from time import sleep
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+from phases.phase0.code.data.project_range import FIRST_DAY, SME_CDPP_FIRST_DAY
+
 
 API_URL = "https://supermag.jhuapl.edu/services/indices.php"
 DEFAULT_OUTPUT_FOLDER = Path("phases/phase0/data/raw/sme")
-DEFAULT_DATES = (date(2023, 7, 1), date(2026, 6, 30))
+DEFAULT_DATES = (FIRST_DAY, SME_CDPP_FIRST_DAY - timedelta(days=1))  # CDPP from SME_CDPP_FIRST_DAY
 MANIFEST_NAME = "manifest_sme.json"
 MAX_ATTEMPTS = 3
 

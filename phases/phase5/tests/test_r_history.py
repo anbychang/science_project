@@ -20,12 +20,12 @@ def make_history(n=2000, loud_from=None):
     return History(pairs, rho_l2, rho_quiet, h, log_r, h <= 100, np.full(n, 150.0), np.full(n, 300.0), 0.0)
 
 
-def test_near2_finds_the_latest_quiet_block_before_the_cutoff():
+def test_near_finds_the_latest_quiet_block_before_the_cutoff():
     history = make_history(loud_from=1000)
-    log_r, age = history.near2(1500)
+    log_r, age = history.near(1500)
     assert np.isclose(log_r, np.log(2.0))
     assert np.isclose(age, 500 / 1440)
-    assert np.isnan(make_history(loud_from=0).near2(BLOCK_MINUTES + 10)[0])
+    assert np.isnan(make_history(loud_from=0).near(BLOCK_MINUTES + 10)[0])
 
 
 def test_target_is_the_mean_orbit_r_in_the_window():

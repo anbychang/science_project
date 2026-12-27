@@ -5,14 +5,14 @@ import math
 import numpy as np
 
 DAY = 1440  # minutes
-BLOCK_MINUTES = 281  # R_near2: 3 orbits of 93.7 min
+BLOCK_MINUTES = 281  # R_near: 3 orbits of 93.7 min
 H_QUIET_NT = 100.0
 MIN_COVERAGE = 0.8
 ORBIT_STEP = 94  # one independent orbit
 MEAN_DAYS = (1, 3, 7, 27)
-FEATURES = ("log_r_near2", "near2_age_days", "quiet_mean_1d", "quiet_mean_3d", "quiet_mean_7d",
+FEATURES = ("log_r_near", "near_age_days", "quiet_mean_1d", "quiet_mean_3d", "quiet_mean_7d",
             "quiet_mean_27d", "quiet_trend_1d_per_day", "f107_1d_sfu", "d_log_f107_27d",
-            "sme_mean_1d_nt", "sme_max_1d_nt", "kalman_minus_near2")
+            "sme_mean_1d_nt", "sme_max_1d_nt", "kalman_minus_near")
 
 
 def mean_of(values: np.ndarray, start: int, stop: int, minimum: float = 1) -> float:
@@ -41,8 +41,8 @@ class History:
         last[ends[block]] = ends[block]
         self.last_block_end = np.maximum.accumulate(last)  # latest quiet block ending at or before each minute
 
-    def near2(self, cut: int) -> tuple[float, float]:
-        """Output: ln R_near2 of the latest quiet block before `cut`, and its age in days; NaN if none."""
+    def near(self, cut: int) -> tuple[float, float]:
+        """Output: ln R_near of the latest quiet block before `cut`, and its age in days; NaN if none."""
         end = int(self.last_block_end[cut])
         if end < 0:
             return math.nan, math.nan
@@ -56,7 +56,7 @@ class History:
         return mean_of(self.log_r, start, stop, MIN_COVERAGE * (stop - start))
 
     def features(self, cut: int, kalman_level: float) -> np.ndarray:
-        log_r_near2, age = self.near2(cut)
+        log_r_near, age = self.near(cut)
         means = [mean_of(self.quiet_r, cut - k * DAY, cut, ORBIT_STEP) for k in MEAN_DAYS]
         day_r = self.quiet_r[max(cut - DAY, 0):cut]
         minute = np.flatnonzero(np.isfinite(day_r))
@@ -65,8 +65,8 @@ class History:
         f107_old = mean_of(self.f107, cut - 28 * DAY, cut - 27 * DAY)
         sme_day = self.sme[max(cut - DAY, 0):cut]
         sme_max = float(np.nanmax(sme_day)) if np.isfinite(sme_day).any() else math.nan
-        return np.array([log_r_near2, age, *means, trend, f107, math.log(f107 / f107_old),
-                         mean_of(self.sme, cut - DAY, cut), sme_max, kalman_level - log_r_near2])
+        return np.array([log_r_near, age, *means, trend, f107, math.log(f107 / f107_old),
+                         mean_of(self.sme, cut - DAY, cut), sme_max, kalman_level - log_r_near])
 
 
 def kalman_levels(obs_minute: np.ndarray, obs_log_r: np.ndarray, q_per_day: float, r_var: float,

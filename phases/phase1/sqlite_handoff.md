@@ -1,29 +1,30 @@
-# Phase 1 三年 SQLite 交接規格
+# Phase 1 SQLite 交接規格
 
 狀態：[done]。本頁說明分鐘表每個欄位的意義、單位、取樣時間與限制。要寫程式讀這張表時，看這頁。
 
 ## 檔案與鍵
 
-正式交付為[三年分鐘庫](data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite)。
+正式交付為[分鐘庫](data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite)。
 
 | 資料表 | 鍵 | 粒度 |
 | --- | --- | --- |
-| `swarm_a_minute_features` | `minute_time_us` | 每分鐘一列，共 1,578,240 列、51 欄 |
+| `swarm_a_minute_features` | `minute_time_us` | 每分鐘一列。2026-12-27 重建：6,444,000 列、46 欄，範圍 [2014-07-01, 2026-10-01) |
 | `feature_metadata` | `name` | 每項建庫資訊一列 |
 
-[十秒平均軌道庫](data/sqlite/swarm_a_mean_features_2023_2026.sqlite)供本階段重建。
+[十秒平均軌道庫](data/sqlite/swarm_a_mean_features_2014_2026.sqlite)供本階段重建。
 
 | 資料表 | 鍵 | 粒度 |
 | --- | --- | --- |
 | `swarm_a_mean_features` | `time_us` | 每筆十秒軌道狀態一列 |
 
-- 正式分鐘表範圍為 UTC `[2023-07-01, 2026-07-01)`。
+- 正式分鐘表範圍與 Phase 0 相同：UTC `[2014-07-01, LAST_DAY 的隔天)`。建庫時從 Phase 0 驅動庫的 `start_time_us`、`stop_time_us` 讀取。
+- Phase 2–6 只讀 `[2023-07-01, 2026-07-01)` 的列：`WHERE minute_time_us >= START_US AND minute_time_us < STOP_US`。Phase 7 讀這三年以外的列。
 - `minute_time_us` 是分鐘的標籤，格式為 UTC Unix 微秒。它不是觀測發生的精確時刻。
 - 下游唯讀此庫，結果另存。Phase 2 用它決定磁暴窗口；Phase 3 用它的位置、太陽資料、SME、ap、SYM-H 與觀測密度；Phase 4 用它的 SME 與觀測密度。窗口的定義見 [Phase 2 交接規格](../phase2/sqlite_handoff.md)。
 
 ## 分鐘表完整欄位
 
-時間鍵、`usable` 與兩個樣本數為 INTEGER，兩個 frame 欄為 TEXT，其餘為 REAL。`mean_*` 是平均軌道根數，意思是扣除部分週期變化後的軌道。
+共 46 欄。時間鍵、`usable`、`sme_station_count` 與兩個樣本數為 INTEGER，兩個 frame 欄為 TEXT，其餘為 REAL。`mean_*` 是平均軌道根數，意思是扣除部分週期變化後的軌道。
 
 | 欄位 | 意義與單位 |
 | --- | --- |
@@ -47,7 +48,8 @@
 | `usable` | mean 計算有效標記，0／1 |
 | `sym_h_nt`, `ae_nt`, `sme_nt` | 三種分鐘地磁指標，nT |
 | `f107_sfu`, `f107a_sfu`, `f107a_last81_sfu` | 太陽活動指標 F10.7 與其 81 天平均，sfu |
-| `ap_daily`, `ap_now`, `ap_3h`, `ap_6h`, `ap_9h`, `ap_12_to_33h_avg`, `ap_36_to_57h_avg` | 從目前 3 小時格往回取的 ap，不是 MSIS 用的 ap，見下方說明 |
+| `ap_now` | 分鐘所在 3 小時格的 ap，不是 MSIS 用的 ap，見下方說明 |
+| `sme_station_count` | SME 的測站數；從 2026-04-30 起 SME 來自 CDPP，此欄為 NULL |
 | `rho_l2_kg_m3` | 成功與模型配對的觀測分鐘平均，kg/m^3 |
 | `rho_msis_kg_m3` | 同組配對的模型分鐘平均，kg/m^3 |
 | `l2_sample_count` | 有效原生觀測數，0 至 2 |
@@ -72,14 +74,14 @@ mean_equinoctial_hx = tan(i / 2) * cos(W)
 mean_equinoctial_hy = tan(i / 2) * sin(W)
 ```
 
-### 7 個 Ap 欄怎麼用
+### `ap_now` 怎麼用
 
-ap 是全球地磁活動指數，每 3 小時一個值。正式表的 7 欄都從分鐘所在的 3 小時格開始往回取。以 11:30 為例，`ap_now` 是 09:00–12:00 的值，`ap_3h` 是 06:00–09:00 的值。
+ap 是全球地磁活動指數，每 3 小時一個值。`ap_now` 是分鐘所在 3 小時格的值。以 11:30 為例，`ap_now` 是 09:00–12:00 的值。
 
 - **判斷當時平不平靜，用 `ap_now`。** Phase 3 就是這樣用。
-- **不能把這 7 欄當成 MSIS 的輸入。** 建表時，MSIS 直接從 Phase 0 的 `gfz_ap` 取值，而且只用已經完成的格：11:30 從 06:00–09:00 開始往回取，日平均用前一日。
+- **不能把 `ap_now` 當成 MSIS 的輸入。** 建表時，MSIS 直接從 Phase 0 的 `gfz_ap` 取值，而且只用已經完成的格：11:30 從 06:00–09:00 開始往回取，日平均用前一日。
 
-Phase 2–4 只用到 `ap_now`。所以現行程式只輸出這一欄，意義和正式表相同；其他 6 欄需要時，可以從 Phase 0 重算。程式另加 `sme_station_count`（測站數），共 46 欄。下次重建分鐘表時生效。
+2026-12-22 的舊三年表另有 6 個往回取的 ap 欄。Phase 2–4 只用 `ap_now`，所以 2026-12-27 重建時拿掉這 6 欄，另加 `sme_station_count`。需要時可以從 Phase 0 重算。從 2026-04-30 起 SME 來自 CDPP，`sme_station_count` 是 NULL，表示來源沒有測站數。
 
 ## 各欄的時間窗
 
@@ -101,35 +103,35 @@ Phase 2–4 只用到 `ap_now`。所以現行程式只輸出這一欄，意義�
 
 因為是平均值，不再保留單筆樣本的 `latitude_deg`、`longitude_deg`、`altitude_m`，也不保留 `rho_l2_orbitmean_kg_m3`。
 
-缺值規則：
+缺值規則（2026-12-27 重建的表）：
 
-| 情況 | 分鐘 | 處理 |
-| --- | ---: | --- |
-| 沒有成功配對 | 6,061 | 兩個密度為 NULL，配對數 0；不用單筆密度代替 |
-| 沒有 SME | 79,045 | `sme_nt` 為 NULL |
+| 情況 | 全表分鐘 | 三年內分鐘 | 處理 |
+| --- | ---: | ---: | --- |
+| 沒有成功配對 | 44,616 | 2,461 | 兩個密度為 NULL，配對數 0；不用單筆密度代替 |
+| 沒有 SME | 0 | 0 | `sme_nt` 為 NULL |
 
-Ap 起始歷史不足時不補值，三年邊界不跨範圍取樣。
+全表 6,444,000 分鐘中，6,399,384 分鐘有配對密度，6,429,601 分鐘 `usable = 1`。舊三年表沒有配對的是 6,061 分鐘，沒有 SME 的是 79,045 分鐘（2026-05-07 以後）；現在這段 SME 來自 CDPP。
 
-已知的邊界缺口：
+Ap 起始歷史不足時不補值，範圍邊界不跨範圍取樣。
 
-- 2023-07-01 00:00 至 2023-07-03 12:00 UTC 有 3,600 分鐘有 L2 觀測但沒有配對。MSIS 需要前 57 小時的 Ap 歷史，但建表時的 GFZ ap 從 2023-07-01 才開始。前 3 天的 ap 已補進驅動庫，重建分鐘表後才會生效。這段時間在第一場磁暴窗口（2023-08-03 開始）之前，不影響磁暴。
-- 第一分鐘 2023-07-01 00:00 只用到 `[00:00, 00:00:30)` 的半個密度窗。
-- POD 最後一筆是 2026-06-30 23:59:32 UTC，最後一分鐘只有 4 筆 POD。
+和舊三年表比較的邊界變化：
+
+- 舊表 2023-07-01 00:00 至 2023-07-03 12:00 UTC 有 3,600 分鐘有 L2 觀測但沒有配對，因為建表時的 GFZ ap 從 2023-07-01 才開始。新表從 2014-07-01 開始，這 3,600 分鐘都有配對。2023-07-01 00:00 也多配對了 2023-06-30 23:59:30 的樣本。這段時間在第一場磁暴窗口（2023-08-03 開始）之前，不影響磁暴。
+- 三年最後一分鐘 2026-06-30 23:59 現在有 2026-07-01 POD 檔裡的 2 筆 POD（23:59:42、23:59:52），見 [Phase 0 血緣](../phase0/lineage.md#原始庫)。
 
 ## Metadata 與使用
 
-分鐘庫另有 `feature_metadata(name,value)`，共 11 列。`value` 都是文字。它不是觀測資料。
+分鐘庫另有 `feature_metadata(name,value)`，共 9 列。`value` 都是文字。它不是觀測資料。
 
 | `name` | 定義 |
 | --- | --- |
 | `method_version` | 合併方法，值為 `phase1_unified_paired_minutes_3y_v2`；下游用它核對輸入 |
 | `model_method_version` | 計算模型密度與配對的方法，值為 `phase1_minute_environment_3y_v1` |
-| `scope_utc` | 資料範圍，`[2023-07-01,2026-07-01)` |
+| `scope_utc` | 資料範圍，與 Phase 0 驅動庫的範圍相同；2026-12-27 為 `[2014-07-01,2026-10-01)` |
 | `density_support` | 密度的時間窗與配對規則：分鐘前後 30 秒內的 L2 與 MSIS 配對 |
 | `weather` | MSIS 天氣輸入的規則：已完成的 Ap 格、前一日的 daily Ap、當日為中心的 F10.7A、缺少的歷史不補 |
 | `raw_sha256` | Phase 0 原始庫的指紋 |
-| `sme_manifest_sha256` | SME 日檔清單的指紋；它來自早期較長的清單，見[報告](report.md#指紋不同但資料相同) |
-| `ap_sha256`, `solar_sha256` | GFZ ap 原始檔、太陽資料原始檔的指紋 |
+| `drivers_sha256` | Phase 0 驅動庫的指紋 |
 | `base_sha256` | 合併時使用的軌道與天氣分鐘庫的指紋 |
 | `environment_sha256` | 合併時使用的 SME 與配對密度庫的指紋 |
 
@@ -150,15 +152,15 @@ ORDER BY minute_time_us;
 
 | 限制名稱 | 欄位 | 時間 | 原因 |
 | --- | --- | --- | --- |
-| `ap_not_msis_input` | 7 個 Ap 欄 | 三年 | 從目前的格開始取，不是 MSIS 用的 ap |
-| `ae_real_time` | `ae_nt` | 三年 | 京都即時速報值 |
-| `sme_few_stations` | `sme_nt` | 2026-04-30 起 | 測站不足，2026-05-07 02:35 以後沒有資料 |
-| `mean_short_period` | `mean_*` | 三年 | 約 60 m 的短週期殘差，要先做軌道平均 |
+| `ap_not_msis_input` | `ap_now`（程式另列出舊表的 6 個 ap 欄名） | 整張表 | 從目前的格開始取，不是 MSIS 用的 ap |
+| `ae_real_time` | `ae_nt` | 整張表 | 京都即時速報值 |
+| `sme_few_stations` | `sme_nt` | 2026-04-30 至 2026-07-01 | SuperMAG 在這段測站不足，2026-05-07 02:35 以後沒有資料。現在這段的值來自 CDPP，但三年鏈仍不使用這段 SME |
+| `mean_short_period` | `mean_*` | 整張表 | 約 60 m 的短週期殘差，要先做軌道平均 |
 
 讀者確認自己的用法不受影響時，才可在 `allowed` 傳入限制名稱，並在程式寫明理由。Phase 3 與 Phase 4 讀整段 SME 時允許 `sme_few_stations`：SME 記憶平均只用過去的值，所有磁暴窗口都在 2026-04-30 前結束。Phase 3 另外允許 `ap_not_msis_input`：它把 `ap_now` 當作目前 3 小時的觀測 ap，用來挑平靜期，不當作 MSIS 輸入。
 
 ### 重建用的十秒 mean
 
-內部重建使用 `swarm_a_mean_features_2023_2026.sqlite` 的 `swarm_a_mean_features`。此表有 9,469,438 列、34 欄，時間鍵 `time_us` 沿用原始 POD 時刻。
+內部重建使用 `swarm_a_mean_features_2014_2026.sqlite` 的 `swarm_a_mean_features`。此表有 34 欄、38,577,598 列（2026-12-27 重建），時間鍵 `time_us` 沿用原始 POD 時刻。
 
 [執行方式](README.md)、[現行血緣](lineage.md)、[Phase 1 報告](report.md)。

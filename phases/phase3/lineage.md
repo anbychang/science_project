@@ -2,7 +2,7 @@
 
 狀態：[done]。本頁用第一場磁暴 `S20230805T0546`，示範兩項輸出各從什麼資料算出。
 
-- 輸入：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` 與 `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`。
+- 輸入：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite`（只讀 `[2023-07-01, 2026-07-01)` 的列）與 `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite`。
 - 輸出：`phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite`。
 
 欄位及重跑方式見 [Phase 3 首頁](README.md#正式交付)，方法見[執行規格](execution_plan.md)。
