@@ -14,7 +14,7 @@
 
 - `phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite`
 
-此庫的 `trial4_joint_fit_minute` 以 `{storm_id, time_us}` 為 key，`trial4_25storm_overview` 以 `storm_id` 為 key；兩表都保存 `algorithm_version`。`time_us` 是一圈窗口的結束分鐘（UTC）；密度與 SME 響應都是這一分鐘以前一整圈的平均，窗口規則見 [Phase 4 交接規格](../../../phase4/docs/sqlite_handoff.md#一圈平均固定規則)。參數用同場 L2 擬合，所以不是即時 Forecast。
+此庫的 `trial4_joint_fit_minute` 以 `{storm_id, time_us}` 為 key，`trial4_25storm_overview` 以 `storm_id` 為 key；兩表都保存 `algorithm_version`。`time_us` 是一圈窗口的結束分鐘（UTC）；密度與 SME 響應都是這一分鐘以前一整圈的平均，窗口規則見 [Phase 4 交接規格](../../../phase4/sqlite_handoff.md#一圈平均固定規則)。參數用同場 L2 擬合，所以不是即時 Forecast。
 
 ```text
 Phase 4 one-orbit means + Phase 1 SME + Phase 3 quiet R

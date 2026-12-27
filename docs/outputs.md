@@ -10,5 +10,5 @@
 | Phase 3 | [平靜基準](../phases/phase3/README.md) | SQLite 存本機 |
 | Phase 4 A | [joint-fit 報告](../phases/phase4-a/reports/trial4_joint_fit_tau15_report.md)、[資料血緣](../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md) | [25 場總覽圖](../phases/phase4-a/figures/trial4_joint_fit_tau15_25storm_overview.png) |
 | Phase 4 B | [報告](../phases/phase4-b/reports/shared_tau_grid_report.md)、[資料血緣](../phases/phase4-b/docs/lineage/shared_tau.md) | 見報告；SQLite 只存本機 |
-| Phase 5 | [報告](../phases/phase5/reports/phase_5_report.md)、[資料血緣](../phases/phase5/docs/lineage/r_history.md) | [程式關係圖](../phases/phase5/graphify-out/graph.html) |
-| Phase 6 | [最終報告](../phases/phase6/reports/phase_6_final_report.md) | [每場 MAE](../phases/phase6/figures/phase6_4_symh_absolute_error.png) |
+| Phase 5 | [報告](../phases/phase5/report.md)、[資料血緣](../phases/phase5/lineage.md) | [程式關係圖](../phases/phase5/graphify-out/graph.html) |
+| Phase 6 | [最終報告](../phases/phase6/report.md) | [每場總下降絕對誤差](../phases/phase6/figures/phase6_4_symh_absolute_error.png) |

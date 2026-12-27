@@ -8,11 +8,13 @@
 
 把檔案目錄、已發布成果和未解問題移進 `docs/`，有日期的工作紀錄放進 `reports/`。三年範圍由專案記憶維護。文件入口和 Graphify 圖的來源路徑已同步。[文件分工](../README.md#文件分工)
 
+Phase 0–6 的正式交接、執行規格與血緣放在各 Phase 第一層。Phase 6 的交接和總下降分數用既有 SQLite 唯讀核對。[檔案格式](../docs/writing_style.md#正式-phase-檔案與交接格式) · [Phase 6 查核](../phases/phase6/report.md#資料品質與重現性)
+
 ## 2026-12-25：定義 `docs/` 與 `reports/`，改寫 Phase 0–3 文件
 
 Anby 要求把 Phase 0–3 的文件改得更好懂，並定清楚 `docs/` 與 `reports/` 的分界。規則寫在[寫作規則](../docs/writing_style.md#docs-與-reports-的分界)：`docs/` 寫現況，`reports/` 寫有日期的證據。
 
-- Phase 0 的資料契約從首頁移到 [`docs/sqlite_handoff.md`](../phases/phase0/docs/sqlite_handoff.md)，和 Phase 1、2 一致。
+- Phase 0 的資料契約從首頁移到 [`docs/sqlite_handoff.md`](../phases/phase0/sqlite_handoff.md)，和 Phase 1、2 一致。
 - 公式稽核從 `docs/` 移到 [`reports/`](formula_audit.md)。工作狀態中的驗證紀錄移到[整理與複查紀錄](three_year_chain_check.md)。
 - 修正過時內容：驅動庫的 `gfz_ap` 為 8,792 列、`supermag_sme` 有測站數欄；建庫程式會取代同名舊檔。
 
@@ -37,7 +39,7 @@ Anby 要求把 Phase 0–1 的疑點全部查清楚，並決定資料只留一�
 
 ## 2026-12-24：Phase 1 分鐘表與理想狀態的差距
 
-Anby 定義理想狀態：每個時間點都有資料、可信、沒有誤差、可以直接用、資料完整。依此逐欄量測正式分鐘表，寫成[差距報告](../phases/phase1/reports/minute_table_against_ideal.md)。
+Anby 定義理想狀態：每個時間點都有資料、可信、沒有誤差、可以直接用、資料完整。依此逐欄量測正式分鐘表，寫成[差距報告](../phases/phase1/report.md)。
 
 結果：48 欄全滿；`sme_nt` 缺 79,045 分鐘，兩個配對密度缺 6,061 分鐘。9 個主要欄位全部有值的分鐘占 94.6%；25 場磁暴窗口內只有 299 分鐘缺配對密度。表裡沒有誤差欄；觀測與 MSIS 比值的 5% 至 95% 為 0.656 至 1.289。
 
@@ -73,7 +75,7 @@ Anby 要求只找出疑點，不改入口。以唯讀查詢核對 Phase 0–1 �
 
 結果：資料與程式都不改，疑點只記錄。CelesTrak Ap 與 GFZ ap 在 8,768 個 3 小時格完全相同，所以兩者只是取格不同。AE 有 99.5% 是京都 WDC 的即時速報值，SYM-H 是暫定值。SME 在 2026-05-06 至 05-07 有 214 分鐘為 0，疑似異常。這些時段與開頭 2.5 天的未配對密度都不在 25 場磁暴窗口內，不影響 Phase 2–5 的結果。
 
-紀錄位置：[ISSUE](../docs/issues.md) 新增 4 筆資料疑點與 9 筆程式疑點；[Phase 1 交接規格](../phases/phase1/docs/sqlite_handoff.md#各欄的時間窗)補上各欄時間窗與邊界缺口；[Phase 0 契約](../phases/phase0/README.md#正式交付)補上地磁版本。
+紀錄位置：[ISSUE](../docs/issues.md) 新增 4 筆資料疑點與 9 筆程式疑點；[Phase 1 交接規格](../phases/phase1/sqlite_handoff.md#各欄的時間窗)補上各欄時間窗與邊界缺口；[Phase 0 契約](../phases/phase0/README.md#正式交付)補上地磁版本。
 
 另外移除了 `prep_orbit_weather_minutes` 會覆寫十秒 mean 庫的舊發布入口；mean 改由 `prep_orbit_mean_10s --output` 重建到新檔。
 

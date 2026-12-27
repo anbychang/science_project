@@ -182,7 +182,7 @@ raw files
 
 ## Phase 契約入口
 
-具體欄位、版本、選點與發布規則由所屬 Phase 維護，不在共用寫作規則重複。Phase 1 見[交接規格](../../phases/phase1/docs/sqlite_handoff.md)與[執行計畫](../../phases/phase1/docs/plans/phase_1_execution_plan.md)；Phase 2 見[交接規格](../../phases/phase2/docs/sqlite_handoff.md)與[執行規格](../../phases/phase2/docs/plans/phase_2_execution_plan.md)。
+具體欄位、版本、選點與發布規則由所屬 Phase 維護，不在共用寫作規則重複。Phase 1 見[交接規格](../../phases/phase1/sqlite_handoff.md)與[執行計畫](../../phases/phase1/execution_plan.md)；Phase 2 見[交接規格](../../phases/phase2/sqlite_handoff.md)與[執行規格](../../phases/phase2/execution_plan.md)。
 
 ## 版本、證據與狀態
 

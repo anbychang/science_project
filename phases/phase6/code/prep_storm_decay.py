@@ -74,7 +74,7 @@ def build() -> dict[str, str]:
             raise ValueError(f"No orbit score for {storm_id}.")
         orbit_rows += [(storm_id, time_us(e1), time_us(e0), a1, d, p["m0"] - d, p["ridge"] - d)
                        for e0, e1, a1, d, p in scores]
-        # Adjacent-orbit changes add up to the total decay from the first to the last orbit mean.
+        # Sum only the available adjacent-orbit changes, without crossing gaps.
         decay_rows.append((storm_id, len(scores), float(sum(d for *_, d, _ in scores)),
                            *(float(sum(p[k] - d for *_, d, p in scores)) for k in MODELS)))
 

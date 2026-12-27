@@ -4,4 +4,4 @@
 
 - [互動圖](graph.html)可用函式名查找計算、建庫和測試。
 - [圖資料](graph.json)保存節點和關係。
-- [SQLite 交接規格](../docs/sqlite_handoff.md)說明 Phase 4 與 Phase 5 的資料庫、表與鍵。圖的範圍限於程式結構。
+- [SQLite 交接規格](../sqlite_handoff.md)說明 Phase 4 與 Phase 5 的資料庫、表與鍵。圖的範圍限於程式結構。

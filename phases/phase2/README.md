@@ -21,7 +21,7 @@
 ## 使用前要知道
 
 - 依 `start_time_us <= minute_time_us < end_time_us` 取 Phase 1 分鐘。
-- 場數受門檻影響，部分窗口也可能截掉恢復期，或在開頭就有地磁活動。影響見[審查報告](reports/phase2_audit.md)。
+- 場數受門檻影響，部分窗口也可能截掉恢復期，或在開頭就有地磁活動。影響見[審查報告](report.md)。
 
 ## 重跑
 
@@ -44,4 +44,4 @@ python -m pytest phases/phase2/tests -q
 | 程式與測試 | [找磁暴](code/calc_symh_storm_events.py)、[取窗口](code/calc_storm_window.py)、[建庫](code/prep_storm_windows.py)、[測試](tests/) |
 | 圖 | [程式關係圖](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |
 | SQLite | [正式交付](#正式交付) |
-| Markdown | [交接規格](docs/sqlite_handoff.md)、[執行規格](docs/plans/phase_2_execution_plan.md)、[資料血緣](docs/lineage/storm_windows.md)、[審查報告](reports/phase2_audit.md) |
+| Markdown | [交接規格](sqlite_handoff.md)、[執行規格](execution_plan.md)、[資料血緣](lineage.md)、[審查報告](report.md) |

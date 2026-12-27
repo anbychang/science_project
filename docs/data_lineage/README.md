@@ -4,13 +4,14 @@
 
 ## 現行資料準備
 
-- [Phase 0 原始來源](../../phases/phase0/docs/lineage/raw_sources_to_sqlite.md)
-- [Phase 1 mean](../../phases/phase1/docs/lineage/orbit_mean_10s.md)
-- [Phase 1 三年合併分鐘](../../phases/phase1/docs/lineage/analysis_minutes.md)
-- [Phase 2 三年事件資料](../../phases/phase2/docs/lineage/storm_windows.md)
-- [Phase 3 三年平靜基準](../../phases/phase3/docs/lineage/quiet_baseline.md)
-- [Phase 4 三年磁暴密度擬合](../../phases/phase4/docs/lineage/storm_fit.md)
-- [Phase 5 密度倍率估計](../../phases/phase5/docs/lineage/r_history.md)
+- [Phase 0 原始來源](../../phases/phase0/lineage.md)
+- [Phase 1 mean](../../phases/phase1/orbit_mean_10s_lineage.md)
+- [Phase 1 三年合併分鐘](../../phases/phase1/lineage.md)
+- [Phase 2 三年事件資料](../../phases/phase2/lineage.md)
+- [Phase 3 三年平靜基準](../../phases/phase3/lineage.md)
+- [Phase 4 三年磁暴密度擬合](../../phases/phase4/lineage.md)
+- [Phase 5 密度倍率估計](../../phases/phase5/lineage.md)
+- [Phase 6 密度轉半長軸下降](../../phases/phase6/lineage.md)
 
 ## 保存研究與下游來源
 
@@ -18,7 +19,6 @@
 
 - [Phase 4 A joint-fit 資料血緣](../../phases/phase4-a/docs/lineage/trial4_joint_fit_tau15.md)
 - [Phase 4 B shared-tau 資料血緣](../../phases/phase4-b/docs/lineage/shared_tau.md)
-- [Phase 6 密度轉半長軸下降資料血緣](../../phases/phase6/docs/lineage/storm_decay.md)
 - [Phase5 Trial1 資料血緣](../../phases/phase5-trial/trial1/docs/lineage/phase_5_trial4_altitude_gpr.md)
 - [Phase5 Trial2 資料血緣](../../phases/phase5-trial/trial2/docs/lineage/phase_5_trial4_groupcv20_5.md)
 - [Phase5 Trial3 資料血緣](../../phases/phase5-trial/trial3/docs/lineage/phase_5_trial4_nested_groupcv.md)

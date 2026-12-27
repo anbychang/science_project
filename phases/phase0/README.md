@@ -8,7 +8,7 @@
 
 ## SQLite 交接
 
-**輸入**是本階段 `data/raw/` 的來源檔。來源格式和實際範例見[資料血緣](docs/lineage/raw_sources_to_sqlite.md)。
+**輸入**是本階段 `data/raw/` 的來源檔。來源格式和實際範例見[資料血緣](lineage.md)。
 
 ### 正式交付
 
@@ -27,7 +27,7 @@
 
 ## 重跑
 
-原始庫試跑時，從專案根目錄指定別的輸出路徑。驅動庫入口使用固定正式路徑，依[執行規格](docs/plans/phase_0_execution_plan.md)確認建庫範圍後再執行。
+原始庫試跑時，從專案根目錄指定別的輸出路徑。驅動庫入口使用固定正式路徑，依[執行規格](execution_plan.md)確認建庫範圍後再執行。
 
 ```powershell
 python -B -m phases.phase0.code.data.database.prep_raw_database NEW_RAW.sqlite 2023-07-01 2026-07-01
@@ -46,4 +46,4 @@ python -m pytest phases/phase0/tests -q
 | 程式與測試 | [共用計算](code/calculation/)、[原始庫建置](code/data/database/prep_raw_database.py)、[驅動庫建置](code/data/database/prep_driver_database.py)、[測試](tests/) |
 | 圖 | [程式關係圖](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |
 | SQLite | [正式交付](#正式交付) |
-| Markdown | [交接規格](docs/sqlite_handoff.md)、[執行規格](docs/plans/phase_0_execution_plan.md)、[資料血緣](docs/lineage/raw_sources_to_sqlite.md)、[審查報告](../../reports/phase0_1_audit.md#2-phase-0-原始資料) |
+| Markdown | [交接規格](sqlite_handoff.md)、[執行規格](execution_plan.md)、[資料血緣](lineage.md)、[審查報告](../../reports/phase0_1_audit.md#2-phase-0-原始資料) |

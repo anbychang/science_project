@@ -21,7 +21,7 @@
 ## 使用前要知道
 
 - `rho_l2_kg_m3` 是觀測密度，`rho_msis_kg_m3` 是模型密度。兩欄都在同一個分鐘窗內平均配對成功的樣本。
-- 下游依用途呼叫 [`check_minute_use`](code/minute_limits.py)。SME、AE、ap 和平均軌道欄位各有使用限制。[交接規格](docs/sqlite_handoff.md#使用前的檢查)
+- 下游依用途呼叫 [`check_minute_use`](code/minute_limits.py)。SME、AE、ap 和平均軌道欄位各有使用限制。[交接規格](sqlite_handoff.md#使用前的檢查)
 - 現行程式輸出 46 欄。下游目前讀的是保留的 51 欄正式表。
 
 ## 重跑
@@ -60,4 +60,4 @@ $env:PHASE1_REAL_DATA = "1"
 | 程式與測試 | [平均軌道計算](code/calc_mean_orbit.py)、[建庫](code/prep_analysis_minutes.py)、[測試](tests/) |
 | 圖 | [程式關係圖](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |
 | SQLite | [正式交付](#正式交付)、[重建用十秒庫](#重建十秒平均軌道) |
-| Markdown | [交接規格](docs/sqlite_handoff.md)、[執行規格](docs/plans/phase_1_execution_plan.md)、[分鐘血緣](docs/lineage/analysis_minutes.md)、[十秒軌道血緣](docs/lineage/orbit_mean_10s.md)、[品質報告](reports/minute_table_against_ideal.md) |
+| Markdown | [交接規格](sqlite_handoff.md)、[執行規格](execution_plan.md)、[分鐘血緣](lineage.md)、[十秒軌道血緣](orbit_mean_10s_lineage.md)、[品質報告](report.md) |

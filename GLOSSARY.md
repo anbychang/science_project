@@ -4,11 +4,11 @@
 
 | 變數 | 定義在哪裡 |
 | --- | --- |
-| 軌道、天氣、地磁與密度的原始欄位 | [Phase 0 交接規格](phases/phase0/docs/sqlite_handoff.md) |
-| 分鐘表欄位、平均軌道、軌道相位 | [Phase 1 交接規格](phases/phase1/docs/sqlite_handoff.md) |
-| 磁暴場次、窗口起訖、`t0` | [Phase 2 交接規格](phases/phase2/docs/sqlite_handoff.md) |
-| 平靜密度、平靜期倍率 `R_quiet` | [Phase 3 交接規格](phases/phase3/docs/sqlite_handoff.md) |
-| 擬合倍率 `R_fit`、增益 `G_fit`、響應時間 `tau_shared`、SME 響應 `H_shared` 與它的一圈平均 `H_orbit` | [Phase 4 交接規格](phases/phase4/docs/sqlite_handoff.md) |
+| 軌道、天氣、地磁與密度的原始欄位 | [Phase 0 交接規格](phases/phase0/sqlite_handoff.md) |
+| 分鐘表欄位、平均軌道、軌道相位 | [Phase 1 交接規格](phases/phase1/sqlite_handoff.md) |
+| 磁暴場次、窗口起訖、`t0` | [Phase 2 交接規格](phases/phase2/sqlite_handoff.md) |
+| 平靜密度、平靜期倍率 `R_quiet` | [Phase 3 交接規格](phases/phase3/sqlite_handoff.md) |
+| 擬合倍率 `R_fit`、增益 `G_fit`、響應時間 `tau_shared`、SME 響應 `H_shared` 與它的一圈平均 `H_orbit` | [Phase 4 交接規格](phases/phase4/sqlite_handoff.md) |
 | `R_4A`、`tau_4A` 等 | [Phase 4 A 報告](phases/phase4-a/reports/trial4_joint_fit_tau15_report.md) |
 | `R_4B`、`tau_4B` 等 | [Phase 4 B 報告](phases/phase4-b/reports/shared_tau_grid_report.md) |
 

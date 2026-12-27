@@ -7,7 +7,7 @@ from collections import namedtuple
 from datetime import datetime, timezone
 
 Limit = namedtuple("Limit", ("name", "columns", "start_us", "stop_us", "reason"))
-REPORT = "phases/phase1/reports/minute_table_against_ideal.md"
+REPORT = "phases/phase1/report.md"
 AP_COLUMNS = ("ap_daily", "ap_now", "ap_3h", "ap_6h", "ap_9h", "ap_12_to_33h_avg", "ap_36_to_57h_avg")
 
 

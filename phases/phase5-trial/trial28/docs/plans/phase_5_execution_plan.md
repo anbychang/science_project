@@ -50,7 +50,7 @@ Anby 2026-12-26 決定。主線只用下面三個 R；其他 R 只出現在各 T
 
 | 參數 | 值 | 理由 |
 | --- | --- | --- |
-| `G_fit` | 0.000689834546612883 1/nT，讀 Phase 4 `analysis_metadata` | Anby 決定固定。留一場重算的變化約 4%（[Phase 4 審查](../../../../phase4/reports/phase4_audit.md)） |
+| `G_fit` | 0.000689834546612883 1/nT，讀 Phase 4 `analysis_metadata` | Anby 決定固定。留一場重算的變化約 4%（[Phase 4 審查](../../../../phase4/report.md)） |
 | `tau` | 4.75 h | 同 Phase 4 |
 | 一圈平均 | Phase 4 `storm_orbit_minute` | 同 Phase 4，不重算 |
 

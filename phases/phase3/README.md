@@ -21,8 +21,8 @@
 ## 使用前要知道
 
 - 平靜密度是固定 ap 條件下的模型值。
-- 平靜期可能離磁暴很遠，幾場磁暴也可能共用一段平靜期。[審查報告](reports/phase3_audit.md#平靜期的選擇)
-- Phase 4 核對 SME 參考值為 65 nT，並替每場另外擬合 `R_fit`。[交接規格](docs/sqlite_handoff.md)
+- 平靜期可能離磁暴很遠，幾場磁暴也可能共用一段平靜期。[審查報告](report.md#平靜期的選擇)
+- Phase 4 核對 SME 參考值為 65 nT，並替每場另外擬合 `R_fit`。[交接規格](sqlite_handoff.md)
 
 ## 重跑
 
@@ -45,4 +45,4 @@ python -m pytest phases/phase3/tests -q
 | 程式與測試 | [找平靜期](code/calc_quiet_period.py)、[SME 響應](code/calc_sme_filter_and_orbit_average.py)、[建庫](code/prep_quiet_baseline.py)、[測試](tests/) |
 | 圖 | [程式關係圖](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |
 | SQLite | [正式交付](#正式交付) |
-| Markdown | [交接規格](docs/sqlite_handoff.md)、[執行規格](docs/plans/phase_3_execution_plan.md)、[資料血緣](docs/lineage/quiet_baseline.md)、[審查報告](reports/phase3_audit.md) |
+| Markdown | [交接規格](sqlite_handoff.md)、[執行規格](execution_plan.md)、[資料血緣](lineage.md)、[審查報告](report.md) |

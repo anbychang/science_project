@@ -7,7 +7,7 @@
 ## 工作方式
 
 - 回覆與所有專案 Markdown 依[寫作規則](docs/writing_style.md)，包含 ASD-STE100 原則。
-- Phase 0–5 的目錄、README 和資料規格依 [Phase 檔案與交接格式](docs/writing_style.md#phase-05-檔案與交接格式)維護。現行流程用正式 Phase 名稱。
+- 各正式 Phase 的目錄、README 和資料規格依 [Phase 檔案與交接格式](docs/writing_style.md#正式-phase-檔案與交接格式)維護。現行流程用正式 Phase 名稱。
 - 文件依 [README 分工表](README.md#文件分工)維護。同一資訊只在負責文件保存完整內容，其他文件用摘要與連結；任務結束時，將有效決策與證據放回所屬文件，不把進度、規格或歷史紀錄累積到本檔。
 - 新增或改寫文件前，先用 [`docs/` 與 `reports/` 的分界](docs/writing_style.md#docs-與-reports-的分界)決定位置。`docs/` 寫現況，`reports/` 寫有日期的證據。
 - 變數由算出它的 Phase 定義，不另建總表；命名與定義方式依[變數規則](docs/writing_style.md#變數怎麼命名怎麼定義)。

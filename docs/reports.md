@@ -1,20 +1,20 @@
 # 報告與分析輸出索引
 
-報告依 Phase 放在 `phases/<phase>/reports/`；分析 CSV 放在所屬 Phase 的 `data/analysis/`；圖放在 `figures/`。重算程式位於所屬 Phase 的 `code/`。
+正式 Phase 的主報告放在該階段第一層的 `report.md`。獨立審查用 `audit.md`。跨 Phase 報告放根目錄 `reports/`，研究圖放所屬 Phase 的 `figures/`。
 GitHub 可直接閱讀的成果捷徑見 [docs/outputs.md](outputs.md)；本機 SQLite 檢查點不在 GitHub。
 所有歷史、現行與 working Trial 的狀態及報告入口，見 [Trial 索引](trial_index.md)。
 跨版本比較的限制見[方法比較](method_comparison.md)；進度與研究主線見 [README](../README.md)。
 
 ## 結案報告
 
-- [Phase 6 density-to-decay](../phases/phase6/reports/phase_6_final_report.md)：固定 `B_eff` 下的密度與 POD 半長軸下降比較。
+- [Phase 6 density-to-decay](../phases/phase6/report.md)：固定 `B_eff` 下的密度與 POD 半長軸下降比較。
 
 ## 三年資料鏈
 
 - [Phase 2 磁暴窗口](../phases/phase2/README.md)與 [Phase 3 平靜基準](../phases/phase3/README.md)
-- [Phase 0–1 完整審查](../reports/phase0_1_audit.md)、[分鐘表與理想狀態的差距](../phases/phase1/reports/minute_table_against_ideal.md)
-- [Phase 2 審查](../phases/phase2/reports/phase2_audit.md)、[Phase 3 審查](../phases/phase3/reports/phase3_audit.md)
-- [Phase 5 報告](../phases/phase5/reports/phase_5_report.md)：用三年平常日子的練習題學每場的 R；[Phase 5 審查](../phases/phase5/reports/phase5_audit.md)
+- [Phase 0–1 完整審查](../reports/phase0_1_audit.md)、[分鐘表與理想狀態的差距](../phases/phase1/report.md)
+- [Phase 2 審查](../phases/phase2/report.md)、[Phase 3 審查](../phases/phase3/report.md)
+- [Phase 5 報告](../phases/phase5/report.md)：用三年平常日子的練習題學每場的 R；[Phase 5 審查](../phases/phase5/audit.md)
 - [Phase 0–3 整理與複查紀錄](../reports/three_year_chain_check.md)
 - [Phase 0–7 公式稽核](../reports/formula_audit.md)
 

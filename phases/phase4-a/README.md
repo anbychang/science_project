@@ -24,7 +24,7 @@ Phase 4 A 讓 25 場磁暴各自擬合密度倍率 `R_4A[k]` 與響應時間 `ta
 
 - **這不是預報能力。** 結果是同場回溯擬合。
 - **可以重跑。** 要先重建正式 Phase 4。步驟見[報告第 9 節](reports/trial4_joint_fit_tau15_report.md#9-資料與重算)。
-- **下游還沒跟著重建。** Phase 3 Trial 5、Phase 5、Phase 5 Trial、Phase 5 V2 與 Phase 6 讀這些檔案。它們存下的結果是用重建前的檔案算的。多數讀分鐘表的程式仍用舊欄名，不能直接執行；清單見 [Phase 4 審查](../phase4/reports/phase4_audit.md#下游與保存研究)。
+- **下游還沒跟著重建。** Phase 3 Trial 5、Phase 5、Phase 5 Trial、Phase 5 V2 與 Phase 6 讀這些檔案。它們存下的結果是用重建前的檔案算的。多數讀分鐘表的程式仍用舊欄名，不能直接執行；清單見 [Phase 4 審查](../phase4/report.md#下游與保存研究)。
 
 ## 要看細節
 

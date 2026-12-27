@@ -14,16 +14,16 @@
 
 | SQLite | 交接表 | 讀取方 |
 | --- | --- | --- |
-| [磁暴密度擬合庫](data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite) | `storm_fit`、`storm_orbit_minute`、`analysis_metadata` | [Phase 5](../phase5/docs/sqlite_handoff.md#phase-4-交接) |
+| [磁暴密度擬合庫](data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite) | `storm_fit`、`storm_orbit_minute`、`analysis_metadata` | [Phase 5](../phase5/sqlite_handoff.md#phase-4-交接) |
 
 ## 使用前要知道
 
 - 25 場等權的對數密度 RMSE 是 0.113044。擬合與計分使用同一批觀測，屬於回溯結果。
-- `R_fit` 同時吸收模型偏差、平靜條件差異和部分擬合誤差。它是按場次擬合的倍率。限制和敏感度數字見[審查報告](reports/phase4_audit.md)。
+- `R_fit` 同時吸收模型偏差、平靜條件差異和部分擬合誤差。它是按場次擬合的倍率。限制和敏感度數字見[審查報告](report.md)。
 
 ### 模型與變數
 
-平靜密度乘上逐場倍率 `R_fit`，再乘上由地磁活動決定的倍率 `exp(G_fit * H_orbit)`。25 場共用 `G_fit`，響應時間固定為 4.75 小時。[交接規格](docs/sqlite_handoff.md#變數)
+平靜密度乘上逐場倍率 `R_fit`，再乘上由地磁活動決定的倍率 `exp(G_fit * H_orbit)`。25 場共用 `G_fit`，響應時間固定為 4.75 小時。[交接規格](sqlite_handoff.md#變數)
 
 ## 重跑
 
@@ -46,4 +46,4 @@ python -m pytest phases/phase4/tests -q
 | 程式與測試 | [一圈平均](code/calc_orbit_average.py)、[擬合與建庫](code/prep_storm_fit.py)、[測試](tests/) |
 | 圖 | [程式關係圖](graphify-out/graph.html)、[圖報告](graphify-out/GRAPH_REPORT.md) |
 | SQLite | [正式交付](#正式交付) |
-| Markdown | [交接規格](docs/sqlite_handoff.md)、[執行規格](docs/plans/phase_4_execution_plan.md)、[資料血緣](docs/lineage/storm_fit.md)、[審查報告](reports/phase4_audit.md) |
+| Markdown | [交接規格](sqlite_handoff.md)、[執行規格](execution_plan.md)、[資料血緣](lineage.md)、[審查報告](report.md) |

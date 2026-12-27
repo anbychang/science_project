@@ -32,9 +32,9 @@ Phase 5 的試驗集中在這裡。每個試驗保留自己的程式、資料、
 | [Trial 24](trial24/) | [報告](trial24/reports/trial24_ridge_choice_report.md) |
 | [Trial 25](trial25/) | [報告](trial25/reports/trial25_weight_report.md) |
 | [Trial 26](trial26/) | [報告](trial26/reports/trial26_adjust_report.md) |
-| Trial 27 | 已改為 [Phase 5 主線](../phase5/reports/phase_5_report.md) |
+| Trial 27 | 已改為 [Phase 5 主線](../phase5/report.md) |
 | [Trial 28](trial28/) | [原 Phase 5 最終報告](trial28/reports/phase_5_report.md) |
 | [Trial 29](trial29/) | [原 Phase 5 V2 報告](trial29/reports/storm_r_ridge_report.md) |
-| [Trial 27](../phase5/) | [報告](../phase5/reports/phase_5_report.md) |
+| [Trial 27](../phase5/) | [報告](../phase5/report.md) |
 
 目錄沿用既有編號。從專案根目錄執行；部分試驗需要當時的 SQLite 才能重跑。

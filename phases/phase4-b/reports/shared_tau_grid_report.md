@@ -44,7 +44,7 @@
 
 Phase 4 B 唯讀開啟 Phase 1、Phase 3 與正式 Phase 4 的 SQLite，衍生 SQLite 放在本目錄。讀取用 Phase 4 A 的[讀取程式](../../phase4-a/code/load_storm_orbit_inputs.py)，兩者的輸入因此完全相同，也和正式 Phase 4 用同樣的一圈平均；但不讀 Phase 4 A 的參數或模型 D 輸出。Phase 4 A 每場有自己的響應時間，是獨立的研究；不能把它的參數填進 Phase 4 B。
 
-一圈平均只在正式 Phase 4 做一次：這一分鐘以前的一整圈，標在結束分鐘，規則見 [Phase 4 交接規格](../../phase4/docs/sqlite_handoff.md#一圈平均固定規則)。Phase 4 A、B 直接讀它，所以同一個 R 只有一個數字。
+一圈平均只在正式 Phase 4 做一次：這一分鐘以前的一整圈，標在結束分鐘，規則見 [Phase 4 交接規格](../../phase4/sqlite_handoff.md#一圈平均固定規則)。Phase 4 A、B 直接讀它，所以同一個 R 只有一個數字。
 
 ```text
 Phase 4 一圈平均密度 + Phase 1 SME

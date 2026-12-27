@@ -7,24 +7,25 @@
 | 用途 | 本機位置 | 使用入口 |
 | --- | --- | --- |
 | 原始來源檔 | `phases/phase0/data/raw/` | [Phase 0](../phases/phase0/README.md) |
-| 三年 SME 日檔清單 | `phases/phase0/data/raw/sme/manifest_sme.json` | [Phase 0 來源](../phases/phase0/docs/plans/phase_0_execution_plan.md#來源檔清單) |
-| 三年 POD、地磁、DNSAPOD 檔案清單 | `phases/phase0/data/raw/swarm_a_pod/manifest_swarm_a_pod.json`、`phases/phase0/data/raw/geomagnetic/manifest_geomagnetic.json`、`phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json` | [Phase 0 來源](../phases/phase0/docs/plans/phase_0_execution_plan.md#來源檔清單) |
-| 三年 raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` | [Phase 0 交接規格](../phases/phase0/docs/sqlite_handoff.md) |
-| 三年驅動 SQLite（SME、GFZ ap、F10.7） | `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` | [Phase 0 交接規格](../phases/phase0/docs/sqlite_handoff.md) |
-| Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](../phases/phase1/docs/lineage/orbit_mean_10s.md) |
+| 三年 SME 日檔清單 | `phases/phase0/data/raw/sme/manifest_sme.json` | [Phase 0 來源](../phases/phase0/execution_plan.md#來源檔清單) |
+| 三年 POD、地磁、DNSAPOD 檔案清單 | `phases/phase0/data/raw/swarm_a_pod/manifest_swarm_a_pod.json`、`phases/phase0/data/raw/geomagnetic/manifest_geomagnetic.json`、`phases/phase0/data/raw/swarm_density_pod/manifest_dnsapod_20230701_20260630.json` | [Phase 0 來源](../phases/phase0/execution_plan.md#來源檔清單) |
+| 三年 raw SQLite | `phases/phase0/data/sqlite/swarm_a_raw_2023_2026.sqlite` | [Phase 0 交接規格](../phases/phase0/sqlite_handoff.md) |
+| 三年驅動 SQLite（SME、GFZ ap、F10.7） | `phases/phase0/data/sqlite/swarm_a_drivers_2023_2026.sqlite` | [Phase 0 交接規格](../phases/phase0/sqlite_handoff.md) |
+| Phase 1 重建用十秒 mean | `phases/phase1/data/sqlite/swarm_a_mean_features_2023_2026.sqlite` | [十秒 mean 血緣](../phases/phase1/orbit_mean_10s_lineage.md) |
 | Phase 1 三年正式一分鐘表 | `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` | [Phase 1](../phases/phase1/README.md#正式交付) |
 | 三年磁暴窗口 | `phases/phase2/data/sqlite/swarm_a_storm_windows_2023_2026.sqlite` | [Phase 2](../phases/phase2/README.md) |
 | Phase 3 三年平靜基準 | `phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite` | [Phase 3](../phases/phase3/README.md#正式交付) |
 | Phase 4 三年磁暴密度擬合 | `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite` | [Phase 4](../phases/phase4/README.md) |
 | Phase 4 A、4 B 保存研究 | `phases/phase4-a/data/sqlite/swarm_a_phase4_a_storm_tau.sqlite`、`phases/phase4-b/data/sqlite/swarm_a_phase4_b_shared_tau.sqlite`、`swarm_a_phase4_b_tau_grid.sqlite` | [Phase 4 A](../phases/phase4-a/README.md)、[Phase 4 B](../phases/phase4-b/README.md) |
-| Phase 5 一圈倍率庫（本階段使用） | `phases/phase5/data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite` | [Phase 5 檔案與鍵](../phases/phase5/docs/sqlite_handoff.md#檔案與鍵) |
+| Phase 5 一圈倍率庫（本階段使用） | `phases/phase5/data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite` | [Phase 5 檔案與鍵](../phases/phase5/sqlite_handoff.md#檔案與鍵) |
 | Phase 5 倍率估計庫 | `phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite` | [Phase 5 正式交付](../phases/phase5/README.md#正式交付) |
-| Phase 6 正式輸出 | `phases/phase6/data/sqlite/`；`swarm_a_phase6_beff_2023_2026.sqlite` 與 `swarm_a_phase6_storm_decay_2023_2026.sqlite` | [Phase 6](../phases/phase6/README.md) |
+| Phase 6 有效比例庫（本階段使用） | `phases/phase6/data/sqlite/swarm_a_phase6_beff_2023_2026.sqlite` | [Phase 6 檔案與鍵](../phases/phase6/sqlite_handoff.md#檔案與鍵) |
+| Phase 6 磁暴下降庫 | `phases/phase6/data/sqlite/swarm_a_phase6_storm_decay_2023_2026.sqlite` | [Phase 6 正式交付](../phases/phase6/README.md#正式交付) |
 | 臨時工作檔 | `tmp/` | 非正式交付 |
 
-各 Phase 的 README 指向實際存在的檔案及正式交付。目錄與文件格式見 [Phase 檔案與交接格式](writing_style.md#phase-05-檔案與交接格式)。
+各 Phase 的 README 指向實際存在的檔案及正式交付。目錄與文件格式見 [Phase 檔案與交接格式](writing_style.md#正式-phase-檔案與交接格式)。
 
-## Phase 0–5 正式程式
+## Phase 0–6 正式程式
 
 | 用途 | 入口 |
 | --- | --- |
@@ -46,6 +47,8 @@
 | Phase 4 以後共用的一圈平均 | [calc_orbit_average.py](../phases/phase4/code/calc_orbit_average.py) |
 | Phase 5 一圈倍率庫 | [prep_orbit_r.py](../phases/phase5/code/prep_orbit_r.py) |
 | Phase 5 倍率估計庫 | [prep_r_history.py](../phases/phase5/code/prep_r_history.py) |
+| Phase 6 有效比例庫 | [prep_beff.py](../phases/phase6/code/prep_beff.py) |
+| Phase 6 磁暴下降庫 | [prep_storm_decay.py](../phases/phase6/code/prep_storm_decay.py) |
 
 ## 文件入口
 
