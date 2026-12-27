@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from phases.phase3.code.calc_sme_filter_and_orbit_average import sme_response  # noqa: E402
 from phases.phase4.code.prep_storm_fit import START_US, STOP_US, minute_sme  # noqa: E402
-from phases.phase5.code.calc_r_history import DAY, FEATURES, ORBIT_STEP, History, kalman_levels  # noqa: E402
+from phases.phase5.code.calc_r_history import DAY, FEATURES, H_QUIET_NT, ORBIT_STEP, History, kalman_levels  # noqa: E402
 from phases.phase5.code.calc_r_near import long_quiet_log_r  # noqa: E402
 from phases.phase5.code.calc_storm_score import (CUTOFF_US, MinuteStats, quiet_groups,  # noqa: E402
                                                  scored_minutes, storm_minimum_us)
@@ -37,6 +37,7 @@ PSEUDO_STEP_MIN = 6 * 60
 SCORE_MARGIN_MIN = 95
 HISTORY_DAYS = 31  # the 27-day mean plus margin
 EXCLUDE_DAYS = 2  # extra gap between pseudo windows and storm windows
+CV_GAP_DAYS = 27  # longest feature window; added to the answer span around each held-out month
 MONTH_US = 30.4375 * 86_400_000_000
 Q_GRID = (0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05)
 R_GRID = (0.001, 0.003, 0.01, 0.03)
@@ -63,7 +64,11 @@ def paired_25(mse, base_mse) -> str:
 
 
 def rms(values) -> float:
-    return math.sqrt(float(np.nanmean(np.square(values))))
+    """Root mean square; raises on NaN so missing values never drop out silently."""
+    values = np.asarray(values, dtype=float)
+    if not np.isfinite(values).all():
+        raise ValueError("NaN in an error that should be complete.")
+    return math.sqrt(float(np.mean(np.square(values))))
 
 
 def read_history(inputs) -> tuple[History, dict]:
@@ -103,12 +108,14 @@ def boosting_fit(x, y):
     return HistGradientBoostingRegressor(**GB).fit(x, y).predict
 
 
-def month_cv(fit, x, y, months) -> float:
-    """Output: RMSE when each month is predicted by a model trained on the other months."""
+def month_cv(fit, x, y, months, cuts, gap) -> float:
+    """Output: RMSE when each month is predicted by a model trained on the other months.
+    Training samples within `gap` minutes of the held-out month are dropped, so no answer minute is shared."""
     error = np.empty(len(y))
     for m in np.unique(months):
         test = months == m
-        error[test] = fit(x[~test], y[~test])(x[test]) - y[test]
+        train = (cuts < cuts[test].min() - gap) | (cuts > cuts[test].max() + gap)
+        error[test] = fit(x[train], y[train])(x[test]) - y[test]
     return rms(error)
 
 
@@ -129,10 +136,11 @@ def build() -> dict[str, str]:
         scored = [scored_minutes(db, s.storm_id, START_US + int(c) * MINUTE_US) for s, c in zip(storms, storm_cut)]
     stats = [MinuteStats.from_minutes(x["z"], x["h"]) for x in scored]
     log_r_after = np.array([s.log_r_fit(gain) for s in stats])
-    if max(abs(history.target(c + SCORE_MARGIN_MIN, e) - a) for c, e, a in zip(storm_cut, storm_end, log_r_after)) > 1e-6:
+    check = np.array([history.target(c + SCORE_MARGIN_MIN, e) for c, e in zip(storm_cut, storm_end)]) - log_r_after
+    if not np.all(np.abs(check) <= 1e-6):
         raise ValueError("Step 1 orbit ln R does not reproduce the storm R_after.")
     log_r_near = np.array([long_quiet_log_r(*(m[k][c - DAY:c] for k in ("u", "pairs", "rho_l2", "quiet", "h")),
-                                            gain, 100.0)[0] for c in storm_cut])
+                                            gain, H_QUIET_NT)[0] for c in storm_cut])
     log_r_quiet = np.log([s.r_quiet for s in storms])
     log_r_near = np.where(np.isfinite(log_r_near), log_r_near, log_r_quiet)
 
@@ -144,6 +152,7 @@ def build() -> dict[str, str]:
     keep = np.isfinite(target) & np.isfinite([history.near2(c)[0] for c in cuts])
     cuts, target = cuts[keep], target[keep]
     months = ((START_US + cuts * MINUTE_US) // MONTH_US).astype(int)
+    gap = span + CV_GAP_DAYS * DAY
 
     # Kalman filter: q and r chosen on the pseudo samples only
     obs = np.flatnonzero(np.isfinite(history.quiet_r))
@@ -155,10 +164,10 @@ def build() -> dict[str, str]:
     x = np.array([history.features(c, lv) for c, lv in zip(cuts, level)])
     xs = np.array([history.features(c, lv) for c, lv in zip(storm_cut, level_storm)])
     y = target - x[:, 0]
-    ridge_cv = {a: month_cv(lambda tx, ty, a=a: ridge_fit(tx, ty, a), x, y, months) for a in RIDGE_ALPHAS}
+    ridge_cv = {a: month_cv(lambda tx, ty, a=a: ridge_fit(tx, ty, a), x, y, months, cuts, gap) for a in RIDGE_ALPHAS}
     alpha = min(ridge_cv, key=ridge_cv.get)
     pseudo = {"R_near2": rms(y), "Kalman": rms(level - target), f"Ridge alpha={alpha:g}": ridge_cv[alpha],
-              "gradient boosting": month_cv(boosting_fit, x, y, months)}
+              "gradient boosting": month_cv(boosting_fit, x, y, months, cuts, gap)}
 
     est = {"R_quiet": log_r_quiet, "R_near (plan, 1 d)": log_r_near, "R_near2": xs[:, 0], "Kalman": level_storm,
            "Ridge": xs[:, 0] + ridge_fit(x, y, alpha)(xs), "gradient boosting": xs[:, 0] + boosting_fit(x, y)(xs)}
@@ -177,6 +186,8 @@ def build() -> dict[str, str]:
         "features": ",".join(FEATURES),
         "kalman": f"local level; q {q_best:g} per day, r {r_best:g}; one quiet orbit every {ORBIT_STEP} min"
                   f" ({len(obs)} observations); chosen on pseudo samples",
+        "cv": f"leave one month out; training samples within {span} min + {CV_GAP_DAYS} d of the held-out month"
+              " are dropped; Kalman q and r are chosen on all pseudo samples",
         "pseudo_rmse_log_r": "; ".join(f"{k}: {v:.4f}" for k, v in pseudo.items()),
         "ridge_alpha_cv": "; ".join(f"{a:g}: {v:.4f}" for a, v in ridge_cv.items()),
         "gain_per_nt": repr(gain),

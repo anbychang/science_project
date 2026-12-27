@@ -45,8 +45,13 @@ def test_features_ignore_everything_from_the_cutoff_on():
     args = [np.full(n, 2, dtype=np.int16), rng.uniform(1, 3, n), np.ones(n), rng.uniform(-50, 150, n),
             rng.normal(size=n), rng.uniform(size=n) < 0.6, rng.uniform(100, 200, n), rng.uniform(0, 900, n)]
     changed = [a.copy() for a in args]
-    for a in changed[1:]:
-        a[cut:] = a[cut:][::-1] * 1.7 if a.dtype != bool else ~a[cut:]
-    before = History(*args, 0.001).features(cut, 0.1)
-    after = History(*changed, 0.001).features(cut, 0.1)
-    assert np.array_equal(before, after, equal_nan=True)
+    for a in changed:
+        a[cut:] = ~a[cut:] if a.dtype == bool else (3 - a[cut:] if a.dtype == np.int16 else a[cut:][::-1] * 1.7)
+
+    def features(arrays):
+        history = History(*arrays, 0.001)
+        obs = np.flatnonzero(np.isfinite(history.quiet_r))
+        level = kalman_levels(obs, history.log_r[obs], 0.002, 0.003, np.array([cut]))[0]
+        return history.features(cut, level)
+
+    assert np.array_equal(features(args), features(changed), equal_nan=True)

@@ -13,7 +13,7 @@ Phase 1 分鐘表 + Phase 3 平靜 MSIS + Phase 4 的 G、tau、一圈平均
   -> 步驟 1：三年每一分鐘都算一圈 ln R，標出安靜圈
   -> 步驟 2：在遠離磁暴的時間放 2,640 個假截止點
        特徵 = 截止點以前的 12 個數字；答案 = 截止點之後約 5 天的平均 ln R
-  -> 按月留一驗證，選出 Ridge
+  -> 按月留一驗證（驗證月份前後留間隔），選出 Ridge
   -> 代入 25 場磁暴真正的截止點，只考一次
 ```
 
@@ -27,7 +27,7 @@ Phase 1 分鐘表 + Phase 3 平靜 MSIS + Phase 4 的 G、tau、一圈平均
 | | `minute_orbit_r` | 每分鐘的一圈 `ln R` 與是否為安靜圈 | 1,480,454 |
 | `data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite` | `pseudo_sample` | 練習題：月份、答案與 12 個特徵 | 2,640 |
 | | `storm_history_test` | 25 場各方法的 `ln R` 與評分 RMSE | 25 |
-| 兩者 | `analysis_metadata` | 規則、分數與來源指紋 | 10、17 |
+| 兩者 | `analysis_metadata` | 規則、分數與來源指紋 | 10、18 |
 
 下游要用的是 `storm_history_test.log_r_ridge`，也就是每場的 `ln R_est`。
 

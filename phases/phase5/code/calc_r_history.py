@@ -17,7 +17,7 @@ FEATURES = ("log_r_near2", "near2_age_days", "quiet_mean_1d", "quiet_mean_3d", "
 
 def mean_of(values: np.ndarray, start: int, stop: int, minimum: float = 1) -> float:
     """Mean of the finite values in [start, stop); NaN if fewer than `minimum`."""
-    part = values[max(start, 0):stop]
+    part = values[max(start, 0):max(stop, 0)]
     part = part[np.isfinite(part)]
     return float(part.mean()) if len(part) >= minimum else math.nan
 

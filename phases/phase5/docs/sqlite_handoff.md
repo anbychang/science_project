@@ -139,13 +139,14 @@ rmse[k]       = sqrt(該場評分分鐘 residual^2 的平均)
 | `phase4_check` | 在 Phase 4 磁暴分鐘上與 `storm_orbit_minute` 的最大差 |
 | `phase1_sha256`、`phase4_sha256` | 輸入檔的指紋 |
 
-步驟 2（17 列）：
+步驟 2（18 列）：
 
 | `name` | 定義 |
 | --- | --- |
 | `method_version`、`status` | `phase5_r_history`；回頭估計，不是預報 |
 | `pseudo_samples`、`target`、`features` | 練習題、答案與特徵的規則 |
 | `kalman` | 選出的 `q`、`r` 與觀測數 |
+| `cv` | 按月留一的規則：驗證月份前後的間隔 |
 | `pseudo_rmse_log_r`、`ridge_alpha_cv` | 練習題上按月留一的 `ln R` 誤差 |
 | `storm_scores` | 25 場的整體誤差與配對比較 |
 | `msis_rmse_after_cutoff`、`best_constant_r_rmse_after_cutoff` | MSIS 與 `R_after` 的整體誤差 |
