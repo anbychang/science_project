@@ -16,8 +16,9 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 
-from phases.phase5.code.calc_phase5_trial4_gpr import FEATURE_NAMES
-from phases.phase5.code.calc_phase5_trial4_groupcv import split_storm_folds
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "phases/phase5-trial/trial28/code"))
+from calc_phase5_trial4_gpr import FEATURE_NAMES
+from calc_phase5_trial4_groupcv import split_storm_folds
 from prep_phase5_trial4_groupcv import feature_matrix, load_anchor_rows
 
 

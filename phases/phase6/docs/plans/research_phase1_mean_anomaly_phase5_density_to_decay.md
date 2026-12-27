@@ -4,7 +4,7 @@
 
 狀態：[done: read-only research]。
 
-`mean_anomaly_rad` 可以用來定義軌道相位、共同的一圈邊界與配對權重，但不能單獨把密度轉成 semi-major-axis decay。本文件核對的 `phase5_orbit_prediction.rho_pooled_gpr_kg_m3` 是**歷史 Trial9** 的條件性輸出，需要上一圈 L2；它是放在 UTC 分鐘中心鍵上的 centered one-orbit density mean，不是逐分鐘點密度，也不是已積分的 drag 或 decay。[Phase 5 無同場 L2 終版](../../../phase5/reports/phase_5_report.md)沒有選用這條 GPR 曲線。
+`mean_anomaly_rad` 可以用來定義軌道相位、共同的一圈邊界與配對權重，但不能單獨把密度轉成 semi-major-axis decay。本文件核對的 `phase5_orbit_prediction.rho_pooled_gpr_kg_m3` 是**歷史 Trial9** 的條件性輸出，需要上一圈 L2；它是放在 UTC 分鐘中心鍵上的 centered one-orbit density mean，不是逐分鐘點密度，也不是已積分的 drag 或 decay。[Phase 5 無同場 L2 終版](../../../phase5-trial/trial28/reports/phase_5_report.md)沒有選用這條 GPR 曲線。
 
 候選轉換至少還需要：
 
@@ -25,7 +25,7 @@ Phase 1 current working copy used by frozen Phase 2 phase construction
   phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_phase_candidate_working_v1.sqlite
 
 Phase 5 historical Trial9 output
-  phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite
+  phases/phase5-trial/trial28/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite
 ```
 
 兩份 Phase 1 三年 SQLite 的 `swarm_a_mean_orbit_elements_v1` 均有 9,469,438 筆，key 與值相同。下列統計以 checkpoint 查核；Phase 2 程式實際讀 current working copy。
@@ -89,7 +89,7 @@ Frozen Phase 2 不是另造固定軌道週期。它直接讀 Phase 1 current wor
 
 ### 歷史 Trial9 table 與欄位
 
-本文件核對的歷史衍生 SQLite 是 `phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`。修正密度在 `phase5_orbit_prediction.rho_pooled_gpr_kg_m3`；完整欄位為：
+本文件核對的歷史衍生 SQLite 是 `phases/phase5-trial/trial28/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`。修正密度在 `phase5_orbit_prediction.rho_pooled_gpr_kg_m3`；完整欄位為：
 
 ```text
 phase5_orbit_prediction (derived)
@@ -113,7 +113,7 @@ phase5_orbit_prediction (derived)
 ]
 ```
 
-Primary key 是 `{storm_id, time_us}`。`previous_time_us < time_us`，兩個時間鍵都 foreign-key 到 `phase5_orbit_anchor`。[`prep_phase5_gpr_sqlite.py:39`](../../../phase5/code/prep_phase5_gpr_sqlite.py#L39) 是實際 schema。
+Primary key 是 `{storm_id, time_us}`。`previous_time_us < time_us`，兩個時間鍵都 foreign-key 到 `phase5_orbit_anchor`。[`prep_phase5_gpr_sqlite.py:39`](../../../phase5-trial/trial28/code/prep_phase5_gpr_sqlite.py#L39) 是實際 schema。
 
 GPR 寫入值為
 
@@ -122,7 +122,7 @@ GPR 寫入值為
 = \rho_{D,n}\exp(\widehat e_n),
 \]
 
-其中 `rho_trial4_phase_kg_m3` 是 \(\rho_{D,n}\)，`pooled_gpr_log_residual` 是 \(\widehat e_n\)。實際 writer 見 [`prep_phase5_direct_gpr.py:101`](../../../phase5/code/prep_phase5_direct_gpr.py#L101)。
+其中 `rho_trial4_phase_kg_m3` 是 \(\rho_{D,n}\)，`pooled_gpr_log_residual` 是 \(\widehat e_n\)。實際 writer 見 [`prep_phase5_direct_gpr.py:101`](../../../phase5-trial/trial28/code/prep_phase5_direct_gpr.py#L101)。
 
 一筆可查回的 row：
 
@@ -150,7 +150,7 @@ phase5_orbit_prediction JOIN phase5_orbit_anchor (derived；欄位節錄)
 
 ### 時間與軌道粒度
 
-Phase 5 先從 Phase 4 分鐘表挑 `phase_is_valid_80pct=1` 的列，再對每個 integer grid \(k\) 保留最接近 \(u_{rel}=2\pi k\) 的分鐘；容許距離是 `0.02*pi`。[`load_phase5_trial4_orbits.py:19`](../../../phase5/code/load_phase5_trial4_orbits.py#L19) 是選點程式。相鄰 pair 只接受 `current_grid = previous_grid + 1`，不跨缺圈；見 [`prep_trial9_pooled_orbit_gpr.py:37`](../../../phase5-trial/trial9/code/prep_trial9_pooled_orbit_gpr.py#L37)。
+Phase 5 先從 Phase 4 分鐘表挑 `phase_is_valid_80pct=1` 的列，再對每個 integer grid \(k\) 保留最接近 \(u_{rel}=2\pi k\) 的分鐘；容許距離是 `0.02*pi`。[`load_phase5_trial4_orbits.py:19`](../../../phase5-trial/trial28/code/load_phase5_trial4_orbits.py#L19) 是選點程式。相鄰 pair 只接受 `current_grid = previous_grid + 1`，不跨缺圈；見 [`prep_trial9_pooled_orbit_gpr.py:37`](../../../phase5-trial/trial9/code/prep_trial9_pooled_orbit_gpr.py#L37)。
 
 每個 density 值本身不是該分鐘的 point sample。Phase 4 contract 明定 density 是以該分鐘為中心的 `u +/- pi` 相位平均。[`trial4_joint_fit_tau15.md:11`](../../../phase4-a/docs/lineage/trial4_joint_fit_tau15.md#L11) 記錄該契約；實作以 native paired sample count 加權，要求完整 phase window、paired coverage >= 80%，見 [`calc_sme_filter_and_orbit_average.py:57`](../../../phase3/code/calc_sme_filter_and_orbit_average.py#L57) 與 [`prep_quiet_msis.py:92`](../../../phase3/code/prep_quiet_msis.py#L92)。
 
@@ -174,7 +174,7 @@ SQLite 實查：
 | prediction UTC envelope | 2023-08-03 08:10:00 -- 2026-04-22 06:26:00 |
 | `rho_pooled_gpr_kg_m3` 範圍 | 5.549e-13 -- 5.929e-12 kg/m^3 |
 
-UTC envelope 只包住 25 個離散 storm windows，不是連續 coverage。2,265 列是五折 held-out prediction；全部 25 場訓練的 `all_25.joblib` 只供後續推論，`predict_next_orbit()` 回傳 in-memory `rho_gpr_kg_m3`，沒有另一張已保存的 final-model prediction table。[`prep_phase5_direct_gpr.py:27`](../../../phase5/code/prep_phase5_direct_gpr.py#L27) 定義 final model，[`prep_phase5_direct_gpr.py:37`](../../../phase5/code/prep_phase5_direct_gpr.py#L37) 定義推論輸出。
+UTC envelope 只包住 25 個離散 storm windows，不是連續 coverage。2,265 列是五折 held-out prediction；全部 25 場訓練的 `all_25.joblib` 只供後續推論，`predict_next_orbit()` 回傳 in-memory `rho_gpr_kg_m3`，沒有另一張已保存的 final-model prediction table。[`prep_phase5_direct_gpr.py:27`](../../../phase5-trial/trial28/code/prep_phase5_direct_gpr.py#L27) 定義 final model，[`prep_phase5_direct_gpr.py:37`](../../../phase5-trial/trial28/code/prep_phase5_direct_gpr.py#L37) 定義推論輸出。
 
 ### Repo 目前沒有 Phase 5 density-to-decay consumer
 

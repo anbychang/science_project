@@ -1,6 +1,6 @@
 # Phase 5 Trial 2：高度 ARD 下限檢查
 
-日期：2026-10-31。狀態：[done: exploratory]。**提高高度 ARD 下限使五折全部變差；降低 10 倍只略微改善，降低 100 倍與 10 倍幾乎相同。** 本檢查不改變 Trial2 不採用的決定；Phase 5 無同場 L2 終版見[最終報告](../../../phase5/reports/phase_5_report.md)。
+日期：2026-10-31。狀態：[done: exploratory]。**提高高度 ARD 下限使五折全部變差；降低 10 倍只略微改善，降低 100 倍與 10 倍幾乎相同。** 本檢查不改變 Trial2 不採用的決定；Phase 5 無同場 L2 終版見[最終報告](../../trial28/reports/phase_5_report.md)。
 
 ## 做法
 

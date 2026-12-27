@@ -87,7 +87,7 @@ trial4_joint_fit_events (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位�
   {
     model: D_free_r_tau,
     storm_id: S20240511T0214,
-    r_rq: 6.465e-1,
+    r_rq: 6.455e-1,
     r_fit: 6.212e-1,
     tau_hours: 3.000e+0 (h),
     tau_within_1pct_low_hours: 2.750e+0 (h),
@@ -188,7 +188,7 @@ trial4_25storm_overview (derived；`swarm_a_phase4_a_storm_tau.sqlite`；欄位�
   {
     storm_id: S20240511T0214,
     t0_time_us: 1715393640000000 (us),
-    r_fit_over_r_rq: 9.609e-1,
+    r_fit_over_r_rq: 9.624e-1,
     tau_hours: 3.000e+0 (h),
     trial4_joint_rmse_log_density: 1.934e-1,
   },

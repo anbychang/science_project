@@ -1,6 +1,6 @@
 # Phase 5 Trial
 
-Phase 5 的 19 個試驗集中在這裡。每個試驗保留自己的程式、資料、報告與測試。Phase 5 的判定見 [Phase 5](../phase5/README.md)。
+Phase 5 的試驗集中在這裡。每個試驗保留自己的程式、資料、報告與測試。主線見 [Phase 5](../phase5/README.md)：它原是 Trial 27，2026-12-27 改為主線，所以這裡沒有 Trial 27 的資料夾。舊的 Phase 5 改為 Trial 28，Phase 5 V2 改為 Trial 29；Trial 14–22 的結論見 [Trial 28 的估計 R 總報告](trial28/reports/phase_5_r_estimate_report.md)。
 
 各試驗的狀態、方法與分數只在 [Trial 索引](../../docs/trial_index.md#phase5-殘差模型試驗)保存，本頁不重複。
 
@@ -25,5 +25,16 @@ Phase 5 的 19 個試驗集中在這裡。每個試驗保留自己的程式、�
 | [Trial 17](trial17/) | [報告](trial17/reports/trial17_gain_leverage_report.md) |
 | [Trial 18](trial18/) | [報告](trial18/reports/trial18_msis_blend_report.md) |
 | [Trial 19](trial19/) | [報告](trial19/reports/trial19_ridge_report.md) |
+| [Trial 20](trial20/) | [報告](trial20/reports/trial20_long_quiet_report.md) |
+| [Trial 21](trial21/) | [報告](trial21/reports/trial21_near_quiet_report.md) |
+| [Trial 22](trial22/) | [報告](trial22/reports/trial22_ridge_near_report.md) |
+| [Trial 23](trial23/) | [報告](trial23/reports/trial23_near2_report.md) |
+| [Trial 24](trial24/) | [報告](trial24/reports/trial24_ridge_choice_report.md) |
+| [Trial 25](trial25/) | [報告](trial25/reports/trial25_weight_report.md) |
+| [Trial 26](trial26/) | [報告](trial26/reports/trial26_adjust_report.md) |
+| Trial 27 | 已改為 [Phase 5 主線](../phase5/reports/phase_5_report.md) |
+| [Trial 28](trial28/) | [原 Phase 5 最終報告](trial28/reports/phase_5_report.md) |
+| [Trial 29](trial29/) | [原 Phase 5 V2 報告](trial29/reports/storm_r_ridge_report.md) |
+| [Trial 27](../phase5/) | [報告](../phase5/reports/phase_5_report.md) |
 
 目錄沿用既有編號。從專案根目錄執行；部分試驗需要當時的 SQLite 才能重跑。

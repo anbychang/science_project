@@ -1,5 +1,6 @@
 """Check the Phase 3 tables without building a production database."""
 
+import math
 import sqlite3
 from contextlib import closing
 
@@ -34,7 +35,7 @@ def test_window_edges_and_overlaps_keep_each_storm_minute():
         ]
 
 
-def test_quiet_r_is_the_median_ratio_inside_the_period():
+def test_quiet_r_is_the_mean_log_ratio_inside_the_period():
     minutes = [START_US + offset * MINUTE_US for offset in range(100)]
     l2 = [2e-12] * 50 + [4e-12] * 40 + [None] * 10
     with closing(sqlite3.connect(":memory:")) as db:
@@ -45,7 +46,7 @@ def test_quiet_r_is_the_median_ratio_inside_the_period():
 
         rows = dict(((storm, (count, r)) for storm, count, r in db.execute(
             "SELECT storm_id,quiet_minute_count,quiet_density_multiplier FROM quiet_r")))
-    assert rows["A"] == (90, 2.0)
+    assert rows["A"][0] == 90 and math.isclose(rows["A"][1], 2.0 ** (130 / 90))
     assert rows["B"] == (90, None)
 
 

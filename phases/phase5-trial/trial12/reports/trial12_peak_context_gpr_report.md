@@ -10,7 +10,7 @@ $$
 \end{cases}
 $$
 
-五折只有第 5 折略好，逐場有 **9/25 場**改善。本 Trial 沒有修正 D-model；[採用判定與同圈比較](../../../phase5/reports/phase_5_report.md)見 Phase 5 最終報告。
+五折只有第 5 折略好，逐場有 **9/25 場**改善。本 Trial 沒有修正 D-model；[採用判定與同圈比較](../../trial28/reports/phase_5_report.md)見 Phase 5 最終報告。
 
 ## 這次改了什麼
 

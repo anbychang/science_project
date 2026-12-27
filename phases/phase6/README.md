@@ -15,7 +15,7 @@ P6.2
   -> error against POD observed change
 
 P6.3
-25 場 Phase 5 V2 Ridge density + fixed B_eff
+25 場 Trial 29（原 Phase 5 V2）Ridge density + fixed B_eff
   -> 每場磁暴的 predicted semi-major-axis change
   -> error against POD observed change
 

@@ -846,7 +846,7 @@ SQLite integrity 為 `ok`、foreign-key violation 為 `0`。manifest 的
 
 **決定**：原 Phase 3 Trial4 D-model 改稱 Phase 4；原 Phase 4 Trial1--Trial9、共用程式與直接重算入口整套改稱 Phase 5。Phase 5 直接讀 Phase 4 的兩份凍結 SQLite，不依序執行九個歷史 Trial。
 
-**結果**：報告、程式目錄、主要程式檔名與文件入口已改為 Phase 5。直接重算程式、資料與測試併入 `phases/phase5/`；原 `phase5_shared/` 的共用程式、計畫和測試也已放入同一目錄。Phase 5 現有 `code/`、`data/`、`docs/`、`figures/`、`reports/`、`tests/` 六個資料夾，沒有第二套方法。既有 SQLite 表名、分析資料檔名及模型 `algorithm_version` 保留原識別碼，沒有重算或改寫其數值。
+**結果**：報告、程式目錄、主要程式檔名與文件入口已改為 Phase 5。直接重算程式、資料與測試併入 `phases/phase5-trial/trial28/`；原 `phase5_shared/` 的共用程式、計畫和測試也已放入同一目錄。Phase 5 現有 `code/`、`data/`、`docs/`、`figures/`、`reports/`、`tests/` 六個資料夾，沒有第二套方法。既有 SQLite 表名、分析資料檔名及模型 `algorithm_version` 保留原識別碼，沒有重算或改寫其數值。
 
 **證據**：搬遷前後 20 個 SQLite／GPR 模型檔的 SHA-256 均一致；併入 Phase 5 後六個模型及七張整合圖的 SHA-256 也一致。Phase 5 相關測試 36 項通過，43 個程式模組可匯入，已存的 25 場模型可載入並產生有限數值。
 
@@ -856,7 +856,7 @@ SQLite integrity 為 `ok`、foreign-key violation 為 `0`。manifest 的
 
 **決定**：現行 Phase 5 逐圈預測、逐場分數、五折分組及合計指標以一份衍生 SQLite 為正式資料來源。Trial1--Trial9 的舊 CSV 保留為歷史紀錄；GPR 計算仍在 Python，訓練模型仍保存為 joblib。
 
-**結果**：`phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite` 收錄 2,295 筆錨點、2,265 筆留場預測、25 筆逐場分數與五折分組。六個模型放在 `phases/phase5/data/models/`；直接入口不再產生現行 CSV。
+**結果**：`phases/phase5-trial/trial28/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite` 收錄 2,295 筆錨點、2,265 筆留場預測、25 筆逐場分數與五折分組。六個模型放在 `phases/phase5-trial/trial28/data/models/`；直接入口不再產生現行 CSV。
 
 **證據**：新 SQLite 的 2,265 筆 GPR 預測與搬遷前 CSV 逐筆相同；六個 joblib 檔案搬遷前後 SHA-256 相同。SQLite `integrity_check` 與 `foreign_key_check` 通過，衍生表已記錄演算法版本。
 
@@ -878,6 +878,6 @@ SQLite integrity 為 `ok`、foreign-key violation 為 `0`。manifest 的
 
 **結果**：Trial1--Trial13 的方法、分數與圖統整到 `phase_5_trial1_13_report.md`；`phase_5_report.md` 改記無同場 L2 的最後判定。相同 25 場、2,235 圈的對數密度 RMSE：M1 0.20663，Trial10--Trial12 依序為 0.21960、0.21922、0.21395，三版都未改善。Trial13 核對三版使用相同圈和折號；原 Trial9 SQLite、模型與個別報告保留供歷史核對。
 
-**證據**：[Phase 5 最終報告](phases/phase5/reports/phase_5_report.md)、[Trial1--Trial13 整合報告](phases/phase5/reports/phase_5_trial1_13_report.md)、[Trial13 同圈核對](phases/phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)。
+**證據**：[Phase 5 最終報告](phases/phase5-trial/trial28/reports/phase_5_report.md)、[Trial1--Trial13 整合報告](phases/phase5-trial/trial28/reports/phase_5_trial1_13_report.md)、[Trial13 同圈核對](phases/phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)。
 
 **未解決**：Phase 3 M1 與 Phase 4 D-model 的事件參數曾使用同場 L2；本次只評估 GPR 殘差層，沒有完成可部署的端到端無 L2 密度基線。

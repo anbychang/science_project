@@ -9,4 +9,4 @@
 
 在專案根目錄執行 `python phases/phase5-trial/trial10/code/prep_phase5_m1_shape_gpr.py` 產生 SQLite；程式不覆寫現有結果。執行 `python phases/phase5-trial/trial10/code/prep_phase5_m1_shape_figures.py` 從 SQLite 重畫兩張圖，不重新訓練。
 
-這是以凍結的 Phase 3 M1 作歷史對照；[Phase 5 最終報告](../../phase5/reports/phase_5_report.md)將本結果與 Trial11--Trial13 一起判讀，不把它升格為無同場 L2 的修正模型。
+這是以凍結的 Phase 3 M1 作歷史對照；[Phase 5 最終報告](../trial28/reports/phase_5_report.md)將本結果與 Trial11--Trial13 一起判讀，不把它升格為無同場 L2 的修正模型。

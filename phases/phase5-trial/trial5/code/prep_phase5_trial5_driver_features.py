@@ -13,7 +13,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 
-from phases.phase5.code.calc_phase5_trial5_drivers import backward_rate
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "phases/phase5-trial/trial28/code"))
+from calc_phase5_trial5_drivers import backward_rate
 
 
 ROOT = Path("phases/phase5-trial/trial5")

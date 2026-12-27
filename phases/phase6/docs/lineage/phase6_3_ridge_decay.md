@@ -4,7 +4,7 @@
 
 | 角色 | SQLite 路徑 |
 | --- | --- |
-| Ridge density | `phases/phase5-v2/data/sqlite/storm_r_ridge_density_v1.sqlite` |
+| Ridge density | `phases/phase5-trial/trial29/data/sqlite/storm_r_ridge_density_v1.sqlite` |
 | P6.1 minute pairs | `phases/phase6/data/sqlite/swarm_a_phase6_1_l2_minute_pairs_v1.sqlite` |
 | P6.1 `B_eff` | `phases/phase6/data/sqlite/swarm_a_phase6_1_beff_v1.sqlite` |
 | P6.3 output | `phases/phase6/data/sqlite/swarm_a_phase6_3_ridge_decay_v1.sqlite` |

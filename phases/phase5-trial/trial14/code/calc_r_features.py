@@ -75,7 +75,3 @@ def storm_features(storm, names: tuple[str, ...]) -> np.ndarray:
     return np.array([values[name] for name in names], dtype=float)
 
 
-def quiet_groups(quiet_periods: list[tuple[int, int]]) -> np.ndarray:
-    """Input: quiet period [start, end) per storm. Output: group index; same period, same group."""
-    order = {period: index for index, period in enumerate(sorted(set(quiet_periods)))}
-    return np.array([order[period] for period in quiet_periods], dtype=int)

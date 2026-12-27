@@ -37,9 +37,9 @@ Phase 1 分鐘表 + Phase 2 磁暴起訖
 
 τ 與 SME 響應的白話說明見[執行規格](docs/plans/phase_3_execution_plan.md#先懂這幾個詞)。
 
-**平靜期 R**：平靜期內每分鐘「Phase 1 觀測密度 ÷ 平靜密度」的中位數。
+**平靜期 R**：平靜期內每分鐘 `ln(Phase 1 觀測密度 ÷ 平靜密度)` 的平均，再取指數，即 `R_quiet = exp(mean(ln(rho_l2 / rho_quiet)))`。這和 Phase 4 最小平方法的 `R_fit` 是同一種統計量（2026-12-26 由中位數改為此式）。Phase 3 在 Phase 4 之前，沒有 `G`，所以不扣 `G * H`；平靜期的 `|H|` 不超過 25 nT，這一項最多約 0.017。
 
-現有 25 場的值為 0.646 至 1.315。
+現有 25 場的值為 0.623 至 1.267。
 
 觀測密度不在本檔；需要時從 Phase 1 讀。資料來源及範例見[資料血緣](docs/lineage/quiet_baseline.md)。
 

@@ -9,20 +9,21 @@ import numpy as np
 TRIAL2_CODE = Path(__file__).resolve().parents[2] / "trial2/code"
 sys.path.insert(0, str(TRIAL2_CODE))
 
-from phases.phase5.code.calc_phase5_feature_ablation import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "phases/phase5-trial/trial28/code"))
+from calc_phase5_feature_ablation import (
     BASELINE_SET_NAME,
     FULL_FEATURE_SET_NAME,
     contribution_deltas,
     feature_set_definitions,
     selected_feature_matrix,
 )
-from phases.phase5.code.calc_phase5_trial4_gpr import (
+from calc_phase5_trial4_gpr import (
     FEATURE_NAMES,
     GprSettings,
     fit_gpr,
     score,
 )
-from phases.phase5.code.calc_phase5_trial4_groupcv import split_storm_folds
+from calc_phase5_trial4_groupcv import split_storm_folds
 from prep_phase5_trial4_groupcv import load_anchor_rows
 
 

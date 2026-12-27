@@ -124,7 +124,7 @@ def insert_quiet_density(db, quiet_by_minute):
 
 
 def insert_quiet_r(db, periods, quiet_by_minute):
-    """Write each storm's quiet period and the median observed/quiet density ratio inside it."""
+    """Write each storm's quiet period and exp(mean ln(observed/quiet)) inside it."""
     check_minute_use(("minute_time_us", "rho_l2_kg_m3"), START_US, STOP_US)
     db.execute(f"""CREATE TABLE quiet_r (
         storm_id TEXT PRIMARY KEY NOT NULL,

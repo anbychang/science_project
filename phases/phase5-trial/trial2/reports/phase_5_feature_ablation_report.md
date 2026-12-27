@@ -1,6 +1,6 @@
 # Phase5：單一特徵 GPR 消融
 
-狀態：[done]。這是對 Trial1 五特徵 GPR 的探索性單欄分析，不是新 Trial。完整五欄 GPR 的 held-out RMSE 是 0.110281，仍略差於固定 Trial4 D-model 的 0.110050；此組特徵沒有採用依據。Phase 5 後續不同資料條件的結果見[總入口](../../../phase5/README.md)。
+狀態：[done]。這是對 Trial1 五特徵 GPR 的探索性單欄分析，不是新 Trial。完整五欄 GPR 的 held-out RMSE 是 0.110281，仍略差於固定 Trial4 D-model 的 0.110050；此組特徵沒有採用依據。Phase 5 後續不同資料條件的結果見[總入口](../../trial28/README.md)。
 
 ## 方法與判讀
 
@@ -44,4 +44,4 @@ $$
 - [逐 fold 指標](../data/analysis/phase4_feature_ablation_fold_metrics.csv)
 - [每特徵貢獻](../data/analysis/phase4_feature_ablation_contributions.csv)
 - [重算入口](../code/prep_phase5_feature_ablation.py)
-- [計算定義](../../../phase5/code/calc_phase5_feature_ablation.py)
+- [計算定義](../../trial28/code/calc_phase5_feature_ablation.py)

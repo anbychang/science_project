@@ -6,35 +6,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from phases.phase5.code.calc_storm_score import MinuteStats
+
 RIDGE_ALPHAS = (0.1, 1.0, 10.0)
 MODEL_RANK = {"M0": 0, "M1": 1, "M2": 2, "M3": 3}
-
-
-@dataclass(frozen=True)
-class MinuteStats:
-    """One storm's Phase 4 minutes as means and variances of z = ln(L2/quiet) and H."""
-    count: int
-    mean_z: float
-    mean_h: float
-    var_z: float
-    cov_zh: float
-    var_h: float
-
-    @classmethod
-    def from_minutes(cls, z: np.ndarray, h: np.ndarray) -> "MinuteStats":
-        """Input: per-minute z and H nT. Output: population means and (co)variances."""
-        dz, dh = z - z.mean(), h - h.mean()
-        return cls(len(z), float(z.mean()), float(h.mean()), float(np.mean(dz * dz)),
-                   float(np.mean(dz * dh)), float(np.mean(dh * dh)))
-
-    def log_r_fit(self, gain: float) -> float:
-        """Input: G 1/nT. Output: the in-sample ln R that minimizes this storm's error."""
-        return self.mean_z - gain * self.mean_h
-
-    def mse(self, gain: float, log_r: float) -> float:
-        """Input: G 1/nT, ln R. Output: mean of (z - ln R - G*H)^2 over the storm minutes."""
-        spread = self.var_z - 2 * gain * self.cov_zh + gain * gain * self.var_h
-        return spread + (self.log_r_fit(gain) - log_r) ** 2
 
 
 def fit_gain(stats: list[MinuteStats]) -> float:

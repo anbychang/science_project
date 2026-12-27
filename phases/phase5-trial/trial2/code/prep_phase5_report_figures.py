@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 
 
 ROOT = Path("phases")
-FIGURES = ROOT / "phase5/figures"
+FIGURES = ROOT / "phase5-trial/trial28/figures"
 TRIAL1_METRICS = ROOT / "phase5-trial/trial1/data/analysis/phase4_trial4_altitude_event_metrics.csv"
 TRIAL2_GEOMETRY = ROOT / "phase5-trial/trial2/data/analysis/phase4_trial4_groupcv20_5_fold_geometry.csv"
 TRIAL4_FOLDS = ROOT / "phase5-trial/trial4/data/analysis/phase4_trial4_time_tau_season_fold_metrics.csv"

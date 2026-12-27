@@ -68,7 +68,7 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 - 平靜密度與觀測密度的位置差（約 0.8%），見 [Phase 3 審查](../../phase3/reports/phase3_audit.md#資料與參數)第 8 項；
 - 第 1 項時間形狀誤差中，每場平均的部分。
 
-所以 R 不能直接讀成「MSIS 的偏差」或「磁暴前的密度水準」。R 與磁暴前平靜期 R（`R_quiet`）在一圈平均上的比較：`ln R` 與 `ln R_quiet` 的相關係數 0.643；把 R 固定成 `R_quiet`、只重擬 G 時，RMSE 從 0.113 變成 0.205，高 81%。這就是 [Phase 4 A](../../phase4-a/reports/trial4_joint_fit_tau15_report.md) 的模型 A。
+所以 R 不能直接讀成「MSIS 的偏差」或「磁暴前的密度水準」。R 與磁暴前平靜期 R（`R_quiet`）在一圈平均上的比較：`ln R` 與 `ln R_quiet` 的相關係數 0.596；把 R 固定成 `R_quiet`、只重擬 G 時，RMSE 從 0.113 變成 0.217，高 92%（2026-12-26 `R_quiet` 改為 ln 平均後的值）。這就是 [Phase 4 A](../../phase4-a/reports/trial4_joint_fit_tau15_report.md) 的模型 A。
 
 ### 4. 共同 τ 的證據
 
@@ -98,7 +98,7 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](../REA
 
 | 算法 | 每場調整基準 | 地磁活動 | RMSE |
 | --- | --- | --- | ---: |
-| 平靜密度 × `R_quiet` × `exp(G·H)`（4 A 的模型 A） | 只用磁暴前平靜期 | 有 | 0.205 |
+| 平靜密度 × `R_quiet` × `exp(G·H)`（4 A 的模型 A） | 只用磁暴前平靜期 | 有 | 0.217 |
 | 平靜密度，每場擬合一個倍率 | 有 | 沒有 | 0.222 |
 | 完整 MSIS，不調整 | 沒有 | 有（實際 ap） | 0.234 |
 | 完整 MSIS，每場擬合一個倍率 | 有 | 有（實際 ap） | 0.136 |

@@ -6,7 +6,7 @@
 | --- | --- |
 | P6.2 M0 | `phases/phase6/data/sqlite/swarm_a_phase6_2_m0_error_v1.sqlite` |
 | P6.3 Ridge | `phases/phase6/data/sqlite/swarm_a_phase6_3_ridge_decay_v1.sqlite` |
-| P5 V2 L2 reference | `phases/phase5-v2/data/sqlite/storm_r_ridge_density_v1.sqlite` |
+| P5 V2 L2 reference | `phases/phase5-trial/trial29/data/sqlite/storm_r_ridge_density_v1.sqlite` |
 | Phase 1 orbit mean | `phases/phase1/data/sqlite/swarm_a_analysis_2023_2026_p1_5_iter5000.sqlite` |
 | P6.4 output | `phases/phase6/data/sqlite/swarm_a_phase6_4_decay_comparison_v1.sqlite` |
 | P6.4 orbit score | `phases/phase6/data/sqlite/swarm_a_phase6_4_orbit_scores_v1.sqlite` |

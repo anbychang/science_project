@@ -1,6 +1,6 @@
 # Phase5 Trial1--Trial5：特徵貢獻整理
 
-狀態：[done]。Trial1--Trial5 測過的特徵組合都未穩定改善固定 Trial4 D-model，因此這批組合不採用。單欄 GPR 消融使用已被多次探索的同一批 25 場，只能作探索性 held-out 診斷，不能當確認性貢獻或物理效應。Phase 5 後續不同資料條件的結果見[總入口](../../../phase5/README.md)。
+狀態：[done]。Trial1--Trial5 測過的特徵組合都未穩定改善固定 Trial4 D-model，因此這批組合不採用。單欄 GPR 消融使用已被多次探索的同一批 25 場，只能作探索性 held-out 診斷，不能當確認性貢獻或物理效應。Phase 5 後續不同資料條件的結果見[總入口](../../trial28/README.md)。
 
 ## 共同比較基準
 
@@ -48,11 +48,11 @@ Trial2 的 ARD 只是 GPR 在該折訓練資料內的局部距離尺度：尺度
 
 ## 證據
 
-- [Trial1 資料內報告](../../../phase5-trial/trial1/reports/phase_5_trial4_altitude_gpr_report.md)
-- [Trial2 五特徵 held-out 報告](../../../phase5-trial/trial2/reports/phase_5_trial4_groupcv20_5_report.md)
-- [Trial3 四特徵 nested 報告](../../../phase5-trial/trial3/reports/phase_5_trial4_nested_groupcv_report.md)
-- [Trial4 時間、tau、季節報告](../../../phase5-trial/trial4/reports/phase_5_time_tau_season_report.md)
-- [Trial5 新 geomagnetic driver 報告](../../../phase5-trial/trial5/reports/phase_5_trial5_driver_report.md)
+- [Trial1 資料內報告](../../trial1/reports/phase_5_trial4_altitude_gpr_report.md)
+- [Trial2 五特徵 held-out 報告](phase_5_trial4_groupcv20_5_report.md)
+- [Trial3 四特徵 nested 報告](../../trial3/reports/phase_5_trial4_nested_groupcv_report.md)
+- [Trial4 時間、tau、季節報告](../../trial4/reports/phase_5_time_tau_season_report.md)
+- [Trial5 新 geomagnetic driver 報告](../../trial5/reports/phase_5_trial5_driver_report.md)
 - [單一特徵 GPR 消融](phase_5_feature_ablation_report.md)
-- [Trial2 ARD 參數](../../../phase5-trial/trial2/data/analysis/phase4_trial4_groupcv20_5_hyperparams.csv)
-- [Trial5 新特徵 audit](../../../phase5-trial/trial5/data/analysis/phase4_trial5_driver_feature_audit.csv)
+- [Trial2 ARD 參數](../data/analysis/phase4_trial4_groupcv20_5_hyperparams.csv)
+- [Trial5 新特徵 audit](../../trial5/data/analysis/phase4_trial5_driver_feature_audit.csv)

@@ -32,7 +32,7 @@ class CalculationPaths:
         "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
     )
     phase5: Path = Path(
-        "phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite",
+        "phases/phase5-trial/trial28/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite",
     )
     calibration: Path = Path(
         "phases/phase6/data/sqlite/swarm_a_phase6_quiet_closure_v4.sqlite",

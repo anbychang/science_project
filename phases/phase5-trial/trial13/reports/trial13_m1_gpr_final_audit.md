@@ -31,7 +31,7 @@ Trial 13 沒有訓練新的 GPR。它讀取 Trial 10–12 已保存的留場預�
 | 5 | 447 | 0.13684 | 0.26156 | 0.24889 | 0.27217 | 0.26003 |
 | 合計 | 2,235 | **0.11000** | **0.20663** | **0.21960** | **0.21922** | **0.21395** |
 
-Trial 10 只有 2/5 折改善，Trial 11 是 0/5 折，Trial 12 是 1/5 折。個別磁暴有改善，仍不足以抵消其他場的惡化。每折 20 場訓練分數與 5 場名單列在[Phase 5 最終報告](../../../phase5/reports/phase_5_report.md)；訓練集彼此重疊，不合成另一個總分。
+Trial 10 只有 2/5 折改善，Trial 11 是 0/5 折，Trial 12 是 1/5 折。個別磁暴有改善，仍不足以抵消其他場的惡化。每折 20 場訓練分數與 5 場名單列在[Phase 5 最終報告](../../trial28/reports/phase_5_report.md)；訓練集彼此重疊，不合成另一個總分。
 
 ## 結論與限制
 
@@ -39,4 +39,4 @@ Trial 10 只有 2/5 折改善，Trial 11 是 0/5 折，Trial 12 是 1/5 折。�
 
 三組特徵是看過同一批 25 場結果後陸續設計的。這份核對只能說**目前三組已測的 M1-GPR 修正沒有可靠改善**；若要檢驗新修正，須事先固定方法，再用新的磁暴評分。Trial 9 使用上一圈 L2，資料條件不同，保留為歷史實驗。
 
-核對入口是 `code/prep_gpr_comparison.py`，讀取 Trial 10–12 的本機 SQLite，寫入本 Trial 的獨立衍生 SQLite `data/sqlite/swarm_a_phase5_m1_gpr_comparison_v1.sqlite`。同圈 D-model 分數由 [Phase 5 核對程式](../../../phase5/code/prep_phase5_d_model_score.py)產生；原始資料與前述 Trial 結果未修改。
+核對入口是 `code/prep_gpr_comparison.py`，讀取 Trial 10–12 的本機 SQLite，寫入本 Trial 的獨立衍生 SQLite `data/sqlite/swarm_a_phase5_m1_gpr_comparison_v1.sqlite`。同圈 D-model 分數由 [Phase 5 核對程式](../../trial28/code/prep_phase5_d_model_score.py)產生；原始資料與前述 Trial 結果未修改。

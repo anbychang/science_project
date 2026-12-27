@@ -1,0 +1,155 @@
+# Phase 5 SQLite 交接規格
+
+狀態：[done: partial]。本頁定義 Phase 5 兩個 SQLite 的每個欄位、Phase 5 公式的每個變數，以及一場磁暴的 `R_est` 怎麼算。要讀這兩個檔或重算 `R_est` 時，看這頁。
+
+檔案：
+
+- `phases/phase5/data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite`（步驟 1）
+- `phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite`（步驟 2）
+
+## 公式
+
+Phase 5 沿用 Phase 4 的模型，只換掉 `R` 的來源：
+
+```text
+rho_est[k,t] = rho_quiet_orbit[k,t] * R_est[k] * exp(G_fit * H_orbit[t])
+ln R_est[k]  = ln R_near2[k] + Ridge 修正量[k]
+```
+
+`k` 是磁暴場次，`t` 是一圈窗口的結束分鐘。`G_fit`、`tau_shared`、一圈平均與 `H_orbit` 的定義見 [Phase 4 交接規格](../../phase4/docs/sqlite_handoff.md#變數)。
+
+## 變數
+
+| 名稱 | 意思 | 怎麼得到 | 單位 | 存在哪裡 |
+| --- | --- | --- | --- | --- |
+| `log_r_orbit[t]` | 每分鐘的一圈 `ln R`：以 `t` 為結尾的一圈，觀測密度比平靜密度高多少，扣掉地磁活動的部分 | `ln(rho_l2_orbit / rho_quiet_orbit) - G_fit * H_orbit` | 無 | `minute_orbit_r.log_r_orbit` |
+| 安靜圈 | 這一圈每一分鐘 `|H_shared| <= 100 nT` | 判斷 | 無 | `minute_orbit_r.quiet_orbit_100nt` |
+| 截止點 | 能用的資料到這裡為止 | 磁暴：`t0 - 24 h`；練習題：假設的時刻 | UTC | `pseudo_sample.cutoff_time_us` |
+| `R_after[k]` | 答案：截止點 + 95 分鐘以後最好的常數 R | 評分分鐘上 `log_r_orbit` 的平均，等於最小平方擬合 | 無 | `storm_history_test.log_r_after`（`ln`） |
+| `R_near2[k]` | 從截止點往前找到第一段安靜 3 圈的 R | [執行規格](plans/phase_5_execution_plan.md#名稱) | 無 | `log_r_near2`（`ln`） |
+| Ridge 修正量 | 依 12 個特徵把 `R_near2` 往上或往下修多少 | 用 2,640 題練習題訓練的 Ridge | 無 | 不保存；`log_r_ridge - log_r_near2` |
+| `R_est[k]` | Phase 5 的估計 | `ln R_near2 + 修正量` | 無 | `storm_history_test.log_r_ridge`（`ln`） |
+
+`R_quiet`、`R_near`、卡爾曼濾波與梯度提升只當對手，一起存在 `storm_history_test`，不參與 `R_est`。
+
+### 一圈 `ln R` 完整算一次
+
+2024-02-10 00:00 UTC（`time_us` 1707523200000000），數字都在步驟 1 的 SQLite：
+
+```text
+該分鐘的平靜 MSIS（每分鐘，不是一圈平均） = 2.259e-12 kg/m^3
+log_r_orbit                               = 0.0680
+quiet_orbit_100nt                         = 1
+```
+
+`log_r_orbit = 0.068` 表示：這一圈扣掉地磁活動後，觀測密度比平靜密度高 `exp(0.068) - 1`，約 7%。
+
+### `R_est` 完整算一次
+
+`S20250930T0759`，數字在步驟 2 的 SQLite：
+
+```text
+ln R_near2  = 0.117
+Ridge 修正  = -0.106
+ln R_est    = 0.117 - 0.106 = 0.012
+ln R_after  = -0.077
+評分 RMSE   = 0.244（R_near2） -> 0.172（R_est）
+```
+
+修正量怎麼由 12 個特徵組成，見[報告](../reports/phase_5_report.md#ridge-怎麼修正-r_near2)。
+
+### 容易誤解的地方
+
+- `log_r_orbit` 在磁暴期間也有值。它不是「安靜時的 R」；只有 `quiet_orbit_100nt = 1` 的分鐘才是安靜圈。
+- `R_near2` 是往前找到的**第一段**安靜 3 圈，不是最安靜的 3 圈，也不限天數。
+- `R_est` 不等於 Phase 4 的 `R_fit`。`R_fit` 用整個磁暴窗口擬合；`R_after` 只用截止點 + 95 分鐘以後的分鐘。
+- `R_quiet` 不是特徵，也不是 `R_est` 的一部分。
+
+## minute_quiet_msis
+
+三年每分鐘一列，共 1,578,240 列。鍵是 `time_us`。
+
+| 欄位 | 型別 | 定義 |
+| --- | --- | --- |
+| `time_us` | INTEGER | Phase 1 的 `minute_time_us`，UTC 微秒 |
+| `rho_msis_quiet_kg_m3` | REAL | 該分鐘的平靜 MSIS 密度，用 Phase 3 `quiet_density_by_minute` 算，kg/m^3 |
+
+## minute_orbit_r
+
+有一圈平均的分鐘一列，共 1,480,454 列。鍵是 `time_us`，即窗口的結束分鐘。
+
+| 欄位 | 型別 | 定義 |
+| --- | --- | --- |
+| `time_us` | INTEGER | 窗口的結束分鐘，UTC 微秒 |
+| `log_r_orbit` | REAL | `log_r_orbit[t]`。現有範圍 -0.939 至 0.707，平均 -0.088 |
+| `quiet_orbit_100nt` | INTEGER | 1 是安靜圈，0 不是。共 546,038 分鐘是 1 |
+
+沒有列的分鐘共 97,786 個。其中 93,582 個是 `H_shared` 不存在（SME 缺值後重新開始，每段前 3 天不用），其餘是窗口內樣本不足 80%。
+
+## pseudo_sample
+
+一題練習題一列，共 2,640 列。鍵是 `cutoff_time_us`。
+
+| 欄位 | 型別 | 定義 |
+| --- | --- | --- |
+| `cutoff_time_us` | INTEGER | 假截止點，UTC 微秒，每 6 小時一個 |
+| `month` | INTEGER | `cutoff_time_us` 除以 30.4375 天取整，按月留一驗證用 |
+| `target_log_r` | REAL | 答案：`[截止點 + 95 分鐘, 截止點 + 7,259 分鐘)` 的 `log_r_orbit` 平均 |
+| 12 個特徵 | REAL | 定義見[執行規格](plans/phase_5_execution_plan.md#特徵12-個只用截止點以前的資料)；`quiet_mean_1d`、`_3d`、`_7d` 可為 NULL |
+
+## storm_history_test
+
+一場一列，共 25 列。鍵是 `storm_id`。`log_r_*` 都是自然對數。
+
+| 欄位 | 型別 | 定義 |
+| --- | --- | --- |
+| `storm_id` | TEXT | 磁暴場次，沿用 [Phase 2](../../phase2/docs/sqlite_handoff.md) |
+| `quiet_group` | INTEGER | Phase 3 平靜期分組，0 至 19；共用同一平靜期的磁暴同組 |
+| `log_r_after` | REAL | `ln R_after` |
+| `log_r_quiet` | REAL | `ln R_quiet` |
+| `log_r_near` | REAL | `ln R_near`，沒有安靜圈時退回 `ln R_quiet` |
+| `log_r_near2` | REAL | `ln R_near2` |
+| `log_r_kalman` | REAL | 卡爾曼濾波在截止點的估計 |
+| `log_r_ridge` | REAL | `ln R_est` |
+| `log_r_boosting` | REAL | 梯度提升的估計 |
+| `rmse_near2`、`rmse_kalman`、`rmse_ridge`、`rmse_boosting` | REAL | 該場評分分鐘上的 `ln` 密度 RMSE，算法見下方 |
+
+## 誤差怎麼算
+
+```text
+residual[k,t] = ln(rho_l2_orbit[t] / rho_est[k,t])
+rmse[k]       = sqrt(該場評分分鐘 residual^2 的平均)
+整體誤差      = sqrt(25 場 rmse^2 的平均)
+```
+
+評分分鐘是 Phase 4 `storm_orbit_minute` 中，時間在截止點 + 95 分鐘以後的分鐘，共 178,268 分鐘。每場權重相同。
+
+## analysis_metadata
+
+兩個檔都有，`name`、`value` 兩欄，`value` 都是文字。
+
+步驟 1（10 列）：
+
+| `name` | 定義 |
+| --- | --- |
+| `method_version` | `phase5_orbit_r` |
+| `rule` | 一圈平均與安靜圈的規則 |
+| `gain_per_nt`、`tau_hours` | 從 Phase 4 讀入的 `G_fit`、`tau_shared` |
+| `quiet_msis_minutes`、`orbit_minutes`、`quiet_orbit_minutes` | 三張表的列數與安靜圈分鐘數 |
+| `phase4_check` | 在 Phase 4 磁暴分鐘上與 `storm_orbit_minute` 的最大差 |
+| `phase1_sha256`、`phase4_sha256` | 輸入檔的指紋 |
+
+步驟 2（17 列）：
+
+| `name` | 定義 |
+| --- | --- |
+| `method_version`、`status` | `phase5_r_history`；回頭估計，不是預報 |
+| `pseudo_samples`、`target`、`features` | 練習題、答案與特徵的規則 |
+| `kalman` | 選出的 `q`、`r` 與觀測數 |
+| `pseudo_rmse_log_r`、`ridge_alpha_cv` | 練習題上按月留一的 `ln R` 誤差 |
+| `storm_scores` | 25 場的整體誤差與配對比較 |
+| `msis_rmse_after_cutoff`、`best_constant_r_rmse_after_cutoff` | MSIS 與 `R_after` 的整體誤差 |
+| `gain_per_nt` | `G_fit` |
+| `orbit_r_sha256`、`phase1_sha256` 至 `phase4_sha256` | 輸入檔的指紋 |
+
+參數的選擇理由見[執行規格](plans/phase_5_execution_plan.md#固定參數)，實際範例見[資料血緣](lineage/r_history.md)。

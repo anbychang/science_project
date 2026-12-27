@@ -10,7 +10,7 @@ $$
 \end{cases}
 $$
 
-五折全部變差，只有 **7/25 場**改善。本 Trial 沒有修正 D-model；[採用判定與同圈比較](../../../phase5/reports/phase_5_report.md)見 Phase 5 最終報告。
+五折全部變差，只有 **7/25 場**改善。本 Trial 沒有修正 D-model；[採用判定與同圈比較](../../trial28/reports/phase_5_report.md)見 Phase 5 最終報告。
 
 ## 這次與 Trial 10 差在哪裡
 

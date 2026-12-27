@@ -68,10 +68,13 @@ def quiet_periods(time_us, sme_nt, ap, sym_h_nt, storms):
 
 
 def density_multiplier(observed, quiet, run_minutes):
-    """Return the median observed/quiet ratio and its minute count; None if under 80% coverage."""
+    """Return exp(mean ln(observed/quiet)) and its minute count; None if under 80% coverage.
+
+    The mean of ln is the same statistic as the Phase 4 least-squares R_fit.
+    """
     with np.errstate(invalid="ignore", divide="ignore"):
         ratio = np.asarray(observed, dtype=float) / np.asarray(quiet, dtype=float)
     ratio = ratio[np.isfinite(ratio) & (ratio > 0)]
     if len(ratio) < MIN_OBSERVED_FRACTION * run_minutes:
         return None, len(ratio)
-    return float(np.median(ratio)), len(ratio)
+    return float(np.exp(np.mean(np.log(ratio)))), len(ratio)

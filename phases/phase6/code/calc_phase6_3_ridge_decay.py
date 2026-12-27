@@ -27,7 +27,7 @@ class RidgePaths:
     """Input: {Ridge density, P6.1 pairs, B_eff}. Output: P6.3 paths."""
 
     ridge_density: Path = Path(
-        "phases/phase5-v2/data/sqlite/storm_r_ridge_density_v1.sqlite",
+        "phases/phase5-trial/trial29/data/sqlite/storm_r_ridge_density_v1.sqlite",
     )
     minute_pairs: Path = Path(
         "phases/phase6/data/sqlite/swarm_a_phase6_1_l2_minute_pairs_v1.sqlite",

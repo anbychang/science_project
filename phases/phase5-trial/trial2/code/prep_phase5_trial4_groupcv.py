@@ -14,13 +14,14 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 
-from phases.phase5.code.calc_phase5_trial4_gpr import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "phases/phase5-trial/trial28/code"))
+from calc_phase5_trial4_gpr import (
     FEATURE_NAMES,
     fit_gpr,
     hyperparameters,
     score,
 )
-from phases.phase5.code.calc_phase5_trial4_groupcv import split_storm_folds
+from calc_phase5_trial4_groupcv import split_storm_folds
 
 
 ROOT = Path("phases/phase5-trial/trial2")

@@ -10,7 +10,7 @@ $$
 \end{cases}
 $$
 
-只有 **11/25 場**的 GPR 比 M1 好。本 Trial 沒有修正 D-model；[同圈比較與限制](../../../phase5/reports/phase_5_report.md)見 Phase 5 最終報告。
+只有 **11/25 場**的 GPR 比 M1 好。本 Trial 沒有修正 D-model；[同圈比較與限制](../../trial28/reports/phase_5_report.md)見 Phase 5 最終報告。
 
 ## GPR 輸入與定義
 
@@ -84,6 +84,6 @@ $$
 
 ## 這個結果能說什麼
 
-本試驗只測 GPR **殘差層**的跨場轉移。GPR 輸入沒有 L2，但 Phase 3 M1 本身是歷史、資料內建立的曲線；其上游參數與 L2 的關係不能因為輸入向量沒有 L2，就視為完全獨立預測。因此本結果也不能證明「完全沒有 L2 的新衛星」可以直接使用這條曲線。Phase 3 是凍結的歷史基線；Phase 4 D-model 是已保存的描述性下游基線，但也有同場 L2 校準。本 Trial 是依無同場 L2 的研究問題做的 M1 對照實驗，後續判定見[Phase 5 最終報告](../../../phase5/reports/phase_5_report.md)。
+本試驗只測 GPR **殘差層**的跨場轉移。GPR 輸入沒有 L2，但 Phase 3 M1 本身是歷史、資料內建立的曲線；其上游參數與 L2 的關係不能因為輸入向量沒有 L2，就視為完全獨立預測。因此本結果也不能證明「完全沒有 L2 的新衛星」可以直接使用這條曲線。Phase 3 是凍結的歷史基線；Phase 4 D-model 是已保存的描述性下游基線，但也有同場 L2 校準。本 Trial 是依無同場 L2 的研究問題做的 M1 對照實驗，後續判定見[Phase 5 最終報告](../../trial28/reports/phase_5_report.md)。
 
 可重現的逐圈留場預測、逐場分數、五折分數與三個特徵都存在本機 `data/sqlite/swarm_a_phase5_m1_shape_gpr_v1.sqlite`。重算入口是 `code/prep_phase5_m1_shape_gpr.py`；畫圖入口是 `code/prep_phase5_m1_shape_figures.py`。SQLite 產物不納入 Git，程式拒絕覆寫既有資料庫。

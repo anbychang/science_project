@@ -11,10 +11,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trial14/code"))
 
 from calc_paired_selection import final_model_paired, outer_scores_paired  # noqa: E402
-from calc_r_features import quiet_groups  # noqa: E402
-from calc_r_selection import (MinuteStats, StormSet, candidate_list, event_rmse,  # noqa: E402
-                              outer_scores)
-from load_r_estimate_inputs import load_inputs  # noqa: E402
+from phases.phase5.code.calc_storm_score import MinuteStats, quiet_groups  # noqa: E402
+from calc_r_selection import StormSet, candidate_list, event_rmse, outer_scores  # noqa: E402
+from phases.phase5.code.load_r_estimate_inputs import load_inputs  # noqa: E402
 from prep_r_estimate import (EXPECTED_GROUPS, STATUS, TrialSpec, check_phase4,  # noqa: E402
                              selection_summary, write_sqlite)
 

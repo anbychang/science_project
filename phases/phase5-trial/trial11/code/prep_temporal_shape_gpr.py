@@ -18,7 +18,8 @@ from sklearn.preprocessing import StandardScaler
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 sys.path.insert(0, str(Path("phases/phase5-trial/trial10/code").resolve()))
 
-from phases.phase5.code.calc_phase5_trial4_groupcv import split_storm_folds
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "phases/phase5-trial/trial28/code"))
+from calc_phase5_trial4_groupcv import split_storm_folds
 from calc_m1_shape_features import build_triplets
 from prep_phase5_m1_shape_gpr import M1, load_anchors
 from calc_temporal_shape_features import build_feature_rows

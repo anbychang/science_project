@@ -14,9 +14,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trial14/code"))
 
 from calc_blend import Blend, Storm, candidate_list, choose, group_errors, outer_scores  # noqa: E402
-from calc_r_features import quiet_groups  # noqa: E402
-from calc_r_selection import MinuteStats  # noqa: E402
-from load_r_estimate_inputs import PHASE4, load_inputs  # noqa: E402
+from phases.phase5.code.calc_storm_score import MinuteStats, quiet_groups  # noqa: E402
+from phases.phase5.code.load_r_estimate_inputs import PHASE4, load_inputs  # noqa: E402
 from prep_r_estimate import EXPECTED_GROUPS, check_phase4  # noqa: E402
 
 METHOD = "phase5_trial18_msis_blend"

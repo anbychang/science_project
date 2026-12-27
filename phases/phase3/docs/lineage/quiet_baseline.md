@@ -14,7 +14,7 @@ prep_quiet_baseline.py -> quiet_period_by_storm(), insert_quiet_r()
 
 Phase 1 全部分鐘的 SME、ap_now、SYM-H，Phase 2 的場次
 -> 每場第一個強 SYM-H 低點之前最近的平靜期
--> 平靜期內「觀測密度 ÷ 平靜密度」的中位數
+-> 平靜期內 ln(觀測密度 ÷ 平靜密度) 的平均，再取指數
 ```
 
 ```text
@@ -33,7 +33,7 @@ quiet_r
   quiet_start_time_us: 1689823920000000 (us)
   quiet_end_time_us: 1689839880000000 (us)
   quiet_minute_count: 266
-  quiet_density_multiplier: 8.320e-1
+  quiet_density_multiplier: 8.137e-1
 }
 ```
 

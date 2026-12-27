@@ -24,9 +24,9 @@ Phase 0 原始來源
 
 三年資料流見[三年資料交接](#三年資料交接)。
 
-Phase 4 用 Phase 1 的同場 L2 密度觀測與 Phase 3 的平靜密度擬合。L2 是 Swarm 的二級資料產品。Phase 5 V2 再嘗試估計事件密度倍率，所用 25 場也參與特徵選擇。
+Phase 4 用 Phase 1 的同場 L2 密度觀測與 Phase 3 的平靜密度擬合。L2 是 Swarm 的二級資料產品。Phase 5 用三年的平常日子造練習題，學「截止點以前的資料」怎麼預測每場磁暴的密度倍率 R，最後只拿 25 場磁暴考一次。
 
-M0 是作為比較對象的 NRLMSIS 2.0 大氣密度模型。Phase 6 的 M0 直接讀 Phase 3 保存資料；Ridge 密度則來自 Phase 5 V2。兩者用同一固定有效比例 `B_eff` 換算半長軸下降，再與精密軌道資料（POD）比較。這是密度到下降的簡化比較，尚未完成完整軌道推進器或 XYZ 位置預報。
+M0 是作為比較對象的 NRLMSIS 2.0 大氣密度模型。Phase 6 的 M0 直接讀 Phase 3 保存資料；Ridge 密度則來自原 Phase 5 V2（現為 Trial 29）。兩者用同一固定有效比例 `B_eff` 換算半長軸下降，再與精密軌道資料（POD）比較。這是密度到下降的簡化比較，尚未完成完整軌道推進器或 XYZ 位置預報。
 
 Phase 4–6 的既有報告保留研究結果。引用已退役 Phase 0–3 資料的舊流程，需使用當時的程式與資料。
 
@@ -41,8 +41,7 @@ Phase 4–6 的既有報告保留研究結果。引用已退役 Phase 0–3 資�
 | [Phase 2](phases/phase2/README.md) | 只讀 Phase 1 合併分鐘表，交付 25 場磁暴的起訖。 | [SQLite 交接規格](phases/phase2/docs/sqlite_handoff.md) |
 | [Phase 3](phases/phase3/README.md) | 25 場磁暴前的平靜期與平靜期 R，以及磁暴期間每分鐘的平靜模型密度。 | 使用 Phase 2 的事件分鐘與 Phase 1 的完整 SME、ap、SYM-H 時序。 |
 | [Phase 4](phases/phase4/README.md) | Phase 1 地磁與觀測密度、Phase 3 平靜密度的 25 場共同響應擬合。 | 一圈平均密度的整體誤差約 12%。共同響應時間固定為 4.75 小時；使用同場觀測擬合，不是預報。 |
-| [Phase 5](phases/phase5/reports/phase_5_report.md) | Trial1–13 的 GPR 試驗及統一核對。 | 整場沒有目標 L2 時，已測修正未勝過 M1，沒有可採用的無 L2 終版。Trial9 需要上一圈 L2，保留為不同條件的歷史結果。 |
-| [Phase 5 V2](phases/phase5-v2/README.md) | 固定三因素 Ridge 估計事件密度倍率，產出留場密度候選。 | 探索性結果；同批事件參與特徵選擇，尚未支持正式採用。 |
+| [Phase 5](phases/phase5/README.md) | 三年每分鐘算一圈 R，用 2,640 個遠離磁暴的練習題訓練 Ridge，只用截止點（t0 - 24 h）以前的資料估每場 R。 | 25 場截止點之後的對數密度 RMSE 0.160，低於 `R_near` 0.168；按 20 組配對比較 11/20 組變好，差距在一個標準誤內。舊的 Phase 5 與 Phase 5 V2 改為 [Trial 28、29](docs/trial_index.md)。 |
 | [Phase 6](phases/phase6/reports/phase_6_final_report.md) | 固定 `B_eff`，比較 25 場 M0、Ridge 與 POD 的逐圈下降。 | 每場等權平均誤差只差 0.035 m/orbit，沒有明顯優勢。 |
 
 Phase 6 先算每場的逐圈平均絕對誤差（MAE），再讓 25 場磁暴等權。

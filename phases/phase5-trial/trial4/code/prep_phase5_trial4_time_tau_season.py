@@ -19,10 +19,11 @@ sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PHASES_ROOT / "trial2/code"))
 sys.path.insert(0, str(PHASES_ROOT / "trial3/code"))
 
-from phases.phase5.code.calc_phase5_trial4_gpr import score
-from phases.phase5.code.calc_phase5_trial4_groupcv import split_storm_folds
-from phases.phase5.code.calc_phase5_trial4_time_tau_season import FEATURE_NAMES, feature_matrix
-from phases.phase5.code.calc_phase5_trial4_trial3 import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "phases/phase5-trial/trial28/code"))
+from calc_phase5_trial4_gpr import score
+from calc_phase5_trial4_groupcv import split_storm_folds
+from calc_phase5_trial4_time_tau_season import FEATURE_NAMES, feature_matrix
+from calc_phase5_trial4_trial3 import (
     FINAL_RESTARTS,
     RANDOM_STATE,
     Candidate,

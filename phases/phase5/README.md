@@ -1,28 +1,118 @@
-# Phase 5：無同場 L2 的 GPR 終版判定與實驗紀錄
+# Phase 5：用三年的平常日子學每場磁暴的 R
 
-共用術語與符號：[GLOSSARY.md](../../GLOSSARY.md)。
+狀態：[done: partial]，2026-12-27。本方法原為 Trial 27，2026-12-27 改為 Phase 5 主線。共用術語見 [GLOSSARY.md](../../GLOSSARY.md)。
 
-狀態：[done: negative]。Phase 5 終版以「目標磁暴整場沒有可用 L2」為條件。Trial10--Trial13 的留場核對未找到可採用的 GPR 修正；**目前沒有部署用的無 L2 密度終版**。Phase 4 D-model 是已保存的描述性基線，但事件參數曾用同場 L2 擬合，不能直接移用到這個目標條件。各 Trial 的原始數據、程式與圖保留供核對。
+## 這個階段做什麼
 
-本階段原名 Phase 4，現已整套改名為 Phase 5。既有 SQLite 表名、分析資料檔名與模型 `algorithm_version` 中的 `phase4` 保留為原實驗識別碼；它們不是另一套仍需執行的 Phase 4。搬遷不改動既有數據與模型內容。
+Phase 5 回答一個問題：**只用截止點（t0 - 24 h）以前的資料，能不能估出每場磁暴的 R？**
 
-先讀[Phase 5 最終報告](reports/phase_5_report.md)，看無同場 L2 時的證據、決定與限制。[Trial1--Trial13 整合報告](reports/phase_5_trial1_13_report.md)按實驗順序解釋每一步並附圖。Trial9 用上一圈 L2 得到的正向結果保留為**不同資料條件的歷史實驗**，不是本終版的修正入口。
+[Phase 4](../phase4/README.md#模型與變數) 的 R 是用整場的 L2 擬合出來的。只拿 25 場磁暴來學怎麼估 R，樣本太少，學了反而變差（Trial 14 到 26）。所以 Phase 5 改在三年的平常日子出大量練習題來學，最後只拿 25 場磁暴考一次。
 
-## Trial 導覽
+```text
+Phase 1 分鐘表 + Phase 3 平靜 MSIS + Phase 4 的 G、tau、一圈平均
+  -> 步驟 1：三年每一分鐘都算一圈 ln R，標出安靜圈
+  -> 步驟 2：在遠離磁暴的時間放 2,640 個假截止點
+       特徵 = 截止點以前的 12 個數字；答案 = 截止點之後約 5 天的平均 ln R
+  -> 按月留一驗證，選出 Ridge
+  -> 代入 25 場磁暴真正的截止點，只考一次
+```
 
-各 Trial 的資料條件、方法、結果與報告見[Trial 索引](../../docs/trial_index.md)；試驗脈絡與圖見[整合報告](reports/phase_5_trial1_13_report.md)。不同 L2 可用條件的試驗不能直接排名。
+## 正式交付
 
-## 終版使用規則
+兩個 SQLite（本機，不納入 Git）：
 
-| 目標場可用資料 | Phase 5 決定 |
+| 檔案 | 表 | 用途 | 列數 |
+| --- | --- | --- | ---: |
+| `data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite` | `minute_quiet_msis` | 三年每分鐘的平靜 MSIS | 1,578,240 |
+| | `minute_orbit_r` | 每分鐘的一圈 `ln R` 與是否為安靜圈 | 1,480,454 |
+| `data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite` | `pseudo_sample` | 練習題：月份、答案與 12 個特徵 | 2,640 |
+| | `storm_history_test` | 25 場各方法的 `ln R` 與評分 RMSE | 25 |
+| 兩者 | `analysis_metadata` | 規則、分數與來源指紋 | 10、17 |
+
+下游要用的是 `storm_history_test.log_r_ridge`，也就是每場的 `ln R_est`。
+
+## 模型與變數
+
+```text
+rho_est[k,t] = rho_quiet_orbit[k,t] * R_est[k] * exp(G_fit * H_orbit[t])
+ln R_est[k]  = ln R_near2[k] + Ridge 修正量[k]
+```
+
+`G_fit`、`tau_shared`、`H_orbit` 與一圈平均沿用 Phase 4，不重新擬合。
+
+| 名稱 | 一句話的意思 | 值 |
+| --- | --- | --- |
+| `log_r_orbit[t]` | 以分鐘 `t` 為結尾的一圈，扣掉地磁活動後的 `ln(L2 / 平靜 MSIS)` | 三年每分鐘一個 |
+| `R_near2[k]` | 從截止點往前找到的第一段安靜 3 圈的 R | 每場一個 |
+| Ridge 修正量 | 依 12 個特徵，把 `R_near2` 往上或往下修多少 | -0.106 至 +0.238 |
+| `R_est[k]` | Phase 5 的估計 | 每場一個 |
+| `R_after[k]` | 答案：截止點 + 95 分鐘以後最好的常數 R | 每場一個 |
+
+每個欄位與變數的完整定義見 [SQLite 交接規格](docs/sqlite_handoff.md)。12 個特徵、為什麼答案是平均、為什麼是 +95 分鐘與約 5 天，見[執行規格](docs/plans/phase_5_execution_plan.md)。
+
+## 結果與驗證
+
+25 場磁暴，截止點 + 95 分鐘以後的對數密度 RMSE，每場權重相同：
+
+| 方法 | 密度誤差 |
+| --- | ---: |
+| MSIS（不修正） | 0.235769 |
+| `R_quiet` | 0.223897 |
+| `R_near2` | 0.172412 |
+| `R_near` | 0.168025 |
+| **`R_est`（Ridge）** | **0.160231** |
+| 最好的常數 R（`R_after`） | 0.112381 |
+
+- 模型在學習時完全沒看過這 25 場。Ridge 是在練習題上先選定的，每場只考一次。
+- Ridge 學到的主要規律是：最近的 R 會往長期平均退回去。[詳細](reports/phase_5_report.md#ridge-怎麼修正-r_near2)
+- 建置時會確認步驟 1 與 Phase 4 一致（最大差 4.16e-11），練習題的答案與 `R_after` 一致（差 < 1e-6），SQLite 完整，以及特徵不看截止點以後的資料。[詳細](reports/phase5_audit.md#結論)
+
+## 使用前要知道
+
+- **這不是預報能力。** 這是磁暴結束後的回頭估計，`G` 也用了全部 25 場。
+- **還不能說比 `R_near` 好。** 按 20 個平靜組配對比較，只有 11/20 組變好，差距在一個標準誤以內。[詳細](reports/phase5_audit.md#1-對-r_near-的優勢在雜訊範圍內)
+- **R 很極端的磁暴會修錯。** Ridge 只會往平均拉；25 場中有 10 場修錯方向。[詳細](reports/phase5_audit.md#2-ridge-只會往平均拉)
+- **`R_est` 不等於 Phase 4 的 `R_fit`。** `R_fit` 用整個磁暴窗口擬合，`R_after` 只用截止點 + 95 分鐘以後。
+- **Phase 6 還沒有讀本 Phase。** 它目前讀 Trial 28 與 Trial 29 的舊輸出。[詳細](reports/phase5_audit.md#下游與保存研究)
+
+## 重跑
+
+從專案根目錄依序執行。新檔驗證通過後，直接取代同名的舊檔。重建 Phase 4 後，本 Phase 兩步都要重跑。
+
+```powershell
+python -B phases/phase5/code/prep_orbit_r.py
+```
+
+步驟 1 是重負載：要算約 158 萬分鐘的平靜 MSIS，約 10 分鐘。
+
+```powershell
+python -B phases/phase5/code/prep_r_history.py
+```
+
+步驟 2 約 3 分鐘。
+
+測試：
+
+```powershell
+python -m pytest phases/phase5 -q
+```
+
+`code/load_r_estimate_inputs.py`、`code/calc_storm_score.py`、`code/calc_r_near.py` 也供 Trial 14 到 26 使用；改它們之後要跑 `python -m pytest phases/phase5-trial -q`。
+
+## 保存研究
+
+- 舊的 Phase 5（不用同場 L2 的 GPR 判定）改為 [Trial 28](../phase5-trial/trial28/README.md)。
+- Phase 5 V2（Phase 4 B 事件 R 的 Ridge）改為 [Trial 29](../phase5-trial/trial29/README.md)。
+- 走到本方法之前的 Trial 1 到 29 見 [Trial 索引](../../docs/trial_index.md)。
+
+這些 Trial 都保留原本的檔案和結果，不由本 Phase 重建。
+
+## 要看細節
+
+| 想知道什麼 | 看哪份 |
 | --- | --- |
-| 整場沒有 Swarm-A L2 | 不套用 Trial9；不採用 Trial10--Trial12 的 GPR 修正。現有 Phase 3 M1 和 Phase 4 D-model 的事件參數都曾使用同場 L2，不能直接改名為無 L2 基線。 |
-| 已有上一圈 Swarm-A L2 | Trial9 曾在這個條件下得到 0.03926 的留場對數 RMSE，低於直接沿用上一圈的 0.04211；它是歷史的條件性方法，不是本終版。 |
-
-完整分數與同圈核對見[最終報告](reports/phase_5_report.md)及[Trial13 報告](../phase5-trial/trial13/reports/trial13_m1_gpr_final_audit.md)。重現用 SQLite 與程式依報告，不在首頁另存分數表。
-
-## 歷史 Trial9 輸出
-
-本目錄 `code/prep_phase5_direct_gpr.py`、`code/prep_phase5_density_overview.py`、`data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite`、`data/models/` 與 `figures/phase5_density_25storm_overview.png` 重現的是**有上一圈 L2**的 Trial9 延伸版。原檔保留供查核，不作無 L2 終版的推論入口。[歷史資料血緣](docs/lineage/phase5_pooled_orbit_gpr.md)記錄來源、欄位與相位錨點。
-
-`code/` 也保留 Trial1--Trial5 的共用計算程式；[原 Trial1--Trial7 計畫](docs/plans/PLAN.md)是歷史方法紀錄。這些檔案與 Trial9 模型都不因終版判定而刪除；它們的數字不能被改稱為整場無 L2 的修正效果。
+| 每個欄位與變數的定義 | [SQLite 交接規格](docs/sqlite_handoff.md) |
+| 名稱、練習題、特徵、模型與考試方式 | [執行規格](docs/plans/phase_5_execution_plan.md) |
+| 輸入與輸出的實際資料範例 | [資料血緣](docs/lineage/r_history.md) |
+| 方法與結果的完整說明 | [Phase 5 報告](reports/phase_5_report.md) |
+| 疑點、限制與核對 | [Phase 5 審查](reports/phase5_audit.md) |

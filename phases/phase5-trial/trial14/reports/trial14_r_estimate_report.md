@@ -1,6 +1,6 @@
 # Phase 5 Trial 14：用平靜期 R 與天氣資料估計每場 R
 
-狀態：[done: negative]，2026-12-26。20 次外層都選 M0（不修正）。外層分數 **0.205127**，等於直接用平靜期 R。6 個特徵沒有一個能穩定改善留出組的分數。方法依 [Phase 5 執行規格](../../../phase5/docs/plans/phase_5_execution_plan.md)，本 Trial 是規格原樣。
+狀態：[done: negative]，2026-12-26。20 次外層都選 M0（不修正）。外層分數 **0.205127**，等於直接用平靜期 R。6 個特徵沒有一個能穩定改善留出組的分數。方法依 [Phase 5 執行規格](../../trial28/docs/plans/phase_5_execution_plan.md)，本 Trial 是規格原樣。
 
 ## 問題
 

@@ -2,7 +2,7 @@
 
 ## 決定與狀態
 
-狀態：[historical: not adopted]。這是早期 quiet-window 校準／驗證方案，沒有按本文切分產生正式 SQLite；目前 Phase 6 已改用 [P6.1 三年逐分鐘 L2/POD 擬合](../../reports/phase_6_final_report.md)，其輸出為 `swarm_a_phase6_1_beff_v1.sqlite`，不能把本文的 2024／2026 切分當成該輸出的驗證設計。文中的 Phase 5 pooled GPR 檔是**需要上一圈 L2 的歷史 Trial9 輸出**，只可作回溯接法研究，不是[Phase 5 無同場 L2 終版](../../../phase5/reports/phase_5_report.md)的密度產品。
+狀態：[historical: not adopted]。這是早期 quiet-window 校準／驗證方案，沒有按本文切分產生正式 SQLite；目前 Phase 6 已改用 [P6.1 三年逐分鐘 L2/POD 擬合](../../reports/phase_6_final_report.md)，其輸出為 `swarm_a_phase6_1_beff_v1.sqlite`，不能把本文的 2024／2026 切分當成該輸出的驗證設計。文中的 Phase 5 pooled GPR 檔是**需要上一圈 L2 的歷史 Trial9 輸出**，只可作回溯接法研究，不是[Phase 5 無同場 L2 終版](../../../phase5-trial/trial28/reports/phase_5_report.md)的密度產品。
 
 本歷史方案沿用 Phase 6 quiet closure 的兩日窗 estimator：前 6 圈與後 6 圈各作端點 OLS，得到觀測半長軸損失；同一窗逐圈累加
 `rho*sqrt(mu*a)*delta_t`，再以 zero-intercept regression 估計單一 `beta_eff`。2024 的三個窗只作 calibration；2026 的兩個窗只作一次性 validation。
@@ -31,7 +31,7 @@ phases/phase6/data/sqlite/swarm_a_phase6_quiet_audit_v1.sqlite
 phases/phase6/data/sqlite/swarm_a_phase6_quiet_endpoint_sensitivity_v1.sqlite
   phase6_quiet_endpoint_sensitivity_v1
 
-phases/phase5/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite
+phases/phase5-trial/trial28/data/sqlite/swarm_a_phase5_pooled_orbit_gpr_v1.sqlite
   phase5_orbit_anchor
   phase5_orbit_prediction
 ```
@@ -128,7 +128,7 @@ W_k=[u_k-\pi,u_k+\pi]
 4. 要求 phase coverage `>= 2*pi - 0.05 rad`、至少 500 個 10-second samples、最大 POD gap `<= 10 s`，且不可跨 `chunk_id`、source 或 maneuver boundary。
 5. 相鄰 Phase 5 anchor 只接受 integer phase grid 連續；目前的 `0.02*pi` anchor tolerance 與 `phase_is_valid_80pct=1` 都保留。
 
-Phase 5 已有 density window contract 見 [`phase5_pooled_orbit_gpr.md`](../../../phase5/docs/lineage/phase5_pooled_orbit_gpr.md)；Phase 1 的 phase-orbit 實作見 [`prep_10_phase_orbit_mean.py`](../../../phase1/code/prep_10_phase_orbit_mean.py)。`swarm_a_phase_orbit_mean_v2.time_us` 是 absolute-\(u\) orbit 的右端點，Phase 5 `time_us` 是 event-relative centered window anchor；兩者不可 exact join，也不可只因都叫 orbit mean 就視為同一 estimator。
+Phase 5 已有 density window contract 見 [`phase5_pooled_orbit_gpr.md`](../../../phase5-trial/trial28/docs/lineage/phase5_pooled_orbit_gpr.md)；Phase 1 的 phase-orbit 實作見 [`prep_10_phase_orbit_mean.py`](../../../phase1/code/prep_10_phase_orbit_mean.py)。`swarm_a_phase_orbit_mean_v2.time_us` 是 absolute-\(u\) orbit 的右端點，Phase 5 `time_us` 是 event-relative centered window anchor；兩者不可 exact join，也不可只因都叫 orbit mean 就視為同一 estimator。
 
 目前 quiet-closure pilot 是「Phase 1 orbit end 與最近 DNSAPOD orbit-mean sample 相差不超過 60 s」的 legacy-compatible pairing，不證明兩個產品使用完全相同的 centered boundary。下列 preliminary 數值保留此定義以便重現。正式 Phase 5 storm application 必須完成上述共同 \(W_k\) mapping；新 mapping 若改變 2024 fit，必須建立新 version，不能覆寫 pilot。
 

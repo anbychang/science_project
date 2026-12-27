@@ -13,10 +13,10 @@ sys.path.insert(0, str(TRIALS / "trial17/code"))
 sys.path.insert(0, str(TRIALS / "trial14/code"))
 
 from calc_paired_selection import final_model_paired, outer_scores_paired  # noqa: E402
-from calc_r_features import quiet_groups, valid_mean  # noqa: E402
-from calc_r_selection import (RIDGE_ALPHAS, Candidate, MinuteStats, OuterResult,  # noqa: E402
-                              StormSet, candidate_list, event_rmse, fit, outer_scores)
-from load_r_estimate_inputs import MINUTE_US, PHASE1, load_inputs  # noqa: E402
+from calc_r_features import valid_mean  # noqa: E402
+from phases.phase5.code.calc_storm_score import MinuteStats, quiet_groups  # noqa: E402
+from calc_r_selection import RIDGE_ALPHAS, Candidate, OuterResult, StormSet, candidate_list, event_rmse, fit, outer_scores  # noqa: E402
+from phases.phase5.code.load_r_estimate_inputs import MINUTE_US, PHASE1, load_inputs  # noqa: E402
 from prep_r_estimate import (EXPECTED_GROUPS, STATUS, TrialSpec, check_phase4,  # noqa: E402
                              selection_summary, write_sqlite)
 

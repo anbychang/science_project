@@ -4,7 +4,7 @@
 
 ## 為什麼做
 
-[Phase 5 V2](../../../phase5-v2/README.md) 用舊版輸入（Phase 3 `tau` 4.65、舊 Phase 4 B），從 23 個特徵搜尋出三個特徵，用 Ridge 估計 R。它的特徵搜尋與評分用同一批事件，報告標為 `[done: exploratory]`。Trial 19 用現在的 Phase 1 到 4 和 Trial 14 的框架重做一次。
+[Phase 5 V2](../../trial29/README.md) 用舊版輸入（Phase 3 `tau` 4.65、舊 Phase 4 B），從 23 個特徵搜尋出三個特徵，用 Ridge 估計 R。它的特徵搜尋與評分用同一批事件，報告標為 `[done: exploratory]`。Trial 19 用現在的 Phase 1 到 4 和 Trial 14 的框架重做一次。
 
 ## 特徵（沿用 V2 選出的三個）
 

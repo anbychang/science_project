@@ -19,9 +19,10 @@ TRIAL2_CODE = Path(__file__).resolve().parents[2] / "trial2/code"
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(TRIAL2_CODE))
 
-from phases.phase5.code.calc_phase5_trial4_gpr import FEATURE_NAMES, score
-from phases.phase5.code.calc_phase5_trial4_groupcv import split_storm_folds
-from phases.phase5.code.calc_phase5_trial4_trial3 import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "phases/phase5-trial/trial28/code"))
+from calc_phase5_trial4_gpr import FEATURE_NAMES, score
+from calc_phase5_trial4_groupcv import split_storm_folds
+from calc_phase5_trial4_trial3 import (
     FINAL_RESTARTS,
     RANDOM_STATE,
     SELECTION_CANDIDATES,

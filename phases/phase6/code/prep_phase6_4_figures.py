@@ -44,7 +44,7 @@ class FigurePaths:
         "phases/phase2/data/sqlite/archive/swarm_a_legacy_2023_2026_rebuilt.sqlite",
     )
     ridge_density: Path = Path(
-        "phases/phase5-v2/data/sqlite/storm_r_ridge_density_v1.sqlite",
+        "phases/phase5-trial/trial29/data/sqlite/storm_r_ridge_density_v1.sqlite",
     )
     decay_figure: Path = Path(
         "phases/phase6/figures/phase6_4_decay_time_25_storms.png",

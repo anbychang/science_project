@@ -6,9 +6,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 
-from calc_r_features import orbit_local_time_h, quiet_groups, sun_right_ascension_rad  # noqa: E402
-from calc_r_selection import (Candidate, MinuteStats, StormSet, choose, fit,  # noqa: E402
-                              fit_gain, inner_select, outer_scores, candidate_list)
+from calc_r_features import orbit_local_time_h, sun_right_ascension_rad  # noqa: E402
+from phases.phase5.code.calc_storm_score import MinuteStats, quiet_groups  # noqa: E402
+from calc_r_selection import Candidate, StormSet, choose, fit, fit_gain, inner_select, outer_scores, candidate_list  # noqa: E402
 
 EQUINOX_2024_US = int(datetime(2024, 3, 20, 3, 6, tzinfo=timezone.utc).timestamp() * 1e6)
 SOLSTICE_2024_US = int(datetime(2024, 6, 20, 20, 51, tzinfo=timezone.utc).timestamp() * 1e6)

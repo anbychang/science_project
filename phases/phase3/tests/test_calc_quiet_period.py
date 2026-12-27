@@ -56,10 +56,11 @@ def test_runs_need_90_minutes_and_pick_the_nearest_side():
     assert run_before(runs, 50) is None
 
 
-def test_multiplier_is_the_median_ratio_and_needs_80_percent_coverage():
-    observed = np.array([1.0, 2.0, 3.0, np.nan, 5.0])
+def test_multiplier_is_the_mean_log_ratio_and_needs_80_percent_coverage():
+    observed = np.array([1.0, 2.0, 4.0, np.nan, 8.0])
     quiet = np.ones(5)
-    assert density_multiplier(observed, quiet, 5) == (2.5, 4)
+    multiplier, count = density_multiplier(observed, quiet, 5)
+    assert count == 4 and np.isclose(multiplier, 2.0 ** 1.5)
     assert density_multiplier(observed[:3], quiet[:3], 5) == (None, 3)
 
 

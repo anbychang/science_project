@@ -10,8 +10,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 
-from phases.phase5.code.calc_phase5_trial4_gpr import FEATURE_NAMES
-from phases.phase5.code.calc_phase5_trial4_groupcv_diagnostics import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "phases/phase5-trial/trial28/code"))
+from calc_phase5_trial4_gpr import FEATURE_NAMES
+from calc_phase5_trial4_groupcv_diagnostics import (
     feature_shift,
     nearest_distances,
     scaled_features,
