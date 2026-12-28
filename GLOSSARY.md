@@ -28,7 +28,11 @@ Phase 5、Phase 6 與歷史報告仍用舊符號。讀那些報告時，用下�
 | M1 | Phase 4 A 報告的「模型 A」 | 固定 `R_quiet`、25 場共用一個響應時間的模型。舊報告用 4.65 小時與舊 Phase 3 的增益；2026-12-26 起在 0.25 小時格點上自己選，結果是 4.75 小時。它和 M0 的校準機會不同，兩者的誤差不能用來判定勝負 |
 | D-model、Trial4 D-model | Phase 4 A 報告的「模型 D」 | 逐場擬合 `R_4A[k]` 與 `tau_4A[k]` 的模型。Phase 5 Trial4 是另一個 GPR 試驗 |
 | Phase 4 V1、v1 | Phase 4 A | 逐場自由響應時間的保存研究 |
-| Phase 4 V2、v2、v2 D-model | Phase 4 B | 25 場共用 4.75 小時響應時間的保存研究，結果與 Phase 4 相同。Phase 5 V2 是另一個研究，名稱沒有改 |
+| Phase 4 V2、v2、v2 D-model | Phase 4 B | 25 場共用 4.75 小時響應時間的保存研究，結果與 Phase 4 相同 |
+| 原 Phase 5 | Trial 28 | 舊的 Phase 5 研究，已凍結。現行 Phase 5 見 [Phase 5](phases/phase5/README.md) |
+| Phase 5 V2 | Trial 29 | Ridge 倍率研究，已凍結 |
+| `R_near2` | `R_near` | 截止點前第一段安靜 3 圈的倍率。舊的 1 天版 `R_near` 已刪除（2026-12-27） |
+| `log_r_ridge`、`rmse_ridge` | `log_r_est`、`rmse_est` | Phase 5 Ridge 估計 `R_est` 的欄位（2026-12-28 改名） |
 
 ## 軌道術語
 

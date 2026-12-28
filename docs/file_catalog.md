@@ -26,7 +26,7 @@
 
 各 Phase 的 README 指向實際存在的檔案及正式交付。目錄與文件格式見 [Phase 檔案與交接格式](writing_style.md#正式-phase-檔案與交接格式)。
 
-## Phase 0–6 正式程式
+## Phase 0–7 正式程式
 
 | 用途 | 入口 |
 | --- | --- |
@@ -50,8 +50,8 @@
 | Phase 5 倍率估計庫 | [prep_r_history.py](../phases/phase5/code/prep_r_history.py) |
 | Phase 6 有效比例庫 | [prep_beff.py](../phases/phase6/code/prep_beff.py) |
 | Phase 6 磁暴下降庫 | [prep_storm_decay.py](../phases/phase6/code/prep_storm_decay.py) |
-
-Phase 7 的分數庫與逐場圖程式見 [Phase 7 檔案入口](../phases/phase7/README.md#檔案入口)。
+| Phase 7 外部驗證分數庫 | [prep_phase7_scores.py](../phases/phase7/code/prep_phase7_scores.py) |
+| Phase 7 逐場下降圖 | [prep_phase7_figures.py](../phases/phase7/code/prep_phase7_figures.py) |
 
 ## 文件入口
 

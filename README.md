@@ -99,6 +99,7 @@ Phase 4–6 的既有報告保留研究結果。引用已退役 Phase 0–3 資�
 | Phase 4 磁暴密度擬合 | [Phase 4 圖](phases/phase4/graphify-out/graph.html) | [圖報告](phases/phase4/graphify-out/GRAPH_REPORT.md) |
 | Phase 5 密度倍率估計 | [Phase 5 圖](phases/phase5/graphify-out/graph.html) | [圖報告](phases/phase5/graphify-out/GRAPH_REPORT.md) |
 | Phase 6 半長軸下降比較 | [Phase 6 圖](phases/phase6/graphify-out/graph.html) | [圖報告](phases/phase6/graphify-out/GRAPH_REPORT.md) |
+| Phase 7 外部驗證 | 尚無關係圖 | 程式入口見 [Phase 7 檔案入口](phases/phase7/README.md#檔案入口) |
 
 Graphify 只用來找來源與關係。它不讀取原始觀測或 SQLite 數值，也不能證明資料品質、物理校準或模型優劣。互動頁面使用 CDN，離線環境可能無法載入；可改讀 JSON 或圖報告。
 
