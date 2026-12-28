@@ -6,7 +6,7 @@
 
 **一句話：輸出與公式、輸入一致；但模型在磁暴最強時偏低，`R_fit` 也不能直接讀成 MSIS 的偏差。**
 
-Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](README.md#正式交付)。公式與變數見[交接規格](sqlite_handoff.md#變數)。本報告的 R、G、τ、H，沒有另外註明時，都指正式 Phase 4 的 `R_fit`、`G_fit`、`tau_shared`、`H_orbit`。「分鐘」指一圈窗口的結束分鐘，每個值是那一分鐘以前一整圈的平均。保存研究的值寫 `R_4A`、`tau_4A`、`R_4B`、`tau_4B`；重掃時的候選響應時間寫 `tau`。
+Phase 4 輸出 `storm_fit`、`storm_orbit_minute` 與 `analysis_metadata`，見 [Phase 4 首頁](README.md#正式交付)。公式與變數見[交接規格](sqlite_handoff.md#變數)。本報告的 R、G、τ、H，沒有另外註明時，都指正式 Phase 4 的 `R_fit`、`G_fit`、`tau_shared`、`H_orbit`。「分鐘」指一圈窗口的結束分鐘，每個值是那一分鐘以前一整圈的平均。保存研究的值寫 `R_4A`、`tau_4A`、`R_4B`、`tau_4B`；重掃時的候選響應時間寫 `tau`。
 
 已核對：
 
@@ -74,7 +74,7 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](README
 
 `tau_shared` 固定為 4.75 小時，是 Anby 的決定。2026-12-26 起，兩份保存研究直接讀本 Phase 的一圈平均：
 
-- [Phase 4 A](../phase4-a/reports/trial4_joint_fit_tau15_report.md)：模型 A 的 RMSE 是 0.205；只放開每場倍率（`R_mB`）降到 0.113；只放開每場響應時間（`tau_mC`），幾乎沒變（0.203）；兩者都放開（`R_4A`、`tau_4A`）為 0.110。大部分改善來自每場倍率。模型 B 就是本 Phase 的擬合。
+- [Phase 4 A](../phase4-a/reports/trial4_joint_fit_tau15_report.md)：模型 A 的 RMSE 是 0.217；只放開每場倍率（`R_mB`）降到 0.113；只放開每場響應時間（`tau_mC`），幾乎沒變（0.216）。模型 A、C 是 2026-12-26 `R_quiet` 改為 ln 平均後的值，改前是 0.205 與 0.203；兩者都放開（`R_4A`、`tau_4A`）為 0.110。大部分改善來自每場倍率。模型 B 就是本 Phase 的擬合。
 - [Phase 4 B](../phase4-b/reports/shared_tau_grid_report.md)：同樣固定 4.75 小時，R 和 G 與本 Phase 相同。每 0.25 小時掃共同響應時間的敏感度檢查中，最低就是 4.75 小時，RMSE 0.113044。沒有留出事件的測試。
 
 在正式 Phase 4 的一圈平均上重掃共同 `tau`（0.1 至 15 小時，每 0.1 小時）：
@@ -109,6 +109,8 @@ Phase 4 輸出 `storm_fit` 與 `analysis_metadata`，見 [Phase 4 首頁](README
 - Phase 4 多用了一個由同批資料擬合的 `G_fit`，還有一個從同批資料選出的 `tau_shared`。這張表仍是資料內比較，不能證明對新磁暴也比較好。
 
 ## 下游與保存研究
+
+**2026-12-28 補充：本節是 2026-12-26 的狀態，已過時。** 2026-12-27 起，正式 Phase 5（原 Trial 27）、Phase 6 與 Phase 7 直接讀本 Phase 的正式庫。舊 Phase 5 改為 Trial 28，Phase 5 V2 改為 Trial 29，見 [Phase 5 試驗索引](../phase5-trial/README.md)。下文的「Phase 5」「Phase 5 V2」指這些試驗，不是現行 Phase 5。
 
 **只有 4 A 與 4 B 讀正式 Phase 4 的輸出。** Phase 5 與 Phase 6 的程式讀的是這兩個保存研究：
 

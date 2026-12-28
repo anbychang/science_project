@@ -18,7 +18,7 @@
 ## 執行步驟
 
 1. 核對 Phase 1 與 Phase 3 的方法版本、Phase 3 記錄的 Phase 1 指紋，以及 Phase 3 的 SME 參考值等於 65 nT。不一致時建置停止。
-2. 讀 Phase 1 的完整 SME 時序。每段連續有效 SME 做記憶時間 4.75 小時的記憶平均，再減去 65 nT，得到 SME 響應 `H_shared`。每段的前 3 天及 SME 缺值處留空。
+2. 讀 Phase 1 的完整 SME 時序。每段連續有效 SME 做記憶時間 4.75 小時的記憶平均，再減去 65 nT，得到 SME 響應 `H_shared`。每段的前 3 天及 SME 缺值處留空。2026-04-30 起的 SME 當作缺值，與 Phase 3 相同。
 3. 從 Phase 1 讀觀測密度 `rho_l2_kg_m3`、完整 MSIS 密度、軌道角 `u_rad` 與 `paired_sample_count`，從 Phase 3 `quiet_density` 讀平靜密度 `rho_msis_quiet_kg_m3`。每場的分鐘必須連續。
 4. 每場把 `u_rad` 展開成連續遞增，對每一分鐘取「這一分鐘以前的一整圈」：`u` 在 `(u[t] - 2*pi, u[t]]` 的分鐘，以 `paired_sample_count` 加權平均 `H_shared`、觀測密度、平靜密度與完整 MSIS 密度，標在結束分鐘 `t`。窗口必須滿一整圈、樣本數至少 80%，三個擬合用的平均都要存在。
 5. 擬合 25 場共用的 `G_fit` 與每場的 `R_fit[k]`，每場同等權重。算法見[擬合怎麼解](#擬合怎麼解)。

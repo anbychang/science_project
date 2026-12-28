@@ -8,20 +8,20 @@
 
 ## SQLite 交接
 
-**輸入**是 [Phase 1 的正式分鐘表](../phase1/README.md#正式交付)（只讀 2023-07-01 至 2026-07-01 的列），使用 SYM-H 與軌道相位。
+**輸入**是 [Phase 1 的正式分鐘表](../phase1/README.md#正式交付)（只讀 2023-07-01 至 2026-07-01 的列），使用 SYM-H、`usable` 與軌道相位 `u_rad`。
 
 ### 正式交付
 
 | SQLite | 交接表 | 讀取方 |
 | --- | --- | --- |
-| [磁暴窗口庫](data/sqlite/swarm_a_storm_windows_2023_2026.sqlite) | `storm_window`、`analysis_metadata` | Phase 3、5 |
+| [磁暴窗口庫](data/sqlite/swarm_a_storm_windows_2023_2026.sqlite) | `storm_window`、`analysis_metadata` | Phase 3、5、6 |
 
 窗口表每場一列，共 25 列。
 
 ## 使用前要知道
 
 - 依 `start_time_us <= minute_time_us < end_time_us` 取 Phase 1 分鐘。
-- 場數受門檻影響，部分窗口也可能截掉恢復期，或在開頭就有地磁活動。影響見[審查報告](report.md)。
+- 場數受門檻影響。部分窗口截掉恢復期，部分窗口開頭已有地磁活動。影響見[審查報告](report.md#7-沿用現行窗口的影響)。
 
 ## 重跑
 

@@ -5,7 +5,7 @@
 - **輸入**：`phases/phase0/data/sqlite/swarm_a_raw_2014_2026.sqlite` 的四張表，以及 `phases/phase0/data/sqlite/swarm_a_drivers_2014_2026.sqlite` 的 `supermag_sme`、`gfz_ap`、`solar_daily`。範圍取自驅動庫 `driver_metadata` 的 `start_time_us`、`stop_time_us`。
 - **輸出**：`phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite` 的 `swarm_a_minute_features` 與 `feature_metadata`。2026-12-27 重建後共 6,444,000 列、46 欄。下面的範例是 2024-05-11 00:00，已用新表核對。
 
-正式表從 Phase 0 驅動庫讀 SME、GFZ ap 與太陽資料。2026-12-22 的舊三年表直接讀這些原始檔；兩者的輸入已核對相同，見[整理與複查紀錄](../../reports/three_year_chain_check.md#sqlite-交接整理2026-12-24)。
+SME、GFZ ap 與太陽資料都從 Phase 0 驅動庫讀取，不直接讀原始檔。
 
 #### [Phase 1] 原始軌道與環境 -> 單一分鐘特徵 [done]
 
@@ -59,7 +59,7 @@ swarm_a_density (Phase 0 raw；UTC；欄位節錄)
   ...
 ]
 
-supermag_sme（Phase 0 raw；UTC；欄位節錄）
+supermag_sme (Phase 0 raw；UTC；欄位節錄)
 [
   {
     time_us: 1691038920000000 (us),
@@ -68,7 +68,7 @@ supermag_sme（Phase 0 raw；UTC；欄位節錄）
   ...
 ]
 
-gfz_ap（Phase 0 raw；UTC；完整欄位）
+gfz_ap (Phase 0 raw；UTC；完整欄位)
 [
   {
     time_us: 1688169600000000 (us),
@@ -77,7 +77,7 @@ gfz_ap（Phase 0 raw；UTC；完整欄位）
   ...
 ]
 
-solar_daily（Phase 0 raw；UTC day；欄位節錄）
+solar_daily (Phase 0 raw；UTC day；欄位節錄)
 [
   {
     time_us: 1690934400000000 (us),
@@ -89,7 +89,7 @@ solar_daily（Phase 0 raw；UTC day；欄位節錄）
 ```
 
 ```text
-swarm_a_minute_features（derived；欄位節錄）
+swarm_a_minute_features (derived；欄位節錄)
 [
   {
     minute_time_us: 1715385600000000 (us),
@@ -106,16 +106,16 @@ swarm_a_minute_features（derived；欄位節錄）
     rho_msis_kg_m3: 3.857e-12 (kg/m^3),
     l2_sample_count: 2,
     paired_sample_count: 2,
-    usable: 1,
+    usable: 1
   },
   ...
 ]
 
-feature_metadata（derived；欄位節錄）
+feature_metadata (derived；欄位節錄)
 [
   {
     name: "method_version",
-    value: "phase1_unified_paired_minutes_3y_v2",
+    value: "phase1_unified_paired_minutes_3y_v2"
   },
   ...
 ]

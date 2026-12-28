@@ -14,7 +14,7 @@
 
 | SQLite | 交接表 | 讀取方 |
 | --- | --- | --- |
-| [磁暴密度擬合庫](data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite) | `storm_fit`、`storm_orbit_minute`、`analysis_metadata` | [Phase 5](../phase5/sqlite_handoff.md#phase-4-交接) |
+| [磁暴密度擬合庫](data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite) | `storm_fit`、`storm_orbit_minute`、`analysis_metadata` | [Phase 5](../phase5/sqlite_handoff.md#phase-4-交接)、[Phase 6](../phase6/README.md#sqlite-交接)、[Phase 7](../phase7/README.md#sqlite-交接)；保存研究 [Phase 4 A](../phase4-a/README.md)、[Phase 4 B](../phase4-b/README.md) 讀 `storm_orbit_minute` |
 
 ## 使用前要知道
 

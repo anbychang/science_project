@@ -1,6 +1,6 @@
 # Phase 5 用平常日子學 R 的血緣
 
-狀態：[done: partial]，2026-12-27。方法、篩選與限制見[執行規格](execution_plan.md)。
+狀態：[done: partial]，2026-12-28。方法、篩選與限制見[執行規格](execution_plan.md)。
 
 - 輸入：Phase 1 分鐘庫（只讀 2023-07-01 至 2026-07-01 的列）、Phase 2 磁暴窗口庫、Phase 3 平靜基準庫、Phase 4 磁暴密度擬合庫。檔案入口見 [Phase 5 首頁](README.md#sqlite-交接)。
 - 輸出：`phases/phase5/data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite`（步驟 1）與 `phases/phase5/data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite`（步驟 2）。兩者都在本機重建，不納入 Git。
@@ -104,4 +104,4 @@ storm_history_test（derived；欄位節錄）
 ]
 ```
 
-`1717524000000000` 是 2024-06-04T18:00Z。`month` 是從 1970-01-01 起、每 30.4375 天一個月的編號，只用來分組驗證。`quiet_mean_1d` 為 null 表示截止點前 1 天的安靜圈少於 94 個。`log_r_near`、`near_age_days` 在 2026-12-27 以前叫 `log_r_near2`、`near2_age_days`。
+`1717524000000000` 是 2024-06-04T18:00Z。`month` 是從 1970-01-01 起、每 30.4375 天一個月的編號，只用來分組驗證。`quiet_mean_1d` 為 null 表示截止點前 1 天的安靜圈少於 94 個。`log_r_near`、`near_age_days` 在 2026-12-27 以前叫 `log_r_near2`、`near2_age_days`。`log_r_est`、`rmse_est` 在 2026-12-28 以前叫 `log_r_ridge`、`rmse_ridge`。

@@ -14,7 +14,7 @@
 
 | SQLite | 交接表 | 讀取方 |
 | --- | --- | --- |
-| [磁暴分數庫](data/sqlite/swarm_a_phase7_storm_scores.sqlite) | `storm_score`、`analysis_metadata` | Phase 7 報告。總分讀 `analysis_metadata.decay_diff`（兩組全部計分場）；逐場讀 `storm_score` 或 `analysis_metadata.per_storm` |
+| [磁暴分數庫](data/sqlite/swarm_a_phase7_storm_scores.sqlite) | `storm_score`、`orbit_score`、`storm_minute`、`analysis_metadata` | Phase 7 報告與出圖程式。總分讀 `analysis_metadata.decay_diff`（兩組全部計分場）；逐場讀 `storm_score`；逐圈下降讀 `orbit_score` |
 
 ## 使用前要知道
 
@@ -22,7 +22,7 @@
 - 只有 5 場，樣本很小，區間很寬。2026 年那一場的 SME 來自 CDPP，版本可能和訓練用的 SuperMAG 不同。[限制](report.md#限制)
 - 2014-07 至 2023-06 的 24 場是 2026-12-27 較早一次的結果，現在不是 Phase 7 的結果，只在報告中留作紀錄。[較早的 24 場](report.md#較早的-24-場結果2026-12-27)
 - 計分前，同一套程式在三年資料上重現了 Phase 5 的 25 個 `log_r_est` 與 Phase 6 的逐場誤差。[方法確認](report.md#方法確認)
-- 這是外部事件的回溯比較，不是事前預報。本報告沒有分開暴前平靜倍率 `R_near`（原名 `R_near2`）與 Ridge 其他特徵各自的貢獻。[解讀與限制](report.md#怎麼解讀)
+- 這是外部事件的回溯比較，不是事前預報。本報告沒有分開暴前平靜倍率 `R_near`（原名 `R_near2`）與 Ridge 其他特徵各自的貢獻。[共同現象](report.md#共同現象)、[可以主張與不能主張](report.md#可以主張與不能主張)
 
 ## 重跑
 

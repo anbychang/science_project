@@ -32,7 +32,7 @@
 | `space_weather` | UTC 00／03／06／09／12／15／18／21 時；F10.7 三欄為 sfu；Ap 七欄為來源指數 | 只有 `f107a_last81_sfu` 可為 NULL；缺 driver 不補值 |
 | `geomagnetic` | UTC 分鐘起點；`sym_h_nt, ae_nt` 為 nT；兩個 `*_version` 保留來源版本 | 各指數可獨立為 NULL；99999 不作觀測值 |
 | `swarm_a_density` | 原始 DNSAPOD 時刻，約 30 s；經緯度為 deg，高度為 m，兩種密度為 kg/m^3 | 兩種密度可各自為 NULL，但至少一種有效 |
-| `supermag_sme` | UTC 分鐘起點；`sme_nt` 為 nT；`sme_station_count` 為該分鐘的測站數 | 來源填值（999999 且 0 站）的 `sme_nt` 存 NULL。從 2026-04-30 起 SME 來自 CDPP，`sme_station_count` 都是 NULL |
+| `supermag_sme` | UTC 分鐘起點；`sme_nt` 為 nT；`sme_station_count` 為該分鐘的測站數 | SuperMAG 填值（999999 且 0 站）與 CDPP 填值（-1e31）的 `sme_nt` 存 NULL。從 2026-04-30 起 SME 來自 CDPP，`sme_station_count` 都是 NULL |
 | `gfz_ap` | GFZ definitive ap 的 3 小時格起點；`ap` 為來源指數 | 只收 `def` 狀態；非 `def` 時建庫失敗 |
 | `solar_daily` | UTC 日起點；`f107_obs_sfu` 為當日 `F10.7_OBS`，`f107_obs_center81_sfu` 為當日 `F10.7_OBS_CENTER81` | 只收 `OBS`、`INT`；其他類型不產生 row |
 

@@ -31,10 +31,10 @@
 | `B_eff` | 密度積分換成半長軸下降的比例，三年一個 | m^2/kg | 步驟 1 `analysis_metadata.b_eff_m2_kg` |
 | `K` | 從 block 起點累積的 `rho * sqrt(mu * a)` 梯形積分 | kg/m | 不保存 |
 | `Δa_POD` | POD 半長軸相對 block 起點的變化 | m | `storm_decay_minute.observed_delta_a_m` |
-| `Δa_model` | `-B_eff * K` | m | `predicted_m0_delta_a_m`、`predicted_ridge_delta_a_m` |
+| `Δa_model` | `-B_eff * K` | m | `storm_decay_minute.predicted_m0_delta_a_m`、`storm_decay_minute.predicted_ridge_delta_a_m` |
 | M0 | 完整 MSIS 的一圈平均密度 | kg/m^3 | Phase 4，不另存 |
-| Ridge | 平靜 MSIS 一圈平均 * `R_est` * `exp(G * H_orbit)` | kg/m^3 | 由 Phase 4、5 重算，不另存 |
-| 總下降改善率 | `1 - (Ridge 每場總下降誤差的平均絕對值) / (M0 的)`，25 場等權；Phase 6 唯一的評分 | 無因次 | `analysis_metadata.decay_diff` |
+| Ridge | 平靜 MSIS 一圈平均 * `R_est` * `exp(G_fit * H_orbit)`；`G_fit`、`H_orbit` 見 [Phase 4 交接規格](../phase4/sqlite_handoff.md#變數) | kg/m^3 | 由 Phase 4、5 重算，不另存 |
+| 總下降改善率 | `1 - (Ridge 每場總下降誤差的平均絕對值) / (M0 的)`，25 場等權；Phase 6 唯一的評分 | 無 | `analysis_metadata.decay_diff` |
 
 ### 完整算一次
 
@@ -81,11 +81,12 @@ Ridge 誤差   =  -66.6 m
 
 ## storm_decay
 
-總下降是該場 `orbit_score` 中可評分的相鄰圈變化加總。若圈對有中斷，各連續段的下降分開加總。
+一場一列，共 25 列。鍵是 `storm_id`。總下降是該場 `orbit_score` 中可評分的相鄰圈變化加總。若圈對有中斷，各連續段的下降分開加總。
 
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |
-| `orbit_count` | INTEGER | 加總的相鄰圈數，85 至 91 |
+| `storm_id` | TEXT | 磁暴場次 |
+| `orbit_count` | INTEGER | 加總的相鄰圈對數，85 至 91 |
 | `observed_delta_a_m` | REAL | POD 總下降，m |
 | `m0_error_m`、`ridge_error_m` | REAL | 模型總下降 - POD 總下降，m |
 
@@ -95,6 +96,7 @@ Ridge 誤差   =  -66.6 m
 
 | 欄位 | 型別 | 定義 |
 | --- | --- | --- |
+| `storm_id` | TEXT | 磁暴場次 |
 | `orbit_end_time_us` | INTEGER | 後一圈的最後一分鐘，UTC 微秒 |
 | `previous_orbit_end_time_us` | INTEGER | 前一圈的最後一分鐘 |
 | `pod_mean_a_m` | REAL | 後一圈的 POD 平均 `a`（`u` 加權），m |

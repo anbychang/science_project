@@ -11,7 +11,7 @@
 | Phase 2 | 25 場磁暴窗口。沿用現行起訖，不採用第二種起訖 |
 | Phase 3 | 輸出平靜期、平靜期 R 與平靜密度。SME 參考值維持 65 nT |
 | Phase 4 | 2026-12-26 改用「這一分鐘以前一整圈」的平均重建。25 場共用響應時間 4.75 小時，整體誤差 0.113044。4 A、4 B 已跟著重建 |
-| Phase 5 | 已交付 2,640 個練習樣本與 25 場倍率估計。Phase 4 到 Phase 5 的輸入與查法見[交接規格](../phases/phase5/sqlite_handoff.md#phase-4-交接) |
+| Phase 5 | 已交付 2,640 個練習樣本與 25 場倍率估計。2026-12-28 起 Ridge 估計統一叫 `R_est`，欄位 `log_r_est`、`rmse_est`（原 `log_r_ridge`、`rmse_ridge`），數值不變。Phase 4 到 Phase 5 的輸入與查法見[交接規格](../phases/phase5/sqlite_handoff.md#phase-4-交接) |
 | Phase 6 | 已使用 Phase 5 正式倍率。25 場總下降改善率為 41.64%，屬回溯比較。Phase 1 重建後 `B_eff` 相對變 1.6e-6，每場誤差最多變 1.3 mm，Anby 於 2026-12-27 接受。 [Phase 6 結果](../phases/phase6/README.md#使用前要知道) |
 | Phase 7 | 2026-12-27 改讀 Phase 1，只用 2023 年上半年 4 場與 2026 年 1 場（Anby 決定）。總下降改善率 61.00%，95% 區間 34.00% 至 76.01%，Ridge 5/5 場較接近 POD。只有 5 場，屬回溯比較。較早的 24 場結果只留作紀錄。 [Phase 7 結果](../phases/phase7/README.md#使用前要知道) |
 

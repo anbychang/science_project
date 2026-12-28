@@ -25,7 +25,7 @@
 - `space_weather` 取所在時段的 Ap，MSIS 取 GFZ 前一個已完成時段的 ap。F10.7A 的平均包含未來日期。
 - SME 在 2026-04-30 以前來自 SuperMAG，從 2026-04-30 起來自 CDPP 鏡像。CDPP 沒有測站數，所以這段的 `sme_station_count` 是 NULL。切換日記在 `driver_metadata.sme_cdpp_first_day`。
 - ESA 沒有 2020-10-19 至 2020-10-28 的 POD，也沒有 2020-10-18 至 2020-10-29 的 DNSAPOD。這是來源缺口，不補值。
-- 2023-07-01 至 2026-07-01 的 SYM-H 與 AE 都是速報或暫定資料。詳細版本與核對結果見 [Phase 0–1 審查](../../reports/phase0_1_audit.md#2-phase-0-原始資料)。
+- 整個範圍的 SYM-H 與 AE 都是京都的速報值或暫定值，沒有最終值。版本碼見[交接規格](sqlite_handoff.md#每個欄位的意思)，三年內的核對結果見 [Phase 0–1 審查](../../reports/phase0_1_audit.md#2-phase-0-原始資料)。
 
 ## 重跑
 

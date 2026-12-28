@@ -1,6 +1,6 @@
 # Phase 6 密度轉半長軸下降的血緣
 
-狀態：[done: descriptive]，2026-12-27。方法、篩選與限制見[執行規格](execution_plan.md)。
+狀態：[done: descriptive]，2026-12-28。方法、篩選與限制見[執行規格](execution_plan.md)。
 
 - 輸入：Phase 1 分鐘庫（只讀 `[2023-07-01, 2026-07-01)` 的列）、Phase 2 磁暴窗口庫、Phase 4 磁暴密度擬合庫、Phase 5 R 估計庫。
 - 輸出：`phases/phase6/data/sqlite/swarm_a_phase6_beff_2023_2026.sqlite`（P6.1）與 `phases/phase6/data/sqlite/swarm_a_phase6_storm_decay_2023_2026.sqlite`（P6.2 至 P6.4）。兩者都在本機重建，不納入 Git。
@@ -19,7 +19,7 @@ swarm_a_minute_features（Phase 1；UTC；欄位節錄）
 {
   minute_time_us: 1715224380000000 (us),
   usable: 1,
-  mean_semi_major_axis_m: 6.845435e+6 (m),
+  mean_semi_major_axis_m: 6.845e+6 (m),
   rho_l2_kg_m3: 5.239e-13 (kg/m^3),
   l2_sample_count: 2
 }
@@ -33,8 +33,8 @@ beff_block（derived；UTC）
     start_time_us: 1693501260000000 (us),
     stop_time_us: 1713149940000000 (us),
     minute_count: 327479,
-    observed_delta_a_m: -1.0584e+4 (m),
-    predicted_delta_a_m: -1.0597e+4 (m)
+    observed_delta_a_m: -1.058e+4 (m),
+    predicted_delta_a_m: -1.060e+4 (m)
   },
   ...
 ]
@@ -56,7 +56,7 @@ storm_orbit_minute（Phase 4；欄位節錄）
   storm_id: "S20240511T0214",
   minute_time_us: 1715224380000000 (us),
   h_orbit_nt: 2.102e+1 (nT),
-  rho_msis_quiet_orbit_kg_m3: 1.055e-12 (kg/m^3),
+  rho_msis_quiet_orbit_kg_m3: 1.716e-12 (kg/m^3),
   rho_msis_orbit_kg_m3: 1.740e-12 (kg/m^3)
 }
 storm_history_test（Phase 5；storm_id、log_r_est = -3.297e-1）
@@ -96,4 +96,4 @@ analysis_metadata：decay_diff = 0.4164，decay_diff_95 = 0.2302 to 0.5731
 storm_decay_minute（derived；每場每分鐘的 Δa_POD 與兩個 Δa_model）
 ```
 
-`1715224380000000` 是 2024-05-09T03:13Z，`S20240511T0214` 在 Phase 4 的第一個一圈平均分鐘（窗口從 t0 - 2 天開始，再扣掉第一圈）。
+`1715224380000000` 是 2024-05-09T03:13Z，`S20240511T0214` 在 Phase 4 的第一個一圈平均分鐘。Phase 2 窗口從 t0 前 31 圈（約 2 天）的 2024-05-09T01:38Z 開始；第一個一圈平均在 95 分鐘後。

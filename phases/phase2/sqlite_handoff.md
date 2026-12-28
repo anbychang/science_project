@@ -26,7 +26,7 @@
 使用規則：
 
 - 兩個時間都對齊 UTC 分鐘。
-- Phase 3 讀取 Phase 1 中 `start_time_us <= minute_time_us < end_time_us` 的列。
+- 下游讀取 Phase 1 中 `start_time_us <= minute_time_us < end_time_us` 的列。
 - 若窗口重疊，同一分鐘可屬於多場。所以輸出時，用場次與分鐘共同識別一列。現有 25 場的窗口沒有重疊。
 
 ## analysis_metadata
