@@ -73,6 +73,8 @@ def read_storms() -> dict:
         x = np.array([row[1:] for row in rows if row[0] == s], dtype=float)
         storms[s] = dict(window=windows[s], minute=minute_index(x[:, 0]), rho_msis=x[:, 1], rho_quiet=x[:, 2],
                          rho_l2=x[:, 3], h_nt=x[:, 4], log_r_est=r[s])
+    if any(np.isnan(v["rho_msis"]).any() for v in storms.values()):
+        raise ValueError("M0 needs the full-MSIS orbit mean on every Phase 4 minute.")
     if any(len(v["minute"]) == 0 for v in storms.values()):
         raise ValueError("A storm has no Phase 4 minutes.")
     return {"storms": storms, "gain_per_nt": gain}

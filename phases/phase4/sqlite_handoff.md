@@ -29,7 +29,7 @@ rho_fit[k,t] = rho_quiet_orbit[k,t] * R_fit[k] * exp(G_fit * H_orbit[t])
 - 窗口：只用這一分鐘**以前**的一整圈。`u` 是 Phase 1 的軌道角 `u_rad`，展開成連續遞增後，窗口是 `u` 落在 `(u[t] - 2*pi, u[t]]` 的分鐘，包含分鐘 `t` 本身。
 - 標籤：平均值標在窗口的結束分鐘 `t`。不使用前後各半圈的置中窗口，所以平均不用到 `t` 之後的資料。
 - 加權：每分鐘用 Phase 1 的 `paired_sample_count`（0、1 或 2 筆 30 秒樣本）加權。
-- 有效條件：窗口的開頭不早於該場第一分鐘（完整一圈）；窗口內實際樣本數至少是最多可能樣本數的 80%；三個平均值（`H`、觀測密度、平靜密度）都存在。
+- 有效條件：窗口的開頭不早於該場第一分鐘（完整一圈）；窗口內實際樣本數至少是最多可能樣本數的 80%；三個平均值（`H`、觀測密度、平靜密度）都存在。完整 MSIS 的一圈平均不是有效條件，缺值時存 NULL；Phase 5、6 遇到 NULL 會停止。
 - 代價：每場前約一圈（93 至 95 分鐘）沒有平均值。
 
 程式是 [calc_orbit_average.py](code/calc_orbit_average.py)。
@@ -118,7 +118,7 @@ rho_fit        = 6.530e-13 * 0.9343 * 1.095     = 6.68e-13 kg/m^3
 | `h_orbit_nt` | REAL | `H_orbit`，`tau_shared` 為 4.75 h，nT |
 | `rho_l2_orbit_kg_m3` | REAL | `rho_l2_orbit`，kg/m^3 |
 | `rho_msis_quiet_orbit_kg_m3` | REAL | `rho_quiet_orbit`，kg/m^3 |
-| `rho_msis_orbit_kg_m3` | REAL | Phase 1 完整 MSIS 密度 `rho_msis_kg_m3` 的一圈平均，供比較，kg/m^3 |
+| `rho_msis_orbit_kg_m3` | REAL | Phase 1 完整 MSIS 密度 `rho_msis_kg_m3` 的一圈平均，供比較，kg/m^3；缺值時為 NULL，2026-12-28 的輸出沒有 NULL |
 
 ## 誤差怎麼算
 

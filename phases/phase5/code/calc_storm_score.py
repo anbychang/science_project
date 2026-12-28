@@ -30,6 +30,8 @@ def scored_minutes(db: sqlite3.Connection, storm_id: str, cutoff_us: int) -> dic
         "SELECT h_orbit_nt,rho_l2_orbit_kg_m3,rho_msis_quiet_orbit_kg_m3,rho_msis_orbit_kg_m3"
         " FROM p4.storm_orbit_minute WHERE storm_id=? AND minute_time_us>=? ORDER BY minute_time_us",
         (storm_id, cutoff_us + SCORE_MARGIN_US)).fetchall(), float)
+    if np.isnan(rows[:, 3]).any():
+        raise ValueError(f"{storm_id}: a scored minute has no full-MSIS orbit mean.")
     return {"h": rows[:, 0], "z": np.log(rows[:, 1] / rows[:, 2]), "msis": np.log(rows[:, 3] / rows[:, 2])}
 
 

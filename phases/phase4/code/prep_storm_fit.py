@@ -111,13 +111,14 @@ def read_storm_windows(db):
 
 
 def orbit_minutes(windows, response_by_minute):
-    """Return the orbit-mean SME response and densities on every minute with a valid window."""
+    """Return the orbit-mean SME response and densities on every minute with a valid window.
+    A window is valid with the three fit means (H, L2, quiet); the full-MSIS mean may be NaN."""
     names, index, time_us, response, observed, quiet, full_msis = [], [], [], [], [], [], []
     for number, window in enumerate(windows):
         means = [window.orbit_mean(values) for values in (
             response_by_minute[window.minute_index], window.rho_l2_kg_m3,
             window.rho_msis_quiet_kg_m3, window.rho_msis_kg_m3)]
-        valid = window.support["valid"] & np.all(np.isfinite(means), axis=0)
+        valid = window.support["valid"] & np.all(np.isfinite(means[:3]), axis=0)
         names.append(window.storm_id)
         index.append(np.full(int(valid.sum()), number))
         time_us.append(window.time_us[valid])
@@ -188,12 +189,12 @@ def write_storm_minutes(db, storm_names, indices, time_us, columns):
             h_orbit_nt REAL NOT NULL,
             rho_l2_orbit_kg_m3 REAL NOT NULL CHECK(rho_l2_orbit_kg_m3 > 0),
             rho_msis_quiet_orbit_kg_m3 REAL NOT NULL CHECK(rho_msis_quiet_orbit_kg_m3 > 0),
-            rho_msis_orbit_kg_m3 REAL NOT NULL CHECK(rho_msis_orbit_kg_m3 > 0),
+            rho_msis_orbit_kg_m3 REAL CHECK(rho_msis_orbit_kg_m3 IS NULL OR rho_msis_orbit_kg_m3 > 0),
             PRIMARY KEY (storm_id, minute_time_us)
         ) WITHOUT ROWID
     """)
     db.executemany("INSERT INTO storm_orbit_minute VALUES (?,?,?,?,?,?)", (
-        (str(storm_names[index]), int(time), *(float(value) for value in row))
+        (str(storm_names[index]), int(time), *(float(value) if np.isfinite(value) else None for value in row))
         for index, time, *row in zip(indices, time_us, *columns, strict=True)
     ))
 
