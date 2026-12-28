@@ -10,7 +10,7 @@
 
 **輸入**是 [Phase 1 分鐘表](../phase1/README.md#正式交付)（只讀 2023-07-01 至 2026-07-01 的列）、[Phase 2 磁暴窗口](../phase2/README.md#正式交付)、[Phase 4 磁暴密度擬合庫](../phase4/README.md#正式交付)和 [Phase 5 倍率估計庫](../phase5/README.md#正式交付)。
 
-Phase 6 讀 Phase 4 的磁暴一圈密度，以及 Phase 5 的 `storm_history_test.log_r_ridge`。各場用 `storm_id` 配對，並核對兩階段的增益相同。[交接規格](sqlite_handoff.md#phase-5-交接)
+Phase 6 讀 Phase 4 的磁暴一圈密度，以及 Phase 5 的 `storm_history_test.log_r_est`。各場用 `storm_id` 配對，並核對兩階段的增益相同。[交接規格](sqlite_handoff.md#phase-5-交接)
 
 ### 正式交付
 

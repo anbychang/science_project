@@ -37,7 +37,7 @@ K[n]  = Σ (f[j-1] + f[j]) / 2 * 60 s,   f = rho * sqrt(mu * a)   （從 block �
 | 名稱 | 密度 | 來源 |
 | --- | --- | --- |
 | M0 | 完整 MSIS 的一圈平均 | Phase 4 `storm_orbit_minute.rho_msis_orbit_kg_m3` |
-| Ridge | 平靜 MSIS 一圈平均 * `R_est` * `exp(G * H_orbit)` | Phase 4 `rho_msis_quiet_orbit_kg_m3`、`h_orbit_nt`；Phase 5 `storm_history_test.log_r_ridge`、`gain_per_nt` |
+| Ridge | 平靜 MSIS 一圈平均 * `R_est` * `exp(G * H_orbit)` | Phase 4 `rho_msis_quiet_orbit_kg_m3`、`h_orbit_nt`；Phase 5 `storm_history_test.log_r_est`、`gain_per_nt` |
 
 - 採用 Phase 4 `storm_orbit_minute` 中 Phase 1 POD 半長軸和軌道相位都可用的分鐘。範圍涵蓋整個 Phase 2 窗口內符合條件的分鐘。
 - 兩個模型用同一批分鐘、同一批 block、同一個 `a`、同一個 `B_eff`，只有密度不同。

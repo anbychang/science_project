@@ -13,7 +13,7 @@ prep_phase7_scores.py -> build()
 Phase 1 SYM-H -> Phase 2 規則找 2023h1 [2023-01-01, 2023-07-01) 與 2026 [2026-07-01, Phase 1 結束) 的磁暴
 -> 資料段（窗口前 45 天至窗口後 2 天）的 Phase 1 分鐘
 + G、τ、Kalman q/r、Ridge（由 Phase 5 pseudo_sample 重建）、B_eff
--> Phase 2 窗口 -> 平靜 MSIS 與 H -> 一圈平均 -> ln R_ridge -> M0、Ridge 的總下降誤差
+-> Phase 2 窗口 -> 平靜 MSIS 與 H -> 一圈平均 -> ln R_est -> M0、Ridge 的總下降誤差
 decay_diff = 1 - mean|Ridge 誤差| / mean|M0 誤差|（兩組全部計分場）
 ```
 
@@ -57,7 +57,7 @@ storm_score（derived；UTC）
     t0_time_us: 1783149180000000 (us),
     symh_min_nt: -179.0 (nT),
     log_r_near: -0.2992,
-    log_r_ridge: -0.1948,
+    log_r_est: -0.1948,
     orbit_count: 91,
     observed_delta_a_m: -359.67 (m),
     m0_error_m: -61.52 (m),

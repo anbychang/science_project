@@ -21,7 +21,7 @@
 - 5 場的總下降改善率為 **61.00%**，95% 場次重抽樣區間為 **34.00% 至 76.01%**，Ridge 在 5/5 場比較接近 POD。[結果](report.md#結論)
 - 只有 5 場，樣本很小，區間很寬。2026 年那一場的 SME 來自 CDPP，版本可能和訓練用的 SuperMAG 不同。[限制](report.md#限制)
 - 2014-07 至 2023-06 的 24 場是 2026-12-27 較早一次的結果，現在不是 Phase 7 的結果，只在報告中留作紀錄。[較早的 24 場](report.md#較早的-24-場結果2026-12-27)
-- 計分前，同一套程式在三年資料上重現了 Phase 5 的 25 個 `log_r_ridge` 與 Phase 6 的逐場誤差。[方法確認](report.md#方法確認)
+- 計分前，同一套程式在三年資料上重現了 Phase 5 的 25 個 `log_r_est` 與 Phase 6 的逐場誤差。[方法確認](report.md#方法確認)
 - 這是外部事件的回溯比較，不是事前預報。本報告沒有分開暴前平靜倍率 `R_near`（原名 `R_near2`）與 Ridge 其他特徵各自的貢獻。[解讀與限制](report.md#怎麼解讀)
 
 ## 重跑
@@ -30,7 +30,10 @@
 
 ```powershell
 .\.orekitvenv\Scripts\python.exe -B -m phases.phase7.code.prep_phase7_scores
+.\.orekitvenv\Scripts\python.exe -B -m phases.phase7.code.prep_phase7_figures
 ```
+
+第二行從分數庫畫出每場的軌道下降圖，存到 `figures/`。
 
 ## 測試
 
@@ -42,6 +45,6 @@ python -m pytest phases/phase7/tests -q
 
 | 類別 | 入口 |
 | --- | --- |
-| 程式與測試 | [資料段](code/calc_phase7_segments.py)、[各場計算](code/calc_phase7_storms.py)、[輸入載入](code/load_phase7_inputs.py)、[計分](code/prep_phase7_scores.py)、[測試](tests/) |
+| 程式與測試 | [資料段](code/calc_phase7_segments.py)、[各場計算](code/calc_phase7_storms.py)、[輸入載入](code/load_phase7_inputs.py)、[計分](code/prep_phase7_scores.py)、[畫圖](code/prep_phase7_figures.py)、[測試](tests/) |
 | SQLite | [正式交付](#正式交付) |
 | Markdown | [交接規格](sqlite_handoff.md)、[執行規格](execution_plan.md)、[資料血緣](lineage.md)、[驗證與結果](report.md) |

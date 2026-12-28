@@ -94,9 +94,10 @@ def ridge_features(m: dict, quiet: np.ndarray, h: np.ndarray, cuts: np.ndarray, 
     return np.array([history.features(int(c), lv) for c, lv in zip(cuts, levels)])
 
 
-def storm_decay(m: dict, quiet: np.ndarray, h: np.ndarray, window: tuple[int, int], log_r_ridge: float,
+def storm_decay(m: dict, quiet: np.ndarray, h: np.ndarray, window: tuple[int, int], log_r_est: float,
                 frozen: Frozen) -> dict:
-    """Phase 4 one-orbit means on the window minutes, then Phase 6 total-decay errors of M0 and Ridge."""
+    """Phase 4 one-orbit means on the window minutes, then Phase 6 total-decay errors of M0 and Ridge.
+    Also returns the per-orbit scores and the window minutes (SYM-H, one-orbit densities) for figures."""
     t = m["time_us"]
     lo, hi = np.searchsorted(t, window[0]), np.searchsorted(t, window[1])
     w = np.arange(lo, hi)
@@ -111,12 +112,20 @@ def storm_decay(m: dict, quiet: np.ndarray, h: np.ndarray, window: tuple[int, in
     minute, a = minute[keep], m["a"][minute[keep]]
     block = blocks(minute)
     density = {"m0": msis_orbit[keep],
-               "ridge": quiet_orbit[keep] * np.exp(log_r_ridge + frozen.gain_per_nt * h_orbit[keep])}
+               "ridge": quiet_orbit[keep] * np.exp(log_r_est + frozen.gain_per_nt * h_orbit[keep])}
     predicted = {k: -frozen.b_eff_m2_kg * cumulative_kernel(v, a, block) for k, v in density.items()}
     ws = w[pod_ok[w]]
     scores = orbit_scores(complete_orbits(ws, m["u_rad"][ws], m["a"][ws]), minute, block, predicted)
+    ridge_all = quiet[w] * np.nan
+    ridge_all[valid] = quiet_orbit * np.exp(log_r_est + frozen.gain_per_nt * h_orbit)
+    l2_all, msis_all = (np.where(valid, v, np.nan) for v in (means[1], means[3]))
+    window_minutes = [(int(t[i]), float(m["sym_h"][i]), float(l2_all[j]), float(msis_all[j]), float(ridge_all[j]))
+                      for j, i in enumerate(w)]
+    orbits = [(int(t[e0]), int(t[e1]), float(a1), float(d), float(p["m0"] - d), float(p["ridge"] - d))
+              for e0, e1, a1, d, p in scores]
     return {"orbit_count": len(scores), "observed_delta_a_m": float(sum(d for *_, d, _ in scores)),
-            **{f"{k}_error_m": float(sum(p[k] - d for *_, d, p in scores)) for k in ("m0", "ridge")}}
+            **{f"{k}_error_m": float(sum(p[k] - d for *_, d, p in scores)) for k in ("m0", "ridge")},
+            "orbits": orbits, "window_minutes": window_minutes}
 
 
 def segment_results(m: dict, frozen: Frozen, quiet: np.ndarray | None = None) -> list[dict]:
@@ -134,11 +143,11 @@ def segment_results(m: dict, frozen: Frozen, quiet: np.ndarray | None = None) ->
             results.append({**row, "reason": "no complete Phase 2 window"})
             continue
         row["window_start_time_us"], row["window_end_time_us"] = event["window"]
-        row["log_r_near"], row["log_r_ridge"] = float(x[0]), float(x[0] + frozen.ridge(x[None, :])[0])
-        if not math.isfinite(row["log_r_ridge"]):
+        row["log_r_near"], row["log_r_est"] = float(x[0]), float(x[0] + frozen.ridge(x[None, :])[0])
+        if not math.isfinite(row["log_r_est"]):
             results.append({**row, "reason": "no quiet block before the cutoff (R_near missing)"})
             continue
-        row.update(storm_decay(m, quiet, h, event["window"], row["log_r_ridge"], frozen))
+        row.update(storm_decay(m, quiet, h, event["window"], row["log_r_est"], frozen))
         if row["orbit_count"] == 0:
             row["reason"] = "no complete orbit pair"
         results.append(row)

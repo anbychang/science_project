@@ -136,7 +136,7 @@ SQLite 路徑見[資料血緣](lineage.md)。
 | `minute_quiet_msis` | `time_us` | 三年每分鐘的平靜 MSIS |
 | `minute_orbit_r` | `time_us` | 每分鐘的一圈 `ln R` 與是否為安靜圈 |
 | `pseudo_sample` | `cutoff_time_us` | 練習題的月份、答案與 12 個特徵 |
-| `storm_history_test` | `storm_id` | 25 場各方法的 `ln R` 與評分 RMSE |
+| `storm_history_test` | `storm_id` | 25 場各方法的 `ln R` 與評分 RMSE。Phase 6 讀取 `log_r_est`，取指數得到 `R_est` |
 | `analysis_metadata` | `name` | 規則、分數與來源指紋 |
 
 ## 程式

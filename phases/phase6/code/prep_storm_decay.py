@@ -61,7 +61,7 @@ def build() -> dict[str, str]:
         a = a_full[m]
         block = blocks(m)
         density = {"m0": s["rho_msis"][keep],
-                   "ridge": s["rho_quiet"][keep] * np.exp(s["log_r_ridge"] + gain * s["h_nt"][keep])}
+                   "ridge": s["rho_quiet"][keep] * np.exp(s["log_r_est"] + gain * s["h_nt"][keep])}
         predicted = {k: -b_eff * cumulative_kernel(v, a, block) for k, v in density.items()}
         observed = a - a[block_starts(block)]
         minute_rows += [(storm_id, time_us(m[j]), int(block[j]), float(observed[j]),
@@ -83,7 +83,7 @@ def build() -> dict[str, str]:
     metadata = {
         "method_version": METHOD,
         "status": "retrospective description with one fixed B_eff; not a forecast",
-        "models": "m0: Phase 4 one-orbit full MSIS; ridge: Phase 4 one-orbit quiet MSIS * exp(Phase 5 log_r_ridge"
+        "models": "m0: Phase 4 one-orbit full MSIS; ridge: Phase 4 one-orbit quiet MSIS * exp(Phase 5 log_r_est"
                   " + G * h_orbit_nt)",
         "minutes": "Phase 4 storm_orbit_minute keys with a usable Phase 1 POD a; a new block after a missing minute",
         "orbits": "complete orbits from one u = 0 crossing to the next inside the Phase 2 window, no missing"

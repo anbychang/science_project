@@ -55,12 +55,12 @@ def minute_index(time_us) -> np.ndarray:
 def read_storms() -> dict:
     """Output: storm ids, Phase 2 windows, Phase 4 orbit-mean minutes and the Phase 5 R and G.
     Each storm has: window (start_us, end_us), minute (index), rho_msis, rho_quiet, rho_l2, h_nt,
-    log_r_ridge."""
+    log_r_est."""
     with closing(read_only(PHASE2)) as p2, closing(read_only(PHASE4)) as p4, closing(read_only(PHASE5)) as p5:
         windows = {s: (a, b) for s, a, b in p2.execute("SELECT storm_id,start_time_us,end_time_us FROM storm_window")}
         gain = float(dict(p5.execute("SELECT name,value FROM analysis_metadata"))["gain_per_nt"])
         g4 = float(dict(p4.execute("SELECT name,value FROM analysis_metadata"))["gain_per_nt"])
-        r = dict(p5.execute("SELECT storm_id,log_r_ridge FROM storm_history_test"))
+        r = dict(p5.execute("SELECT storm_id,log_r_est FROM storm_history_test"))
         rows = p4.execute("SELECT storm_id,minute_time_us,rho_msis_orbit_kg_m3,rho_msis_quiet_orbit_kg_m3,"
                           "rho_l2_orbit_kg_m3,h_orbit_nt FROM storm_orbit_minute ORDER BY storm_id,minute_time_us"
                           ).fetchall()
@@ -72,7 +72,7 @@ def read_storms() -> dict:
     for s in sorted(windows):
         x = np.array([row[1:] for row in rows if row[0] == s], dtype=float)
         storms[s] = dict(window=windows[s], minute=minute_index(x[:, 0]), rho_msis=x[:, 1], rho_quiet=x[:, 2],
-                         rho_l2=x[:, 3], h_nt=x[:, 4], log_r_ridge=r[s])
+                         rho_l2=x[:, 3], h_nt=x[:, 4], log_r_est=r[s])
     if any(len(v["minute"]) == 0 for v in storms.values()):
         raise ValueError("A storm has no Phase 4 minutes.")
     return {"storms": storms, "gain_per_nt": gain}

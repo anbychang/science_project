@@ -35,7 +35,7 @@ Phase 7 不另存原始檔或分鐘表，直接唯讀 Phase 1 分鐘庫。Phase 
 | 特徵缺值的補值 | Phase 5 `pseudo_sample` 各特徵的中位數 |
 | `B_eff` | Phase 6 有效比例庫 |
 
-Ridge 重建後，必須重現 Phase 5 `storm_history_test.log_r_ridge` 的 25 個值（差 < 1e-9），否則停止。
+Ridge 重建後，必須重現 Phase 5 `storm_history_test.log_r_est` 的 25 個值（差 < 1e-9），否則停止。
 
 ## 執行步驟
 
@@ -49,7 +49,7 @@ Ridge 重建後，必須重現 Phase 5 `storm_history_test.log_r_ridge` 的 25 �
 ### 步驟 1：三年核對
 
 - 平靜 MSIS 抽查 2,000 分鐘，和 Phase 5 `minute_quiet_msis` 的相對差必須 <= 1e-12。
-- 25 場的 `log_r_ridge` 和 Phase 5 的差必須 <= 1e-9。
+- 25 場的 `log_r_est` 和 Phase 5 的差必須 <= 1e-9。
 - 每場總下降誤差和 Phase 6 的差必須 <= 1e-6 m，圈數必須相同。
 - 2026-04-30 起的 SME 和 Phase 3–5 一樣當作缺值。
 
@@ -62,7 +62,7 @@ Ridge 重建後，必須重現 Phase 5 `storm_history_test.log_r_ridge` 的 25 �
 1. Phase 2：磁暴窗口。
 2. Phase 3：平靜期與每分鐘的平靜 MSIS 密度。
 3. Phase 4：一圈平均的 L2、MSIS、平靜 MSIS 與 H。
-4. Phase 5：截止點（t0 - 24 h）以前的 12 個特徵，Kalman 從資料段起點開始濾波，再用凍結的 Ridge 算 `log_r_ridge`。
+4. Phase 5：截止點（t0 - 24 h）以前的 12 個特徵，Kalman 從資料段起點開始濾波，再用凍結的 Ridge 算 `log_r_est`。
 5. Phase 6：固定 `B_eff`，算 M0、Ridge 的累積下降與完整圈的總下降誤差。
 
 Phase 5 原本從三年起點一路濾波。以現在的 `q`、`r`，Kalman 約 1 到 2 天就不再受起始值影響，所以 45 天足夠。這個差異寫進報告。

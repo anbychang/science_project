@@ -96,9 +96,9 @@ storm_history_test（derived；欄位節錄）
     quiet_group: 7,
     log_r_after: -4.665e-1,
     log_r_near: -4.612e-1,
-    log_r_ridge: -3.297e-1,
+    log_r_est: -3.297e-1,
     rmse_near: 2.245e-1,
-    rmse_ridge: 2.628e-1
+    rmse_est: 2.628e-1
   },
   ...
 ]

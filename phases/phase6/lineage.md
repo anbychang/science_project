@@ -59,7 +59,7 @@ storm_orbit_minute（Phase 4；欄位節錄）
   rho_msis_quiet_orbit_kg_m3: 1.055e-12 (kg/m^3),
   rho_msis_orbit_kg_m3: 1.740e-12 (kg/m^3)
 }
-storm_history_test（Phase 5；storm_id、log_r_ridge = -3.297e-1）
+storm_history_test（Phase 5；storm_id、log_r_est = -3.297e-1）
 analysis_metadata（Phase 5；gain_per_nt）
 analysis_metadata（P6.1；b_eff_m2_kg）
 storm_window（Phase 2；storm_id、start_time_us、end_time_us）

@@ -43,7 +43,7 @@ R_GRID = (0.001, 0.003, 0.01, 0.03)
 RIDGE_ALPHAS = (0.1, 1.0, 10.0, 100.0)
 GB = dict(max_iter=300, learning_rate=0.05, max_depth=3, min_samples_leaf=30, random_state=0)
 METHODS = ("R_near", "Kalman", "Ridge", "gradient boosting")
-COLUMNS = ("near", "kalman", "ridge", "boosting")
+COLUMNS = ("near", "kalman", "est", "boosting")  # est: Ridge, the chosen R_est
 SCHEMA = f"""
 CREATE TABLE pseudo_sample (cutoff_time_us INTEGER PRIMARY KEY NOT NULL, month INTEGER NOT NULL,
     target_log_r REAL NOT NULL, {", ".join(f"{name} REAL" for name in FEATURES)}) WITHOUT ROWID;

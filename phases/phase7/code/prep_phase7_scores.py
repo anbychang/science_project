@@ -1,7 +1,7 @@
 """Score the Phase 7 storms with frozen Phase 4-6 parameters.
 
 Run from the project root: .\\.orekitvenv\\Scripts\\python.exe -B -m phases.phase7.code.prep_phase7_scores
-Step 1 runs the same code on the three-year Phase 1 table and must reproduce Phase 5 log_r_ridge and
+Step 1 runs the same code on the three-year Phase 1 table and must reproduce Phase 5 log_r_est and
 Phase 6 storm_decay for the 25 storms; otherwise it stops. Step 2 finds the Phase 7 storms in the Phase 1
 table with the Phase 2 rule and scores them: set 2023h1 [2023-01-01, 2023-07-01) and set 2026 from 2026-07-01.
 """
@@ -32,15 +32,21 @@ QUIET_CHECK_MINUTES = 2000
 SCHEMA = """
 CREATE TABLE storm_score (storm_id TEXT PRIMARY KEY NOT NULL, storm_set TEXT NOT NULL, segment_id INTEGER NOT NULL,
     t0_time_us INTEGER NOT NULL, symh_min_nt REAL NOT NULL, window_start_time_us INTEGER,
-    window_end_time_us INTEGER, log_r_near REAL, log_r_ridge REAL, orbit_count INTEGER,
+    window_end_time_us INTEGER, log_r_near REAL, log_r_est REAL, orbit_count INTEGER,
     observed_delta_a_m REAL, m0_error_m REAL, ridge_error_m REAL, scored INTEGER NOT NULL,
     reason TEXT) WITHOUT ROWID;
+CREATE TABLE orbit_score (storm_id TEXT NOT NULL, orbit_end_time_us INTEGER NOT NULL,
+    previous_orbit_end_time_us INTEGER NOT NULL, pod_mean_a_m REAL NOT NULL, observed_delta_a_m REAL NOT NULL,
+    m0_error_m REAL NOT NULL, ridge_error_m REAL NOT NULL, PRIMARY KEY (storm_id, orbit_end_time_us)) WITHOUT ROWID;
+CREATE TABLE storm_minute (storm_id TEXT NOT NULL, minute_time_us INTEGER NOT NULL, sym_h_nt REAL,
+    rho_l2_orbit_kg_m3 REAL, rho_m0_orbit_kg_m3 REAL, rho_ridge_orbit_kg_m3 REAL,
+    PRIMARY KEY (storm_id, minute_time_us)) WITHOUT ROWID;
 CREATE TABLE analysis_metadata (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID;
 """
 
 
 def three_year_check(frozen) -> str:
-    """Reproduce Phase 5 log_r_ridge and Phase 6 storm errors on the three-year table, or stop."""
+    """Reproduce Phase 5 log_r_est and Phase 6 storm errors on the three-year table, or stop."""
     m = read_clock(PHASE1, *THREE_YEARS)
     sme_stop = next(limit.start_us for limit in LIMITS if limit.name == "sme_few_stations")
     m["sme"][m["time_us"] >= sme_stop] = np.nan  # as Phase 3-5
@@ -56,18 +62,18 @@ def three_year_check(frozen) -> str:
         raise ValueError(f"Quiet MSIS differs from Phase 5 by {quiet_error:.3g}.")
     results = {r["storm_id"]: r for r in segment_results(m, frozen, quiet)}
     with closing(read_only(PHASE5)) as p5, closing(read_only(PHASE6_DECAY)) as p6:
-        ridge = dict(p5.execute("SELECT storm_id,log_r_ridge FROM storm_history_test"))
+        ridge = dict(p5.execute("SELECT storm_id,log_r_est FROM storm_history_test"))
         decay = {s: (n, m0, rd) for s, n, m0, rd in
                  p6.execute("SELECT storm_id,orbit_count,m0_error_m,ridge_error_m FROM storm_decay")}
     if set(results) != set(ridge) or set(ridge) != set(decay):
         raise ValueError("The three-year storms differ from Phase 5 and Phase 6.")
-    r_error = max(abs(results[s]["log_r_ridge"] - v) for s, v in ridge.items())
+    r_error = max(abs(results[s]["log_r_est"] - v) for s, v in ridge.items())
     a_error = max(max(abs(results[s]["m0_error_m"] - m0), abs(results[s]["ridge_error_m"] - rd))
                   for s, (_, m0, rd) in decay.items())
     counts = all(results[s]["orbit_count"] == n for s, (n, _, _) in decay.items())
     if not (r_error <= 1e-9 and a_error <= 1e-6 and counts):
         raise ValueError(f"Three-year check failed: ln R {r_error:.3g}, decay {a_error:.3g} m, counts {counts}.")
-    return (f"25 storms reproduced: max |ln R_ridge diff| {r_error:.3g}, max |decay error diff| {a_error:.3g} m;"
+    return (f"25 storms reproduced: max |ln R_est diff| {r_error:.3g}, max |decay error diff| {a_error:.3g} m;"
             f" quiet MSIS max relative diff {quiet_error:.3g} on {QUIET_CHECK_MINUTES} minutes")
 
 
@@ -92,7 +98,8 @@ def build() -> dict[str, str]:
     check = three_year_check(frozen)
     print(check, flush=True)
     found = storm_set_segments()
-    rows = []
+    rows, orbit_rows, minute_rows = [], [], []
+    finite = lambda v: v if np.isfinite(v) else None  # noqa: E731
     for segment_id, (storm_set, set_start, start, stop) in enumerate(found):
         for r in segment_results(read_clock(PHASE1, start, stop), frozen):
             if r["t0_time_us"] < set_start:
@@ -100,8 +107,10 @@ def build() -> dict[str, str]:
             scored = int("reason" not in r)
             rows.append((r["storm_id"], storm_set, segment_id, r["t0_time_us"], r["symh_min_nt"],
                          r.get("window_start_time_us"), r.get("window_end_time_us"), r.get("log_r_near"),
-                         r.get("log_r_ridge"), r.get("orbit_count"), r.get("observed_delta_a_m"),
+                         r.get("log_r_est"), r.get("orbit_count"), r.get("observed_delta_a_m"),
                          r.get("m0_error_m"), r.get("ridge_error_m"), scored, r.get("reason")))
+            orbit_rows += [(r["storm_id"], e1, e0, *rest) for e0, e1, *rest in r.get("orbits", [])]
+            minute_rows += [(r["storm_id"], t, *(finite(v) for v in values)) for t, *values in r.get("window_minutes", [])]
         print(f"segment {segment_id + 1}/{len(found)} scored", flush=True)
     ids = [r[0] for r in rows]
     if len(ids) != len(set(ids)):
@@ -130,7 +139,8 @@ def build() -> dict[str, str]:
         **{f"{name}_sha256": sha256_file(path) for name, path in
            (("phase1", PHASE1), ("phase4", PHASE4), ("phase5", PHASE5), ("phase6_beff", PHASE6_BEFF))},
     }
-    write_sqlite(OUTPUT, SCHEMA, {"storm_score": rows, "analysis_metadata": metadata.items()})
+    write_sqlite(OUTPUT, SCHEMA, {"storm_score": rows, "orbit_score": orbit_rows, "storm_minute": minute_rows,
+                                  "analysis_metadata": metadata.items()})
     return metadata
 
 

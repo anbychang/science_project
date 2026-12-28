@@ -16,9 +16,9 @@ Phase 5 直接讀取 Phase 4 儲存的磁暴一圈平均、逐場擬合與共用
 
 | SQLite | 交接表 | 讀取方 |
 | --- | --- | --- |
-| [倍率估計庫](data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite) | `pseudo_sample`、`storm_history_test`、`analysis_metadata` | Phase 6 依 `storm_id` 讀取 `log_r_ridge` |
+| [倍率估計庫](data/sqlite/swarm_a_phase5_r_history_2023_2026.sqlite) | `pseudo_sample`、`storm_history_test`、`analysis_metadata` | Phase 6 依 `storm_id` 讀取 `log_r_est` |
 
-`log_r_ridge` 存的是自然對數。取 `exp(log_r_ridge)` 可得倍率 `R_est`。[一圈倍率庫](data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite)供本階段第二步使用。
+`log_r_est` 存的是自然對數。取 `exp(log_r_est)` 可得倍率 `R_est`。[一圈倍率庫](data/sqlite/swarm_a_phase5_orbit_r_2023_2026.sqlite)供本階段第二步使用。
 
 ## 使用前要知道
 

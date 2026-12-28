@@ -52,8 +52,8 @@ ln R_est[k]  = ln R_near[k] + Ridge 修正量[k]
 | 截止點 | 能用的資料到這裡為止 | 磁暴：`t0 - 24 h`；練習題：假設的時刻 | UTC | `pseudo_sample.cutoff_time_us` |
 | `R_after[k]` | 答案：截止點 + 95 分鐘以後最好的常數 R | 評分分鐘上 `log_r_orbit` 的平均，等於最小平方擬合 | 無 | `storm_history_test.log_r_after`（`ln`） |
 | `R_near[k]` | 從截止點往前找到第一段安靜 3 圈的 R（原名 `R_near2`） | [執行規格](execution_plan.md#名稱) | 無 | `log_r_near`（`ln`） |
-| Ridge 修正量 | 依 12 個特徵把 `R_near` 往上或往下修多少 | 用 2,640 題練習題訓練的 Ridge | 無 | 不保存；`log_r_ridge - log_r_near` |
-| `R_est[k]` | Phase 5 的估計 | `ln R_near + 修正量` | 無 | `storm_history_test.log_r_ridge`（`ln`） |
+| Ridge 修正量 | 依 12 個特徵把 `R_near` 往上或往下修多少 | 用 2,640 題練習題訓練的 Ridge | 無 | 不保存；`log_r_est - log_r_near` |
+| `R_est[k]` | Phase 5 的估計 | `ln R_near + 修正量` | 無 | `storm_history_test.log_r_est`（`ln`） |
 
 `R_quiet`、卡爾曼濾波與梯度提升只當對手，一起存在 `storm_history_test`，不參與 `R_est`。
 
@@ -134,9 +134,9 @@ ln R_after  = -0.077
 | `log_r_quiet` | REAL | `ln R_quiet` |
 | `log_r_near` | REAL | `ln R_near`（3 圈版本，原欄名 `log_r_near2`） |
 | `log_r_kalman` | REAL | 卡爾曼濾波在截止點的估計 |
-| `log_r_ridge` | REAL | `ln R_est` |
+| `log_r_est` | REAL | `ln R_est`，即 Ridge 的估計（2026-12-28 前欄名 `log_r_ridge`；`rmse_est` 前名 `rmse_ridge`） |
 | `log_r_boosting` | REAL | 梯度提升的估計 |
-| `rmse_near`、`rmse_kalman`、`rmse_ridge`、`rmse_boosting` | REAL | 該場評分分鐘上的 `ln` 密度 RMSE，算法見下方 |
+| `rmse_near`、`rmse_kalman`、`rmse_est`、`rmse_boosting` | REAL | 該場評分分鐘上的 `ln` 密度 RMSE，算法見下方 |
 
 ## 誤差怎麼算
 

@@ -22,7 +22,7 @@
 
 ## Phase 5 交接
 
-以唯讀方式開啟 [Phase 5 倍率估計庫](../phase5/README.md#正式交付)。用 `storm_id` 連接 `storm_history_test.log_r_ridge` 與 Phase 2 的磁暴窗口。Phase 4 提供對應場次的一圈密度與 SME 響應。Phase 6 核對 Phase 2、5 的 25 個場次，以及 Phase 4、5 的 `gain_per_nt`，再用 `exp(log_r_ridge + gain_per_nt * h_orbit_nt)` 乘上平靜密度。輸出保存輸入的檔案指紋。
+以唯讀方式開啟 [Phase 5 倍率估計庫](../phase5/README.md#正式交付)。用 `storm_id` 連接 `storm_history_test.log_r_est` 與 Phase 2 的磁暴窗口。Phase 4 提供對應場次的一圈密度與 SME 響應。Phase 6 核對 Phase 2、5 的 25 個場次，以及 Phase 4、5 的 `gain_per_nt`，再用 `exp(log_r_est + gain_per_nt * h_orbit_nt)` 乘上平靜密度。輸出保存輸入的檔案指紋。
 
 ## 變數
 

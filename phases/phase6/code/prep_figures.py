@@ -116,7 +116,7 @@ def decay_time(db):
 def density_time(gain: float):
     def draw(ax, storm_id, s):
         t = days(START_US + s["minute"] * MINUTE_US, t0_us(storm_id))
-        ridge = s["rho_quiet"] * np.exp(s["log_r_ridge"] + gain * s["h_nt"])
+        ridge = s["rho_quiet"] * np.exp(s["log_r_est"] + gain * s["h_nt"])
         for k, v in (("L2", s["rho_l2"]), ("m0", s["rho_msis"]), ("ridge", ridge)):
             ax.plot(t, v * 1e12, color=COLOR[k], linewidth=1.2 if k == "L2" else 1.5)
     storm_grid("One-orbit mean density through each storm window", "ρ (10⁻¹² kg/m³)", draw,
