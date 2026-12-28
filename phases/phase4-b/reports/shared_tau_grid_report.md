@@ -56,6 +56,8 @@ Phase 4 一圈平均密度 + Phase 1 SME
 
 ## 資料與篩選
 
+2026-12-28 註：Phase 1 分鐘表現為 `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite`；Phase 2–6 仍只讀 2023-07-01 至 2026-07-01。下列為當時的路徑。
+
 | 來源 | 讀取內容 | 用途 |
 | --- | --- | --- |
 | `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite` | `swarm_a_minute_features` 的 `sme_nt`、`u_rad`、`paired_sample_count` | 1 分鐘 SME 與一圈窗口 |

@@ -6,6 +6,8 @@
 
 本報告保存當時的整理內容與驗證數字，原本放在[工作狀態](../docs/work_state.md)。文中的「目前」「未處理」都指當時。現在的狀態看工作狀態，未解決的問題看 [ISSUE](../docs/issues.md)。
 
+> 2026-12-28 補充：Phase 0／1 的資料庫後來改收 2014-07-01 起的資料，檔名的 `_2023_2026` 改成 `_2014_2026`。例如文中的 `swarm_a_drivers_2023_2026.sqlite` 現在是 `swarm_a_drivers_2014_2026.sqlite`。現行檔名見 [Phase 0 首頁](../phases/phase0/README.md#正式交付)。
+
 ## SQLite 交接整理（2026-12-24）
 
 - Phase 0 新增 `swarm_a_drivers_2023_2026.sqlite`，內有 `supermag_sme`、`gfz_ap`、`solar_daily`。原始四表庫未改。 [Phase 0 契約](../phases/phase0/README.md#正式交付)
@@ -31,7 +33,7 @@
 
 ## 三年 Phase 0–3 目錄整理
 
-- Phase 2R 資料夾已從本機三年工作區刪除。Phase 0–3 的現行程式與清單名稱見[本機檔案目錄](../docs/file_catalog.md#phase-05-正式程式)。程式關係見 [Graphify 入口](../README.md#關係圖入口)。
+- Phase 2R 資料夾已從本機三年工作區刪除。Phase 0–3 的現行程式與清單名稱見[本機檔案目錄](../docs/file_catalog.md#phase-06-正式程式)。程式關係見 [Graphify 入口](../README.md#關係圖入口)。
 - [Phase 3 Trial](../phases/phase3-trial/README.md) 集中保存 Trial 1、2、3、5。原本未編號的試驗是 Trial 1。
 - 舊研究的程式、圖與文件可從 Git 歷史查閱。曾使用舊 SQLite 的 Trial 需取得當時的資料。
 

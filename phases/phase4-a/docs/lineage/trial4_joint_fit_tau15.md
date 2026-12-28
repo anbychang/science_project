@@ -6,6 +6,8 @@
 
 狀態：[done]。2026-12-26 改讀正式 Phase 4 的一圈平均、tau 格點每 0.25 h 後重建。Phase 4 A 是描述性擬合輸出，不寫入 Phase 1、3、4。它唯讀開啟：
 
+2026-12-28 註：Phase 1 分鐘表現為 `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite`；Phase 2–6 仍只讀 2023-07-01 至 2026-07-01。下列為當時的路徑。
+
 - `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`（`swarm_a_minute_features`）
 - `phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite`（`quiet_density`、`quiet_r`）
 - `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite`（`storm_orbit_minute`、`analysis_metadata`）

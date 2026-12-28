@@ -2,6 +2,8 @@
 
 狀態：[done]。本頁是所有 Trial 的入口，不把不同資料、不同校準機會或資料內／held-out 分數混成同一場競賽。現行密度基線是[正式 Phase 4](../phases/phase4/README.md)（25 場共用響應時間），Phase 4 B 的結果與它相同；Phase 4 A 保留作比較。Phase 5 的保存結果來自 2026-12-26 重建前的 4 A、4 B。Phase 5 主線是 [Phase 5](../phases/phase5/README.md)（原 Trial 27，2026-12-27 起）；舊的 Phase 5 與 Phase 5 V2 改為 Trial 28、29。
 
+2026-12-28 補充：下表保留各 Trial 當時的名稱與數字。Trial 22–27 的 `R_near` 是截止點前 1 天內的安靜倍率，這個版本已於 2026-12-27 刪除。Trial 23–26 的 `R_near2` 是現行 Phase 5 的 `R_near`。現行 Phase 5 的 Ridge 估計叫 `R_est`，欄位 `log_r_est`、`rmse_est`（原 `log_r_ridge`、`rmse_ridge`）。名稱的決定見[專案記憶](project_memory.md#有效決策)。
+
 ## 狀態定義
 
 - `[historical]`：保留研究過程，不是現行下游基線。

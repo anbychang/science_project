@@ -2,6 +2,8 @@
 
 狀態：[done: negative]，2026-12-27。學出來的權重沒有比「只用 `R_near2`」好。
 
+2026-12-28 註：`R_near2` 後來改名為 `R_near`；本頁所稱的 1 天 `R_near` 已刪除。本頁保留當時的名稱與數字。
+
 ## 名稱
 
 依 [Phase 5 計畫的時間與 R 名稱](../../trial28/docs/plans/phase_5_execution_plan.md#時間與-r-的名稱)：t0 是 `storm_id` 上的時間，截止點是 t0 - 24 h。

@@ -1,6 +1,6 @@
 # Phase 5 Trial 10：只看 Phase 3 M1 形狀的 GPR
 
-狀態：[done]。25 場完整磁暴五折留出測試已完成。GPR 的三個輸入都由 Phase 3 M1 密度計算；整體對數 RMSE 從 M1 的 0.20663 升到 0.21960，因此不採用這版修正。
+狀態：[done]。25 場完整磁暴五折留出測試已完成。GPR 的三個輸入都由 Phase 3 M1 密度計算；整體對數 RMSE 從 M1 的 0.20663 升到 0.21960，因此不採用這版修正。 本試驗已凍結；現行主線見 [Phase 5](../../phase5/README.md)。
 
 - [方法、五折結果與限制](reports/trial10_m1_shape_gpr_report.md)
 - [25 場 L2、M1、GPR 折線圖](figures/m1_shape_gpr_25storm_overview.png)

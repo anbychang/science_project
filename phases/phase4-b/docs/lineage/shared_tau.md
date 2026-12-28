@@ -4,6 +4,8 @@
 
 狀態：[done]。2026-12-26 改讀正式 Phase 4 的一圈平均、tau 格點每 0.25 h 後重建。Phase 4 B 唯讀開啟 `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2023_2026.sqlite`、`phases/phase3/data/sqlite/swarm_a_phase3_quiet_baseline_2023_2026.sqlite` 與 `phases/phase4/data/sqlite/swarm_a_phase4_storm_fit_2023_2026.sqlite`，另寫本目錄的兩個衍生 SQLite：`data/sqlite/swarm_a_phase4_b_tau_grid.sqlite`、`data/sqlite/swarm_a_phase4_b_shared_tau.sqlite`。讀取用 Phase 4 A 的 `load_storm_orbit_inputs.py`；兩者的參數及輸出互不依賴。25 場、214,912 個 UTC 分鐘沿用 Phase 4 `storm_orbit_minute` 的 `{storm_id, minute_time_us}`；密度與 SME 響應都是這一分鐘以前一整圈的平均，窗口規則見 [Phase 4 交接規格](../../../phase4/sqlite_handoff.md#一圈平均固定規則)。
 
+2026-12-28 註：Phase 1 分鐘表現為 `phases/phase1/data/sqlite/swarm_a_analysis_minutes_2014_2026.sqlite`；Phase 2–6 仍只讀 2023-07-01 至 2026-07-01。本段為當時的路徑。
+
 #### [P4.B.1] 共同 tau 格點搜尋 [done]
 
 ```text

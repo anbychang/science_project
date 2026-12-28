@@ -1,6 +1,6 @@
 # Phase 5 Trial
 
-Phase 5 的試驗集中在這裡。每個試驗保留自己的程式、資料、報告與測試。主線見 [Phase 5](../phase5/README.md)：它原是 Trial 27，2026-12-27 改為主線，所以這裡沒有 Trial 27 的資料夾。舊的 Phase 5 改為 Trial 28，Phase 5 V2 改為 Trial 29；Trial 14–22 的結論見 [Trial 28 的估計 R 總報告](trial28/reports/phase_5_r_estimate_report.md)。
+狀態：凍結保存，只供查閱。Phase 5 的試驗集中在這裡。每個試驗保留自己的程式、資料、報告與測試。主線見 [Phase 5](../phase5/README.md)：它原是 Trial 27，2026-12-27 改為主線，所以這裡沒有 Trial 27 的資料夾。舊的 Phase 5 改為 Trial 28，Phase 5 V2 改為 Trial 29；Trial 14–22 的結論見 [Trial 28 的估計 R 總報告](trial28/reports/phase_5_r_estimate_report.md)。
 
 各試驗的狀態、方法與分數只在 [Trial 索引](../../docs/trial_index.md#phase5-殘差模型試驗)保存，本頁不重複。
 

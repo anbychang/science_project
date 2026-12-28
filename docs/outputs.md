@@ -12,3 +12,4 @@
 | Phase 4 B | [報告](../phases/phase4-b/reports/shared_tau_grid_report.md)、[資料血緣](../phases/phase4-b/docs/lineage/shared_tau.md) | 見報告；SQLite 只存本機 |
 | Phase 5 | [報告](../phases/phase5/report.md)、[資料血緣](../phases/phase5/lineage.md) | [程式關係圖](../phases/phase5/graphify-out/graph.html) |
 | Phase 6 | [最終報告](../phases/phase6/report.md) | [每場總下降絕對誤差](../phases/phase6/figures/phase6_4_symh_absolute_error.png) |
+| Phase 7 | [外部驗證報告](../phases/phase7/report.md) | [5 場軌道下降總覽](../phases/phase7/figures/phase7_decay_all_storms.png)；逐場圖見[報告](../phases/phase7/report.md#逐場圖軌道下降與預測) |

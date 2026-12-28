@@ -8,18 +8,18 @@ GitHub 可直接閱讀的成果捷徑見 [docs/outputs.md](outputs.md)；本機 
 ## 結案報告
 
 - [Phase 6 density-to-decay](../phases/phase6/report.md)：固定 `B_eff` 下的密度與 POD 半長軸下降比較。
+- [Phase 7 外部驗證](../phases/phase7/report.md)：用三年以外的 5 場磁暴，比較凍結的 Phase 4–6 參數與 Ridge。
 
 ## 三年資料鏈
 
 - [Phase 2 磁暴窗口](../phases/phase2/README.md)與 [Phase 3 平靜基準](../phases/phase3/README.md)
 - [Phase 0–1 完整審查](../reports/phase0_1_audit.md)、[分鐘表與理想狀態的差距](../phases/phase1/report.md)
-- [Phase 2 審查](../phases/phase2/report.md)、[Phase 3 審查](../phases/phase3/report.md)
+- [Phase 2 審查](../phases/phase2/report.md)、[Phase 3 審查](../phases/phase3/report.md)、[Phase 4 審查](../phases/phase4/report.md)
 - [Phase 5 報告](../phases/phase5/report.md)：用三年平常日子的練習題學每場的 R；[Phase 5 審查](../phases/phase5/audit.md)
 - [Phase 0–3 整理與複查紀錄](../reports/three_year_chain_check.md)
 - [Phase 0–7 公式稽核](../reports/formula_audit.md)
 
 ## 工作報告
-
 
 各 Trial 的報告、圖與消融實驗統一由 [Trial 索引](trial_index.md)進入。
 
